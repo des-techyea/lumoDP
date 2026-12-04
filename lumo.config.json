@@ -10,5 +10,10 @@
   "shellVersion": "1.1.0",
   "publicKeys": [
     "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAP1iaiquPkBu5fCv+U7R4pTVYpOP/SVVSQbFGl5B3PdQ=\n-----END PUBLIC KEY-----\n"
-  ]
+  ],
+  "license": {
+    "api": "https://lumo-licenses.destanmalenstein.workers.dev",
+    "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZfRmw3TbSAhEJyhYlBVONbov4h2wxsM+DZFq2MbZMsA=\n-----END PUBLIC KEY-----\n",
+    "support": ""
+  }
 }

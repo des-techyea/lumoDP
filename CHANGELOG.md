@@ -2,7 +2,10 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-04
+### Added
+- Lifetime license keys (DP-XXXX-XXXX-XXXX-XXXX): activation screen, one Mac at a time, works offline for 30 days, Settings › License with "Deactivate this Mac".
+- License server for Cloudflare Workers + D1 with a private admin page (see docs/LICENSING.md).
 
 ## [1.1.0] - 2026-12-04
 
