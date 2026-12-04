@@ -172,6 +172,7 @@
 
   let updateCard = null;
   function showUpdateCard(info, mode) {
+    if (!verBtn || !Object.keys(views).length) return; // panel not built yet (e.g. activation screen) — that screen offers the update itself
     if (updateCard) updateCard.remove();
     const host = views[current] || views.edit;
     const prog = L.ui.progress({ label: "Downloading update…" });
