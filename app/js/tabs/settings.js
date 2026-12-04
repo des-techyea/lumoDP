@@ -120,6 +120,39 @@
       row("Project panel folder", null, projFolder));
   }
 
+  /* ------------------------------------------------------------ license */
+  function license() {
+    const box = h("div");
+    const fmt = (t) => (t ? new Date(t).toLocaleString() : "\u2014");
+    const render = () => {
+      const i = L.license.info();
+      const label = i.state === "active" ? "Activated on this Mac" : i.state === "expired" ? "Needs an online check" : "Not activated";
+      L.ui.clear(box).append(h("div", { class: "kv" },
+        h("span", { class: "k" }, "Status"), h("span", { class: "v lic-status", style: { color: i.state === "active" ? "var(--ok)" : "var(--warn)" } }, label),
+        h("span", { class: "k" }, "Key"), h("span", { class: "v mono" }, i.keyHint || "\u2014"),
+        h("span", { class: "k" }, "Activated"), h("span", { class: "v" }, fmt(i.activatedAt)),
+        h("span", { class: "k" }, "Last verified"), h("span", { class: "v" }, fmt(i.lastCheck)),
+        h("span", { class: "k" }, "Works offline until"), h("span", { class: "v" }, fmt(i.offlineUntil))));
+    };
+    render();
+    L.bus.on("license:changed", render);
+    return section("License", { icon: "key" },
+      box,
+      h("div", { class: "hint", style: { marginTop: "8px" } }, "Your lifetime key works on one Mac at a time. Lumo checks it in the background; without internet it keeps working for up to 30 days after the last check."),
+      row("Verify now", null, button({ icon: "refresh", label: "Check", class: "btn-sm", onClick: async () => {
+        const st = await L.license.refresh();
+        render();
+        if (st.state === "active" && !st.offline) toast("Your license is active.", { type: "success" });
+        else if (st.offline) toast("Couldn\u2019t reach the license server. Lumo keeps working offline for now.", { type: "warning" });
+      } })),
+      row("Move to another Mac", "Frees your key so you can activate it on a different Mac. Lumo locks on this Mac.", button({ label: "Deactivate this Mac\u2026", kind: "danger", class: "btn-sm", onClick: async () => {
+        if (!(await confirm("Deactivate this Mac?", "Lumo will stop working here until you enter your key again. You can then activate your key on another Mac.", { danger: true, ok: "Deactivate" }))) return;
+        await L.license.deactivate();
+        close();
+        L.license.showGate({ message: "Lumo was deactivated on this Mac. You can now activate your key on another Mac." });
+      } }), { stack: true }));
+  }
+
   let updStatus, prevBtn, repoInput;
   function updates() {
     updStatus = h("div", { class: "hint" });
@@ -207,8 +240,8 @@
   function render() {
     if (built) return;
     built = true;
-    sections = { appearance: appearance(), presets: presets(), graphs: graphs(), media: media(), updates: updates(), advanced: advanced() };
-    const labels = { appearance: "Appearance", presets: "Presets", graphs: "Graphs", media: "Media", updates: "Updates", advanced: "Advanced" };
+    sections = Object.assign({ appearance: appearance(), presets: presets(), graphs: graphs(), media: media() }, L.license && L.license.enabled ? { license: license() } : {}, { updates: updates(), advanced: advanced() });
+    const labels = { appearance: "Appearance", presets: "Presets", graphs: "Graphs", media: "Media", license: "License", updates: "Updates", advanced: "Advanced" };
     for (const k of Object.keys(sections)) {
       sections[k].id = "set-" + k;
       body.appendChild(sections[k]);
