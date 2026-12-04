@@ -2,7 +2,8 @@ name: Release
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install test tools (FFmpeg, zip)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip unzip
@@ -28,22 +29,31 @@ jobs:
           V=$(node -p "require('./package.json').version")
           echo "TAG=v$V" >> "$GITHUB_ENV"
 
+      - name: Skip if this version is already published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists - nothing to do."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
       - name: Tests
+        if: env.SKIP != '1'
         run: npm test
 
       - name: Build signed release
+        if: env.SKIP != '1'
         env:
           LUMO_SIGNING_KEY: ${{ secrets.LUMO_SIGNING_KEY }}
           LUMO_REQUIRE_SIGNATURE: "1"
         run: node scripts/build.mjs
 
       - name: Publish GitHub release
+        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG already exists. Bump the version first."; exit 1
-          fi
           gh release create "$TAG" dist/release/* \
             --target "$GITHUB_SHA" \
             --title "Lumo ${TAG#v}" \
