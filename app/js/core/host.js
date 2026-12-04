@@ -1,0 +1,70 @@
+/* Lumo — bridge to the After Effects host engine (ExtendScript). */
+(function () {
+  "use strict";
+  const L = window.Lumo;
+  const { path } = L.node;
+  const cep = window.__adobe_cep__;
+  const LS = new RegExp(String.fromCharCode(0x2028), "g"), PS = new RegExp(String.fromCharCode(0x2029), "g");
+
+  function evalScript(script) {
+    return new Promise((resolve) => {
+      if (!cep) return resolve("EvalScript error.");
+      cep.evalScript(script, (res) => resolve(res));
+    });
+  }
+
+  let loaded = null;
+  let connected = false;
+
+  async function load() {
+    if (window.__LUMO_HOST_MOCK__) { connected = true; return true; }
+    if (!cep) throw new Error("Not running inside After Effects.");
+    const files = (L.boot.payload.host || []).map((f) => path.join(L.boot.payloadPath, f));
+    const script = `(typeof LumoBoot !== "undefined" && LumoBoot.load) ? LumoBoot.load(${JSON.stringify(files)}) : (function(){var e=[];for(var i=0;i<${files.length};i++){try{$.evalFile(new File(${JSON.stringify(files)}[i]));}catch(x){e.push(x.toString());}}return e.length?"ERR:"+e.join("\\n"):"OK";})()`;
+    const res = await evalScript(script);
+    if (res !== "OK") throw new Error("The After Effects engine failed to load: " + res);
+    const ping = await call("ping", {}, { quiet: true });
+    connected = true;
+    L.log.info("Host engine loaded", ping);
+    return ping;
+  }
+
+  /**
+   * Call a host function. Resolves with its data or rejects with Error(message) having .code.
+   * opts.label: shown in the status bar while running.
+   */
+  async function call(name, args, opts = {}) {
+    if (!opts.skipLoad && name !== "ping") await ready();
+    if (window.__LUMO_HOST_MOCK__) {
+      const r = await window.__LUMO_HOST_MOCK__(name, args || {});
+      if (r && r.ok === false) throw Object.assign(new Error(r.error), { code: r.code });
+      return r && r.ok ? r.data : r;
+    }
+    if (opts.label) L.bus.emit("op:start", opts.label);
+    const t0 = Date.now();
+    try {
+      const raw = await evalScript(`LumoHost.run(${JSON.stringify(name)}, ${JSON.stringify(args || {}).replace(LS, "\\u2028").replace(PS, "\\u2029")})`);
+      let res;
+      try { res = JSON.parse(raw); }
+      catch (e) {
+        L.log.error(`host ${name}: unreadable response: ${JSON.stringify(String(raw)).slice(0, 2000)}`);
+        throw Object.assign(new Error(raw === "EvalScript error." ? "After Effects didn’t respond. Is a modal dialog open?" : `Unexpected response from After Effects (${name}): ${String(raw).slice(0, 300)}`), { code: "BRIDGE", raw });
+      }
+      if (!res.ok) throw Object.assign(new Error(res.error), { code: res.code, line: res.line });
+      if (!opts.quiet) L.log.info(`host ${name} ok in ${Date.now() - t0}ms`);
+      return res.data;
+    } catch (e) {
+      if (!opts.quiet || e.code === "BRIDGE") L.log.warn(`host ${name} failed: ${e.message}${e.line ? " (line " + e.line + ")" : ""}`);
+      throw e;
+    } finally {
+      if (opts.label) L.bus.emit("op:end", opts.label);
+    }
+  }
+
+  function ready() {
+    if (!loaded) loaded = load().catch((e) => { loaded = null; throw e; });
+    return loaded;
+  }
+
+  L.host = { call, ready, evalScript, isConnected: () => connected };
+})();

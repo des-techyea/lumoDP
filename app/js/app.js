@@ -1,0 +1,267 @@
+/* Lumo — application shell: navigation, theming, status bar, selection polling, update notifications. */
+(function () {
+  "use strict";
+  const L = window.Lumo;
+  const { h, ico, button, toast } = L.ui;
+  const TABS = [
+    { id: "edit", label: "Edit", icon: "edit" },
+    { id: "presets", label: "Presets", icon: "presets" },
+    { id: "graphs", label: "Graphs", icon: "graphs" },
+    { id: "import", label: "Import", icon: "import" }
+  ];
+  L.tabs = L.tabs || {};
+  L.status = { comp: null, selected: 0, selectedKeys: 0, selectedProps: 0, connected: false };
+
+  /* ------------------------------------------------------------ theme */
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return [255, 122, 69];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function applyTheme() {
+    const b = document.body, s = L.store;
+    b.classList.toggle("light", s.get("theme") === "light");
+    b.classList.toggle("compact", !!s.get("compact"));
+    b.classList.toggle("no-anim", !s.get("animations"));
+    const [r, g, bl] = hexToRgb(s.get("accent"));
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255;
+    const root = document.documentElement.style;
+    root.setProperty("--accent", `rgb(${r}, ${g}, ${bl})`);
+    root.setProperty("--accent-rgb", `${r}, ${g}, ${bl}`);
+    root.setProperty("--accent-fg", lum > 0.55 ? "#141414" : "#ffffff");
+    const scale = Math.max(0.8, Math.min(1.4, +s.get("uiScale") || 1));
+    document.getElementById("app").style.zoom = scale;
+  }
+  L.applyTheme = applyTheme;
+
+  /* ------------------------------------------------------------ layout */
+  let current = null;
+  const views = {}, tabBtns = {};
+  let statusOp, statusSel, statusDot, verBtn, ind;
+
+  function build() {
+    const app = document.getElementById("app");
+    ind = h("div", { class: "tab-ind" });
+    const tabs = h("nav", { class: "tabs", role: "tablist" }, ind);
+    for (const t of TABS) {
+      const b = h("button", { class: "tab", role: "tab", type: "button", tip: t.label, "aria-label": t.label }, ico(t.icon, 15), h("span", { class: "lbl" }, t.label));
+      b.addEventListener("click", () => show(t.id));
+      tabs.appendChild(b);
+      tabBtns[t.id] = b;
+    }
+    const settingsBtn = button({ icon: "settings", kind: "ghost", tip: "Settings", onClick: () => L.settings.open() });
+    const top = h("header", { class: "topbar" }, h("div", { class: "brand", tip: "Lumo" }, ico("logo", 16)), tabs, settingsBtn);
+    const main = h("main", { class: "main" });
+    for (const t of TABS) { views[t.id] = h("div", { class: "view", id: "view-" + t.id, role: "tabpanel" }); main.appendChild(views[t.id]); }
+    statusDot = h("span", { class: "sb-dot" });
+    statusSel = h("span", null, "Connecting…");
+    statusOp = h("span", { class: "sb-op" }, "");
+    verBtn = h("button", { class: "sb-ver", tip: "Version & updates", onClick: () => L.settings.open("updates") }, "v" + L.version);
+    const sel = h("span", { class: "sb-sel", style: { cursor: "pointer" } }, statusDot, statusSel);
+    sel.addEventListener("click", () => {
+      if (L.status.connected) return;
+      L.ui.dialog({ title: "Not connected to After Effects", icon: "warning", class: "wide",
+        body: L.ui.h("div", null, L.ui.h("p", null, "The panel couldn\u2019t talk to After Effects. Exact error:"),
+          L.ui.h("pre", { class: "log-box", style: { height: "auto", maxHeight: "200px" } }, L.status.error || "(no error recorded yet)"),
+          L.ui.h("p", { class: "muted" }, "Settings \u203a Advanced \u203a Error logs has the full log.")),
+        actions: [{ label: "Close", value: false }, { label: "Retry", primary: true, value: true }] }).then((retry) => { if (retry) poll(); });
+    });
+    const bar = h("footer", { class: "statusbar" }, sel, statusOp, verBtn);
+    app.append(top, main, bar);
+    main.appendChild(L.settings.build());
+    window.addEventListener("resize", moveIndicator);
+  }
+
+  function moveIndicator() {
+    const b = tabBtns[current];
+    if (!b) return;
+    const pr = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
+    const z = parseFloat(document.getElementById("app").style.zoom) || 1;
+    ind.style.width = r.width / z + "px";
+    ind.style.transform = `translateX(${(r.left - pr.left) / z - 2}px)`;
+  }
+
+  const mounted = {};
+  function show(id) {
+    if (!views[id]) id = "edit";
+    if (!mounted[id] && L.tabs[id]) {
+      try { L.tabs[id].mount(views[id]); } catch (e) { L.log.error("tab mount failed", id, e); views[id].appendChild(L.ui.empty("warning", "This section failed to load", e.message)); }
+      mounted[id] = true;
+    }
+    current = id;
+    for (const t of TABS) { views[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].setAttribute("aria-selected", String(t.id === id)); }
+    moveIndicator();
+    L.store.set("lastTab", id);
+    if (L.tabs[id] && L.tabs[id].onShow) L.tabs[id].onShow();
+  }
+  L.showTab = show;
+
+  /* ------------------------------------------------------------ operation status */
+  const ops = [];
+  L.bus.on("op:start", (label) => { ops.push(label); renderOp(); });
+  L.bus.on("op:end", (label) => { const i = ops.lastIndexOf(label); if (i >= 0) ops.splice(i, 1); renderOp(); });
+  function renderOp() {
+    const busy = ops.length > 0;
+    statusOp.classList.toggle("busy", busy);
+    statusOp.textContent = busy ? ops[ops.length - 1] + "…" : (L.status.connected ? "Ready" : "");
+  }
+
+  /* ------------------------------------------------------------ selection polling */
+  let polling = false, failures = 0;
+  async function poll() {
+    if (polling || document.hidden) return;
+    polling = true;
+    try {
+      const s = await L.host.call("status", {}, { quiet: true });
+      failures = 0;
+      Object.assign(L.status, s, { connected: true, error: null });
+    } catch (e) {
+      failures++;
+      L.status.error = e && e.message ? e.message : String(e);
+      if (failures > 2) Object.assign(L.status, { connected: false, comp: null, selected: 0, selectedKeys: 0 });
+    } finally { polling = false; }
+    renderStatus();
+  }
+  function renderStatus() {
+    const s = L.status;
+    statusDot.className = "sb-dot " + (s.connected ? "ok" : "bad");
+    statusDot.setAttribute("data-tip", s.connected ? "Connected to After Effects" : "Not connected to After Effects");
+    if (!s.connected) statusSel.textContent = "After Effects not connected";
+    else if (!s.comp) statusSel.textContent = "No composition";
+    else statusSel.textContent = s.selected === 0 ? "No layers selected" : `${s.selected} layer${s.selected === 1 ? "" : "s"} selected`;
+    if (!ops.length) renderOp();
+    applyRequirements();
+    L.bus.emit("status", s);
+  }
+  function applyRequirements() {
+    const s = L.status;
+    const ok = {
+      comp: s.connected && !!s.comp,
+      layer: s.connected && s.selected > 0,
+      layers2: s.connected && s.selected > 1,
+      keys: s.connected && s.selectedKeys >= 2,
+      host: s.connected
+    };
+    document.querySelectorAll("[data-requires]").forEach((el) => {
+      const need = el.dataset.requires;
+      const can = ok[need] !== undefined ? ok[need] : true;
+      if (el.disabled === can) el.disabled = !can;
+    });
+  }
+  L.applyRequirements = applyRequirements;
+
+  /* ------------------------------------------------------------ updates */
+  function md(text) {
+    const esc = L.ui.esc;
+    const lines = String(text || "").split(/\r?\n/);
+    let html = "", inList = false;
+    const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+    for (const l of lines) {
+      const hm = l.match(/^#{1,4}\s+(.*)/), lm = l.match(/^\s*[-*]\s+(.*)/);
+      if (lm) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(lm[1])}</li>`; continue; }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (hm) html += `<h3>${inline(hm[1])}</h3>`;
+      else if (l.trim()) html += `<p>${inline(l)}</p>`;
+    }
+    if (inList) html += "</ul>";
+    return html;
+  }
+  L.md = md;
+
+  let updateCard = null;
+  function showUpdateCard(info, mode) {
+    if (updateCard) updateCard.remove();
+    const host = views[current] || views.edit;
+    const prog = L.ui.progress({ label: "Downloading update…" });
+    prog.style.display = "none";
+    const notes = h("div", { class: "uc-notes md", html: md(info.notes || "No release notes.") });
+    const actions = h("div", { class: "row wrap" });
+    const title = h("div", { class: "uc-title" }, "Update available");
+    const sub = h("div", { class: "uc-sub" }, `Version ${info.version} is ready to install.`);
+    const card = h("div", { class: "update-card" },
+      h("div", { class: "uc-head" }, h("div", { class: "uc-ico" }, ico("update", 16)), h("div", { class: "grow" }, title, sub),
+        button({ icon: "close", kind: "ghost", class: "btn-sm", tip: "Hide", onClick: () => { L.updater.snooze(info.version, 24); card.remove(); } })),
+      h("div", { class: "uc-versions" }, "Current ", h("b", null, info.current), ico("chevronRight", 11), "New ", h("b", null, info.version)),
+      h("details", { open: true }, h("summary", { class: "muted", style: { cursor: "pointer", fontSize: "11px" } }, "What’s new"), notes),
+      prog, actions);
+    const renderReady = () => {
+      title.textContent = "Update ready — Restart After Effects";
+      sub.textContent = `Lumo ${info.version} will be active the next time After Effects starts. Your presets, graphs and settings are kept.`;
+      prog.style.display = "none";
+      L.ui.clear(actions).append(
+        button({ label: "Reload panel now", icon: "refresh", kind: "primary", class: "btn-sm", tip: "Switch to the new version now without restarting After Effects (your project is not affected)", onClick: () => location.reload() }),
+        button({ label: "Later", kind: "ghost", class: "btn-sm", onClick: () => card.remove() }));
+      verBtn.classList.add("has-update");
+      verBtn.textContent = `v${L.version} → ${info.version}`;
+    };
+    if (mode === "ready") renderReady();
+    else {
+      actions.append(
+        button({ label: "Install Update", icon: "download", kind: "primary", class: "btn-sm", onClick: async () => {
+          prog.style.display = "";
+          prog.set(0, "Downloading update…");
+          const off = L.bus.on("update:state", (st) => { if (st.status === "downloading") prog.set(st.progress, st.label); else if (st.status === "verifying" || st.status === "staging") prog.set(null, st.label); });
+          try { await L.updater.install(info); renderReady(); toast(`Lumo ${info.version} is ready. Restart After Effects to finish.`, { type: "success", title: "Update installed" }); }
+          finally { off(); }
+        } }),
+        button({ label: "Remind Me Later", kind: "ghost", class: "btn-sm", onClick: () => { L.updater.snooze(info.version, 24); card.remove(); toast("We’ll remind you tomorrow.", { type: "info" }); } }));
+    }
+    host.insertBefore(card, host.firstChild);
+    updateCard = card;
+    verBtn.classList.add("has-update");
+  }
+  L.bus.on("update:available", (info) => showUpdateCard(info));
+  L.showUpdateCard = showUpdateCard;
+
+  function bootEvents() {
+    for (const ev of L.boot.events || []) {
+      if (ev.type === "activated") toast(`Lumo was updated to ${ev.version}.`, { type: "success", title: "Update complete", action: { label: "What’s new", fn: () => L.settings.showChangelog() } });
+      if (ev.type === "rolled-back") toast(`Version ${ev.from} failed to start, so Lumo restored ${ev.to === "builtin" ? "the installed version" : ev.to}.`, { type: "warning", title: "Rolled back", duration: 12000 });
+      if (ev.type === "builtin-newer") toast(`Using the newly installed version ${ev.to}.`, { type: "info" });
+    }
+  }
+
+  /* ------------------------------------------------------------ unexpected errors: log and show, never fail silently */
+  let lastErrToast = 0;
+  function reportError(msg, where) {
+    L.log.error("unexpected error" + (where ? " (" + where + ")" : "") + ": " + msg);
+    if (Date.now() - lastErrToast < 3000) return;
+    lastErrToast = Date.now();
+    toast(String(msg).slice(0, 300), { type: "error", title: "Something went wrong", detail: where || undefined });
+  }
+  window.addEventListener("error", (e) => reportError(e.message || "Error", e.filename ? e.filename.split("/").slice(-2).join("/") + ":" + e.lineno : ""));
+  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; if (r && r.cancelled) return; reportError(r && r.message ? r.message : String(r)); });
+
+  /* ------------------------------------------------------------ start */
+  async function start() {
+    L.ui.mount();
+    applyTheme();
+    L.bus.on("prefs", (p) => { if (["theme", "accent", "compact", "animations", "uiScale", "*"].includes(p.key)) { applyTheme(); setTimeout(moveIndicator, 50); } });
+    try { L.library.load(); } catch (e) { L.log.error("library load", e); }
+    try { L.graphs.load(); } catch (e) { L.log.error("graphs load", e); }
+    build();
+    show(L.store.get("lastTab") || "edit");
+    L.boot.ready();
+    bootEvents();
+    try { await L.host.ready(); }
+    catch (e) {
+      L.log.error(e);
+      toast(e.message, { type: "error", title: "After Effects connection failed", duration: 0 });
+    }
+    poll();
+    setInterval(poll, 900);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+    // updates
+    const st = L.boot.readState();
+    if (st.pending && st.pending !== "builtin") {
+      setTimeout(() => showUpdateCard({ version: st.pending, current: L.version, notes: "" }, "ready"), 600);
+    }
+    if (L.isMac) L.updater.resumeShellUpdate();
+    L.updater.startSchedule();
+    L.bus.on("pref:updates.auto", () => L.updater.startSchedule());
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

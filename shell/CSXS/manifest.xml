@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lumo shell manifest. {{TOKENS}} are filled in by scripts/build.mjs. -->
+<ExtensionManifest Version="7.0" ExtensionBundleId="{{BUNDLE_ID}}" ExtensionBundleVersion="{{SHELL_VERSION}}" ExtensionBundleName="{{PRODUCT_NAME}}"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList>
+    <Extension Id="{{PANEL_ID}}" Version="{{SHELL_VERSION}}"/>
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="AEFT" Version="{{HOST_RANGE}}"/>
+    </HostList>
+    <LocaleList><Locale Code="All"/></LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="{{CSXS_VERSION}}"/>
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="{{PANEL_ID}}">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <ScriptPath>./boot.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>{{PRODUCT_NAME}}</Menu>
+          <Geometry>
+            <Size><Width>380</Width><Height>720</Height></Size>
+            <MinSize><Width>260</Width><Height>360</Height></MinSize>
+            <MaxSize><Width>2400</Width><Height>3000</Height></MaxSize>
+          </Geometry>
+          <Icons>
+            <Icon Type="Normal">./icons/panel.png</Icon>
+            <Icon Type="RollOver">./icons/panel.png</Icon>
+            <Icon Type="DarkNormal">./icons/panel.png</Icon>
+            <Icon Type="DarkRollOver">./icons/panel.png</Icon>
+          </Icons>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.2] - 2026-12-04
+
+### Fixed
+- "After Effects connection failed — Unexpected response": replies from the After Effects engine are now encoded without regular expressions that ExtendScript misreads.
+- Graph editor: handles couldn't be dragged and graph presets didn't load into the editor inside After Effects. Dragging now uses mouse events that After Effects' embedded browser supports.
+- Unexpected errors are now shown as a message and written to the log instead of failing silently.
+- Connection errors now include the raw reply from After Effects, so any remaining problem can be diagnosed from the message.
+
+## [1.0.1] - 2026-12-04
+
+### Fixed
+- Graphs tab and preset thumbnails failed to load inside After Effects (Node-enabled panels expose `module`, which was mistaken for a test environment). The same issue disabled the update/rollback state machine.
+
+### Added
+- Click "After Effects not connected" in the status bar to see the exact connection error.
+
+## [1.0.0] - 2026-12-04
+
+### Added
+- **Edit** — one-click new layers (text, adjustment, solid, null, shape, camera, light, clipboard image, media from a link) placed above the selection at the playhead; precompose together / individually, safe decompose, duplicate, batch rename, sequence, fit to comp / width / height, center, split, trim start / end, freeze frame, remove effects, purge cache.
+- **Anchor point** — 3×3 controller that moves the anchor to the layer bounds without moving the layer (scale, rotation, 3D and parenting compensated).
+- **Bad frames** — real frame analysis (FFmpeg) for duplicate, frozen, black and corrupted frames, with sensitivity, a clickable results list and optional layer markers.
+- **Presets** — permanent preset library with folders, favorites, search, grid/list views, previews, drag & drop, reorder, export/import.
+- **Automatic preset stretching** — presets fit each selected clip (fit / start / end / current time / original), easing preserved, only preset keyframes retimed, conflict detection, one undo.
+- **Graphs** — interactive bezier editor, animated preview, built-in and custom graph presets, apply to real keyframes and read existing easing.
+- **Import** — import from TikTok, YouTube, Instagram, Pinterest, X and direct links with real progress, Sound Only (WAV), Smooth for Editing (constant frame rate) and automatic timeline placement.
+- **Updates** — signed automatic updates from GitHub Releases with staged activation and rollback.

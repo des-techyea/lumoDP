@@ -1,0 +1,155 @@
+/*
+ * Lumo shell bootstrap.
+ * Chooses which payload version to run (built-in or an installed update), loads its styles
+ * and scripts, and offers a safe fallback screen if the payload fails to start.
+ * This file is intentionally small and stable: it is only replaced by a "shell update".
+ */
+(function () {
+  "use strict";
+
+  var nodeRequire =
+    (typeof require === "function" && require) ||
+    (window.cep_node && window.cep_node.require) ||
+    (window.__LUMO_NODE__ && window.__LUMO_NODE__.require);
+
+  var fs = nodeRequire("fs");
+  var path = nodeRequire("path");
+  var os = nodeRequire("os");
+  var BootState = window.LumoBootState;
+
+  function extensionPath() {
+    if (window.__LUMO_EXT_PATH__) return window.__LUMO_EXT_PATH__;
+    var p = window.__adobe_cep__ ? window.__adobe_cep__.getSystemPath("extension") : "";
+    p = decodeURI(String(p || ""));
+    return p.replace(/^file:\/\//, "");
+  }
+
+  function readJSON(file, fallback) {
+    try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { return fallback; }
+  }
+
+  function writeJSONAtomic(file, data) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    var tmp = file + ".tmp-" + process.pid + "-" + Date.now();
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, file);
+  }
+
+  var EXT = extensionPath();
+  var SHELL = readJSON(path.join(EXT, "shell.json"), { name: "Lumo", dataFolderName: "Lumo", shellVersion: "1.0.0" });
+  var HOME = os.homedir();
+  var DATA = process.platform === "darwin"
+    ? path.join(HOME, "Library", "Application Support", SHELL.dataFolderName)
+    : path.join(HOME, "." + SHELL.dataFolderName.toLowerCase());
+  if (window.__LUMO_DATA_PATH__) DATA = window.__LUMO_DATA_PATH__;
+
+  var VERSIONS = path.join(DATA, "versions");
+  var STATE_FILE = path.join(DATA, "state", "update-state.json");
+  var BUILTIN_DIR = path.join(EXT, "payload");
+  var builtinInfo = readJSON(path.join(BUILTIN_DIR, "payload.json"), null);
+
+  function versionDir(v) { return path.join(VERSIONS, v); }
+  function hasVersion(v) {
+    var info = readJSON(path.join(versionDir(v), "payload.json"), null);
+    return !!(info && info.version === v);
+  }
+
+  var decision;
+  try {
+    decision = BootState.decide(readJSON(STATE_FILE, {}), {
+      builtinVersion: builtinInfo ? builtinInfo.version : "0.0.0",
+      hasVersion: hasVersion,
+      maxAttempts: 2
+    });
+    writeJSONAtomic(STATE_FILE, decision.state);
+  } catch (e) {
+    decision = { state: {}, load: { source: "builtin", version: builtinInfo && builtinInfo.version }, events: [{ type: "state-error", message: String(e) }] };
+  }
+
+  var dir = decision.load.source === "builtin" ? BUILTIN_DIR : versionDir(decision.load.version);
+  var info = readJSON(path.join(dir, "payload.json"), null);
+  if (!info) { dir = BUILTIN_DIR; info = builtinInfo; }
+
+  var healthy = false;
+  var bootErrors = [];
+
+  window.LUMO_BOOT = {
+    extensionPath: EXT,
+    dataPath: DATA,
+    payloadPath: dir,
+    payload: info,
+    version: info ? info.version : "0.0.0",
+    source: dir === BUILTIN_DIR ? "builtin" : "installed",
+    shell: SHELL,
+    events: decision.events,
+    stateFile: STATE_FILE,
+    versionsPath: VERSIONS,
+    builtinPath: BUILTIN_DIR,
+    require: nodeRequire,
+    BootState: BootState,
+    /** The app calls this once it has fully started. Resets the failed-start counter. */
+    ready: function () {
+      healthy = true;
+      try { writeJSONAtomic(STATE_FILE, BootState.markHealthy(readJSON(STATE_FILE, {}), window.LUMO_BOOT.version)); } catch (e) {}
+    },
+    readState: function () { return readJSON(STATE_FILE, {}); },
+    writeState: function (s) { writeJSONAtomic(STATE_FILE, s); }
+  };
+
+  function fileUrl(p) { return "file://" + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F"); }
+
+  function showFallback(message) {
+    if (healthy) return;
+    var root = document.getElementById("lumo-boot");
+    if (!root) return;
+    root.style.display = "flex";
+    root.innerHTML =
+      '<div class="lb-card"><div class="lb-title">Lumo couldn’t start</div>' +
+      '<div class="lb-msg"></div>' +
+      '<div class="lb-actions">' +
+      (window.LUMO_BOOT.source !== "builtin" ? '<button id="lb-rollback">Use previous version</button>' : "") +
+      '<button id="lb-reload">Reload panel</button></div></div>';
+    root.querySelector(".lb-msg").textContent = message + (bootErrors.length ? "\n\n" + bootErrors.join("\n") : "");
+    var rb = document.getElementById("lb-rollback");
+    if (rb) rb.onclick = function () {
+      var s = readJSON(STATE_FILE, {});
+      s.attempts = 99; // forces the rollback branch on reload
+      writeJSONAtomic(STATE_FILE, s);
+      location.reload();
+    };
+    document.getElementById("lb-reload").onclick = function () { location.reload(); };
+  }
+
+  window.addEventListener("error", function (e) {
+    if (!healthy) bootErrors.push((e.message || "Error") + (e.filename ? " (" + path.basename(e.filename) + ":" + e.lineno + ")" : ""));
+  });
+
+  function loadCSS(list) {
+    (list || []).forEach(function (rel) {
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = fileUrl(path.join(dir, rel));
+      document.head.appendChild(l);
+    });
+  }
+
+  function loadScripts(list, i) {
+    i = i || 0;
+    if (i >= list.length) return;
+    var s = document.createElement("script");
+    s.src = fileUrl(path.join(dir, list[i]));
+    s.onload = function () { loadScripts(list, i + 1); };
+    s.onerror = function () { bootErrors.push("Missing file: " + list[i]); showFallback("A file of version " + window.LUMO_BOOT.version + " is missing or damaged."); };
+    document.body.appendChild(s);
+  }
+
+  if (!info) {
+    showFallback("No valid Lumo payload was found. Please run the installer again.");
+    return;
+  }
+  loadCSS(info.styles);
+  loadScripts(info.scripts || []);
+  setTimeout(function () {
+    if (!healthy) showFallback("Lumo " + window.LUMO_BOOT.version + " did not finish starting.");
+  }, 20000);
+})();

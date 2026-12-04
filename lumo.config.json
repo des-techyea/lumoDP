@@ -1,0 +1,14 @@
+{
+  "name": "Lumo",
+  "productName": "Lumo Toolkit",
+  "bundleId": "com.lumo.toolkit",
+  "panelId": "com.lumo.toolkit.panel",
+  "dataFolderName": "Lumo",
+  "hostVersionRange": "[24.0,99.9]",
+  "csxsVersion": "11.0",
+  "updateRepo": "",
+  "shellVersion": "1.1.0",
+  "publicKeys": [
+    "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAP1iaiquPkBu5fCv+U7R4pTVYpOP/SVVSQbFGl5B3PdQ=\n-----END PUBLIC KEY-----\n"
+  ]
+}

@@ -1,0 +1,98 @@
+/* Lumo — original icon set. 20×20 grid, 1.5 px strokes, round joins. */
+(function () {
+  "use strict";
+  const P = {
+    // navigation
+    edit: '<path d="M4 15.5 12.8 6.7l2.5 2.5L6.5 18H4v-2.5Z"/><path d="m11.3 8.2 2.5 2.5"/><path d="M14 2.8l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5Z" class="fill"/>',
+    presets: '<rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><path d="M14 11.2v5.6M11.2 14h5.6"/>',
+    graphs: '<path d="M3 17C8.5 17 6.5 3 17 3"/><circle cx="3" cy="17" r="1.3" class="fill"/><circle cx="17" cy="3" r="1.3" class="fill"/><path d="M3 17 8 11.5M17 3l-4.6 5.2" class="thin"/>',
+    import: '<path d="M10 3v9.5M6.2 8.8 10 12.6l3.8-3.8"/><path d="M3.5 13v1.8A2.2 2.2 0 0 0 5.7 17h8.6a2.2 2.2 0 0 0 2.2-2.2V13"/>',
+    settings: '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v1.9M10 15.3v1.9M17.2 10h-1.9M4.7 10H2.8M15.1 4.9l-1.35 1.35M6.25 13.75 4.9 15.1M15.1 15.1l-1.35-1.35M6.25 6.25 4.9 4.9"/>',
+    // new layers
+    text: '<path d="M4.5 5V3.8h11V5M10 3.8v12.4M7.6 16.2h4.8"/>',
+    adjustment: '<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" class="fill"/>',
+    solid: '<rect x="3.5" y="3.5" width="13" height="13" rx="2.2" class="fill soft"/><rect x="3.5" y="3.5" width="13" height="13" rx="2.2"/>',
+    null: '<rect x="3.5" y="3.5" width="13" height="13" rx="1.5" stroke-dasharray="2.2 2.2"/><path d="M7.5 10h5M10 7.5v5"/>',
+    shape: '<path d="M7.2 3.4 11.6 11H2.8Z"/><circle cx="13.2" cy="12.8" r="3.8"/>',
+    camera: '<rect x="2.8" y="6" width="10" height="8.5" rx="1.8"/><path d="m12.8 9 4.4-2.4v7.3L12.8 11.5"/><circle cx="6.2" cy="4.2" r="1.4"/><circle cx="9.8" cy="4.2" r="1.4"/>',
+    light: '<path d="M7.2 13.2c0-1.6-2.2-2.7-2.2-5.4a5 5 0 0 1 10 0c0 2.7-2.2 3.8-2.2 5.4Z"/><path d="M7.6 15.8h4.8M8.4 18h3.2"/>',
+    clipboard: '<rect x="4" y="3.8" width="12" height="13.4" rx="2"/><path d="M7.5 3.8V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v.8"/><path d="m6.6 14.6 2.6-3.2 2 2.2 1.4-1.6 1.8 2.6"/><circle cx="8.2" cy="8.4" r="1" class="fill"/>',
+    link: '<path d="M8.6 11.4a3.2 3.2 0 0 0 4.6 0l2.6-2.6a3.2 3.2 0 0 0-4.6-4.6l-.8.8"/><path d="M11.4 8.6a3.2 3.2 0 0 0-4.6 0l-2.6 2.6a3.2 3.2 0 0 0 4.6 4.6l.8-.8"/>',
+    // layer management
+    precompose: '<rect x="2.8" y="2.8" width="14.4" height="14.4" rx="2.4"/><path d="M6.2 7.2h7.6M6.2 10h7.6M6.2 12.8h5"/>',
+    precomposeEach: '<rect x="2.6" y="2.6" width="6.4" height="6.4" rx="1.6"/><rect x="11" y="2.6" width="6.4" height="6.4" rx="1.6"/><rect x="2.6" y="11" width="6.4" height="6.4" rx="1.6"/><rect x="11" y="11" width="6.4" height="6.4" rx="1.6"/>',
+    decompose: '<path d="M3 7.5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2.5"/><path d="M6 10.5h8M6 13.5h8M6 16.5h5"/>',
+    duplicate: '<rect x="6.5" y="6.5" width="10.5" height="10.5" rx="2"/><path d="M13.5 6.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h1.5"/>',
+    rename: '<path d="M3 6.5h9M3 10h6M3 13.5h4.5"/><path d="M14.5 4v12M12.5 4h4M12.5 16h4"/>',
+    sequence: '<rect x="2.5" y="4" width="5.5" height="3" rx="1.2"/><rect x="7.5" y="8.5" width="5.5" height="3" rx="1.2"/><rect x="12.5" y="13" width="5" height="3" rx="1.2"/>',
+    fit: '<path d="M3.2 7.2V3.2h4M16.8 7.2V3.2h-4M3.2 12.8v4h4M16.8 12.8v4h-4"/><rect x="6.6" y="6.6" width="6.8" height="6.8" rx="1.2"/>',
+    fitWidth: '<path d="M2.8 10h14.4M5.5 7.3 2.8 10l2.7 2.7M14.5 7.3l2.7 2.7-2.7 2.7"/><path d="M2.8 4v12M17.2 4v12" class="thin"/>',
+    fitHeight: '<path d="M10 2.8v14.4M7.3 5.5 10 2.8l2.7 2.7M7.3 14.5l2.7 2.7 2.7-2.7"/><path d="M4 2.8h12M4 17.2h12" class="thin"/>',
+    center: '<circle cx="10" cy="10" r="5.6"/><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3"/><circle cx="10" cy="10" r="1.2" class="fill"/>',
+    split: '<path d="M10 2.5v15"/><rect x="2.5" y="6.5" width="5" height="7" rx="1.4"/><rect x="12.5" y="6.5" width="5" height="7" rx="1.4"/>',
+    trimStart: '<path d="M6 3v14"/><path d="M9.2 7h7a1.3 1.3 0 0 1 1.3 1.3v3.4A1.3 1.3 0 0 1 16.2 13h-7"/><path d="M2.5 10H6" class="thin"/>',
+    trimEnd: '<path d="M14 3v14"/><path d="M10.8 7h-7a1.3 1.3 0 0 0-1.3 1.3v3.4A1.3 1.3 0 0 0 3.8 13h7"/><path d="M17.5 10H14" class="thin"/>',
+    freeze: '<path d="M10 2.5v15M3.5 6.2l13 7.6M3.5 13.8l13-7.6"/><path d="m8.2 3.6 1.8 1.6 1.8-1.6M8.2 16.4l1.8-1.6 1.8 1.6"/>',
+    removeFx: '<path d="M3.5 15.5 8.2 4.5h1.4M4.6 9.8h3.8"/><path d="m11.4 9.2 5.1 6.3M16.5 9.2l-5.1 6.3"/>',
+    purge: '<path d="M4.5 6h11M8 6V4.2h4V6M6 6l.8 10.4a1.2 1.2 0 0 0 1.2 1.1h4a1.2 1.2 0 0 0 1.2-1.1L14 6"/><path d="M8.8 9v5.5M11.2 9v5.5" class="thin"/>',
+    anchor: '<circle cx="10" cy="5" r="2"/><path d="M10 7v10.5M5.5 10.5h9M3.8 12.5c.5 3 3.2 5 6.2 5s5.7-2 6.2-5"/>',
+    scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M13 3h2a2 2 0 0 1 2 2v2M17 13v2a2 2 0 0 1-2 2h-2M7 17H5a2 2 0 0 1-2-2v-2"/><path d="M3 10h14"/>',
+    // generic
+    search: '<circle cx="8.8" cy="8.8" r="5.3"/><path d="m12.8 12.8 4 4"/>',
+    grid: '<rect x="3" y="3" width="5.8" height="5.8" rx="1.4"/><rect x="11.2" y="3" width="5.8" height="5.8" rx="1.4"/><rect x="3" y="11.2" width="5.8" height="5.8" rx="1.4"/><rect x="11.2" y="11.2" width="5.8" height="5.8" rx="1.4"/>',
+    list: '<path d="M7.5 5.5h9.5M7.5 10h9.5M7.5 14.5h9.5"/><circle cx="3.8" cy="5.5" r="1" class="fill"/><circle cx="3.8" cy="10" r="1" class="fill"/><circle cx="3.8" cy="14.5" r="1" class="fill"/>',
+    plus: '<path d="M10 4v12M4 10h12"/>',
+    folder: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/>',
+    folderPlus: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/><path d="M10 9v4.6M7.7 11.3h4.6"/>',
+    star: '<path d="m10 3 2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7Z"/>',
+    starFilled: '<path d="m10 3 2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7Z" class="fill"/>',
+    more: '<circle cx="5" cy="10" r="1.2" class="fill"/><circle cx="10" cy="10" r="1.2" class="fill"/><circle cx="15" cy="10" r="1.2" class="fill"/>',
+    trash: '<path d="M4 6h12M8 6V4.2h4V6M5.8 6l.8 10.3a1.3 1.3 0 0 0 1.3 1.2h4.2a1.3 1.3 0 0 0 1.3-1.2L14.2 6"/>',
+    upload: '<path d="M10 13V3.5M6.2 7.3 10 3.5l3.8 3.8"/><path d="M3.5 13v1.8A2.2 2.2 0 0 0 5.7 17h8.6a2.2 2.2 0 0 0 2.2-2.2V13"/>',
+    download: '<path d="M10 3v9.5M6.2 8.8 10 12.6l3.8-3.8"/><path d="M3.5 13v1.8A2.2 2.2 0 0 0 5.7 17h8.6a2.2 2.2 0 0 0 2.2-2.2V13"/>',
+    chevronLeft: '<path d="M12.5 4.5 7 10l5.5 5.5"/>',
+    chevronRight: '<path d="M7.5 4.5 13 10l-5.5 5.5"/>',
+    chevronDown: '<path d="M4.5 7.5 10 13l5.5-5.5"/>',
+    check: '<path d="m4 10.5 4 4 8-9"/>',
+    close: '<path d="m5 5 10 10M15 5 5 15"/>',
+    refresh: '<path d="M16 10a6 6 0 1 1-1.9-4.4"/><path d="M16.3 3.5v3.3H13"/>',
+    play: '<path d="M6.5 4.5v11l9-5.5Z" class="fill"/>',
+    pause: '<path d="M6.5 4.5v11M13.5 4.5v11"/>',
+    copy: '<rect x="6.5" y="6.5" width="10" height="10.5" rx="2"/><path d="M13.5 6.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h1.5"/>',
+    paste: '<rect x="4" y="3.8" width="12" height="13.4" rx="2"/><path d="M7.5 3.8V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v.8M7 9h6M7 12h6M7 15h3.5"/>',
+    save: '<path d="M4 4.8A1.8 1.8 0 0 1 5.8 3h7.2L17 7v8.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 15.2Z"/><path d="M7 3v4h5V3M7 17v-5h6v5"/>',
+    reverse: '<path d="M4 7h11.5M12.5 4l3 3-3 3"/><path d="M16 13H4.5M7.5 10l-3 3 3 3"/>',
+    mirror: '<path d="M10 2.5v15" stroke-dasharray="1.6 2"/><path d="M7.5 5 3 15h4.5ZM12.5 5 17 15h-4.5Z"/>',
+    reset: '<path d="M4 10a6 6 0 1 0 1.9-4.4"/><path d="M3.7 3.5v3.3H7"/>',
+    eyedropper: '<path d="m11.5 5.5 3 3M4 16l.5-2.5 7.7-7.7 2 2-7.7 7.7Z"/><path d="m12 4.2 1.4-1.4a1.6 1.6 0 0 1 2.3 0l1.5 1.5a1.6 1.6 0 0 1 0 2.3L15.8 8"/>',
+    wand: '<path d="m3.5 16.5 9.5-9.5M11.5 5.5l3 3"/><path d="M15 2.5l.5 1.5 1.5.5-1.5.5L15 6.5l-.5-1.5L13 4.5l1.5-.5ZM6 3l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4Z" class="fill"/>',
+    warning: '<path d="M10 3.2 2.8 16h14.4Z"/><path d="M10 8v3.8"/><circle cx="10" cy="13.9" r=".9" class="fill"/>',
+    info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5"/><circle cx="10" cy="6.4" r=".9" class="fill"/>',
+    music: '<path d="M7.5 15V4.5l9-1.8V13"/><circle cx="5.5" cy="15" r="2"/><circle cx="14.5" cy="13" r="2"/>',
+    film: '<rect x="3" y="3" width="14" height="14" rx="2.2"/><path d="M6.5 3v14M13.5 3v14M3 7h3.5M3 13h3.5M13.5 7H17M13.5 13H17"/>',
+    external: '<path d="M11 3.5h5.5V9M16.5 3.5 9 11"/><path d="M14 12v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
+    reveal: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/><path d="m8 11.5 2 2 2-2M10 13.5V8.5"/>',
+    update: '<path d="M16 10a6 6 0 1 1-1.9-4.4"/><path d="M16.3 3.5v3.3H13"/><path d="M10 7v3.4l2 1.4"/>',
+    shield: '<path d="M10 2.8 4 5v4.6c0 3.6 2.6 6.5 6 7.6 3.4-1.1 6-4 6-7.6V5Z"/><path d="m7.3 10 2 2 3.6-3.8"/>',
+    bolt: '<path d="M11 2.5 4.5 11H10l-1 6.5 6.5-8.5H10Z"/>',
+    image: '<rect x="3" y="3.5" width="14" height="13" rx="2.2"/><circle cx="7.5" cy="8" r="1.5"/><path d="m3.5 14.5 4-4 3 3 2-2 4 4"/>',
+    clock: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4.3l2.8 1.7"/>',
+    dot: '<circle cx="10" cy="10" r="3" class="fill"/>',
+    tiktok: '<path d="M11 3v9.5a3 3 0 1 1-3-3"/><path d="M11 3c.4 2.3 2 3.8 4.5 4"/>',
+    youtube: '<rect x="2.5" y="4.5" width="15" height="11" rx="3.5"/><path d="M8.5 7.7v4.6l4-2.3Z" class="fill"/>',
+    instagram: '<rect x="3" y="3" width="14" height="14" rx="4"/><circle cx="10" cy="10" r="3.2"/><circle cx="14.2" cy="5.8" r=".9" class="fill"/>',
+    pinterest: '<circle cx="10" cy="10" r="7"/><path d="M9.2 7.6c2.8-1.2 4.8 1.4 3.4 3.8-.9 1.4-2.8 1.3-3-.2M9.6 9.6 7.6 17"/>',
+    x: '<path d="M4 4l12 12M16 4 4 16"/>',
+    globe: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 3 4.5 3 7s-1 4.8-3 7c-2-2.2-3-4.5-3-7s1-4.8 3-7Z"/>',
+    sun: '<circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M17.5 10h-1.8M4.3 10H2.5M15.3 4.7 14 6M6 14l-1.3 1.3M15.3 15.3 14 14M6 6 4.7 4.7"/>',
+    moon: '<path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z"/>',
+    logo: '<path d="M4 15.5C7 15.5 8 4.5 16 4.5" stroke-width="2.2"/><circle cx="4" cy="15.5" r="2" class="fill"/><circle cx="16" cy="4.5" r="2" class="fill"/>'
+  };
+
+  function icon(name, size) {
+    const body = P[name] || P.dot;
+    const s = size || 16;
+    return `<svg class="ico ico-${name}" width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+  window.Lumo.icons = { icon, names: Object.keys(P) };
+})();
