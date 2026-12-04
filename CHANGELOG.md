@@ -4,6 +4,11 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-04
+
+### Added
+- Connection diagnostics: when After Effects gives an empty or unreadable reply, the error now lists step-by-step checks of the engine.
+
 ## [1.0.2] - 2026-12-04
 
 ### Fixed

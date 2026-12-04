@@ -23,7 +23,26 @@
     const script = `(typeof LumoBoot !== "undefined" && LumoBoot.load) ? LumoBoot.load(${JSON.stringify(files)}) : (function(){var e=[];for(var i=0;i<${files.length};i++){try{$.evalFile(new File(${JSON.stringify(files)}[i]));}catch(x){e.push(x.toString());}}return e.length?"ERR:"+e.join("\\n"):"OK";})()`;
     const res = await evalScript(script);
     if (res !== "OK") throw new Error("The After Effects engine failed to load: " + res);
-    const ping = await call("ping", {}, { quiet: true });
+    let ping;
+    try { ping = await call("ping", {}, { quiet: true }); }
+    catch (e) {
+      // Diagnose step by step which part of the bridge fails, and include it in the error.
+      const probes = [
+        ["1+1", "1+1"],
+        ["engine", "$.version + ' / ' + app.version"],
+        ["LumoHost", "typeof LumoHost"],
+        ["run", "typeof LumoHost.run"],
+        ["json", "typeof LumoHost.json"],
+        ["stringify", "LumoHost.json.stringify({a:1,b:'x'})"],
+        ["fn", "(function(){try{var r=LumoHost.fns.ping({});return 'ok '+r.ae}catch(x){return 'ERR '+x+' line '+x.line}})()"],
+        ["runRaw", "(function(){try{var r=LumoHost.run('ping',{});return typeof r+' '+String(r).length+' '+String(r).slice(0,80)}catch(x){return 'ERR '+x+' line '+x.line}})()"]
+      ];
+      const out = [];
+      for (const [label, s] of probes) out.push(`${label}=${JSON.stringify(await evalScript(s))}`);
+      const diag = out.join(" | ");
+      L.log.error("bridge diagnostics: " + diag);
+      throw Object.assign(new Error(`${e.message}\nDiagnostics: ${diag}`), { code: e.code });
+    }
     connected = true;
     L.log.info("Host engine loaded", ping);
     return ping;
