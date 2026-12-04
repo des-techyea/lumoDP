@@ -107,13 +107,14 @@
 
   /* ------------------------------------------------------------ preferences */
   const DEFAULTS = {
-    theme: "dark", accent: "#FF7A45", uiScale: 1, animations: true, compact: false, lastTab: "edit",
+    theme: "dark", accent: "#FF7A45", uiScale: 1, animations: true, compact: false, glass: true, lastTab: "edit",
     presets: { autoStretch: true, mode: "fit", conflict: "ask", snap: true, view: "grid", storage: "", sortBy: "manual", lastFolder: null },
     graphs: { preview: true, defaultCurve: [0.25, 0.1, 0.25, 1], favorites: [], lastCurve: null, category: "all" },
     media: { quality: "best", folder: "", soundOnly: false, smooth: true, editCodec: "h264", projectFolder: "Lumo Imports", autoPlace: true },
     updates: { auto: true, intervalHours: 6, repo: "", snoozed: {}, lastCheck: 0 },
     edit: { solidColor: "#202126", badFrameSensitivity: 50 },
-    tools: { ffmpeg: "", ffprobe: "", ytdlp: "" }
+    tools: { ffmpeg: "", ffprobe: "", ytdlp: "" },
+    holiday: { enabled: false, snow: true, prevAccent: null, introduced: false }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);

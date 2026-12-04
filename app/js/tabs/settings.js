@@ -68,8 +68,15 @@
       row("Theme", null, theme),
       row("Accent colour", null, sw_, { stack: true }),
       row("Interface size", null, slider({ min: 80, max: 130, step: 5, value: Math.round(S.get("uiScale") * 100), format: (v) => v + "%", onChange: (v) => S.set("uiScale", v / 100) }), { stack: true }),
+      row("Liquid Glass", "Translucent glass surfaces with soft highlights. Turn off for the classic solid look.", sw("glass")),
       row("Animations", "Transitions, hover effects and previews", sw("animations")),
-      row("Compact mode", "Tighter spacing for small panels", sw("compact")));
+      row("Compact mode", "Tighter spacing for small panels", sw("compact")),
+      row("Christmas theme \u{1F384}", "Festive colours, twinkling lights and a little hat. Turning it off brings back your previous colours.", (() => {
+        const t = toggle(S.get("holiday.enabled"), (v) => { L.holiday.setEnabled(v); paint(); custom.value = S.get("accent"); });
+        L.bus.on("pref:holiday.enabled", (v) => t.set(v));
+        return t;
+      })()),
+      row("Snowfall \u2744\ufe0f", "Gentle snow while the Christmas theme is on", sw("holiday.snow")));
   }
 
   function presets() {

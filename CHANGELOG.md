@@ -4,6 +4,12 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+### Added
+- 🎄 **Christmas theme**: gentle snowfall, festive red/green colours, twinkling lights and a little hat on the logo. Switch it off (and the snow separately) in Settings › Appearance; your previous colours come right back.
+- 🫧 **Liquid Glass look** for the whole panel: translucent glass panels and pill-shaped buttons with soft highlights over a gently moving colour backdrop. Turn it off in Settings › Appearance for the classic solid look.
+
 ## [1.0.4] - 2026-12-04
 
 ### Fixed

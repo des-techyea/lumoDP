@@ -24,6 +24,7 @@
     b.classList.toggle("light", s.get("theme") === "light");
     b.classList.toggle("compact", !!s.get("compact"));
     b.classList.toggle("no-anim", !s.get("animations"));
+    b.classList.toggle("glass", !!s.get("glass"));
     const [r, g, bl] = hexToRgb(s.get("accent"));
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255;
     const root = document.documentElement.style;
@@ -237,11 +238,12 @@
   async function start() {
     L.ui.mount();
     applyTheme();
-    L.bus.on("prefs", (p) => { if (["theme", "accent", "compact", "animations", "uiScale", "*"].includes(p.key)) { applyTheme(); setTimeout(moveIndicator, 50); } });
+    L.bus.on("prefs", (p) => { if (["theme", "accent", "compact", "animations", "uiScale", "glass", "*"].includes(p.key)) { applyTheme(); setTimeout(moveIndicator, 50); } });
     try { L.library.load(); } catch (e) { L.log.error("library load", e); }
     try { L.graphs.load(); } catch (e) { L.log.error("graphs load", e); }
     build();
     show(L.store.get("lastTab") || "edit");
+    try { L.holiday.init(); } catch (e) { L.log.error("holiday theme", e); }
     L.boot.ready();
     bootEvents();
     try { await L.host.ready(); }

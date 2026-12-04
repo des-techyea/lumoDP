@@ -471,3 +471,93 @@ body.light .update-card .uc-notes { background: rgba(255,255,255,.6); }
 .fade-in { animation: fadeIn 260ms var(--ease); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } }
 body.dragging, body.dragging * { cursor: grabbing !important; }
+
+/* ------------------------------------------------------------ Christmas theme */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 700; }
+body.xmas { --xmas-green: #2fa86b; }
+body.xmas .topbar { position: relative; padding-bottom: 12px; }
+.xmas-lights { position: absolute; left: 0; right: 0; bottom: 2px; height: 8px; display: flex; justify-content: space-between; padding: 0 6px; pointer-events: none; overflow: hidden; }
+.xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 1px; background: rgba(120, 160, 120, .35); }
+.xmas-lights i { position: relative; width: 5px; height: 6px; margin-top: 1px; border-radius: 50% 50% 45% 45%; background: #E5484D; box-shadow: 0 0 6px currentColor; color: #E5484D; animation: twinkle 2.4s ease-in-out infinite; }
+.xmas-lights i:nth-child(4n+2) { background: #f5c451; color: #f5c451; animation-delay: .6s; }
+.xmas-lights i:nth-child(4n+3) { background: #2fa86b; color: #2fa86b; animation-delay: 1.2s; }
+.xmas-lights i:nth-child(4n+4) { background: #5aa9ff; color: #5aa9ff; animation-delay: 1.8s; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: none; } }
+.brand { position: relative; }
+.xmas-hat { position: absolute; top: -9px; right: -7px; transform: rotate(18deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+body.xmas .section-title .i, body.xmas .folder-tile .i { color: var(--xmas-green); }
+body.xmas .statusbar .sb-dot.ok { background: var(--xmas-green); }
+body.xmas .section { background-image: radial-gradient(circle at 100% 0, rgba(47, 168, 107, .06), transparent 40%); }
+
+/* ------------------------------------------------------------ Liquid Glass */
+body.glass { background: #07080b; }
+body.light.glass { background: #dfe3ea; }
+body.glass::before {
+  content: ""; position: fixed; inset: -20%; z-index: 0; pointer-events: none; filter: blur(60px) saturate(140%); opacity: .55;
+  background:
+    radial-gradient(38% 30% at 15% 20%, rgba(var(--accent-rgb), .55), transparent 70%),
+    radial-gradient(35% 30% at 85% 35%, rgba(90, 140, 255, .45), transparent 70%),
+    radial-gradient(40% 35% at 30% 85%, rgba(170, 90, 255, .35), transparent 70%),
+    radial-gradient(30% 25% at 80% 90%, rgba(60, 220, 180, .30), transparent 70%);
+  animation: glassDrift 28s ease-in-out infinite alternate;
+}
+body.light.glass::before { opacity: .45; }
+@keyframes glassDrift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
+body.glass #app { z-index: 1; background: transparent; }
+body.glass .topbar, body.glass .statusbar { background: rgba(10, 11, 14, .35); border-color: rgba(255, 255, 255, .08); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); }
+body.light.glass .topbar, body.light.glass .statusbar { background: rgba(255, 255, 255, .45); border-color: rgba(255, 255, 255, .6); }
+
+/* big glass panes: real blur */
+body.glass .section, body.glass .apply-bar, body.glass .tabs, body.glass .dialog, body.glass .menu, body.glass .toast, body.glass .update-card, body.glass .settings {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .035));
+  border: 1px solid rgba(255, 255, 255, .13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 10px 30px -12px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+body.glass .settings { background: rgba(8, 9, 12, .55); border: 0; box-shadow: none; }
+body.light.glass .section, body.light.glass .apply-bar, body.light.glass .tabs, body.light.glass .dialog, body.light.glass .menu, body.light.glass .toast, body.light.glass .update-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .38));
+  border-color: rgba(255, 255, 255, .75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px -14px rgba(20, 24, 33, .35);
+}
+body.light.glass .settings { background: rgba(240, 242, 246, .6); }
+body.glass .section { border-radius: 20px; }
+body.glass .update-card { background: linear-gradient(135deg, rgba(var(--accent-rgb), .22), rgba(255, 255, 255, .05)); }
+
+/* pills: translucent, specular top highlight (no blur: keeps the panel fast) */
+body.glass .tabs { border-radius: 999px; padding: 3px; }
+body.glass .tab, body.glass .tab-ind { border-radius: 999px; }
+body.glass .tab-ind { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .25); }
+body.light.glass .tab-ind { background: rgba(255, 255, 255, .85); }
+body.glass .btn, body.glass .tile, body.glass .tool, body.glass .chip, body.glass .seg, body.glass .folder-tile, body.glass .gcard, body.glass .preset, body.glass .input, body.glass .select, body.glass .url-box, body.glass .path-row, body.glass .note, body.glass .graph-box, body.glass .ease-preview, body.glass .anchor-pad {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04));
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), inset 0 -1px 0 rgba(0, 0, 0, .18);
+}
+body.light.glass .btn, body.light.glass .tile, body.light.glass .tool, body.light.glass .chip, body.light.glass .seg, body.light.glass .folder-tile, body.light.glass .gcard, body.light.glass .preset, body.light.glass .input, body.light.glass .select, body.light.glass .url-box, body.light.glass .path-row, body.light.glass .note, body.light.glass .graph-box, body.light.glass .ease-preview, body.light.glass .anchor-pad {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .45));
+  border-color: rgba(255, 255, 255, .85);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(20, 24, 33, .08);
+}
+body.glass .btn, body.glass .chip, body.glass .seg, body.glass .url-box, body.glass .input, body.glass .select { border-radius: 999px; }
+body.glass .btn.icon-only { border-radius: 50%; }
+body.glass .tile, body.glass .tool, body.glass .folder-tile, body.glass .gcard, body.glass .preset, body.glass .path-row, body.glass .note, body.glass .graph-box { border-radius: 16px; }
+body.glass .seg-btn { border-radius: 999px; }
+body.glass .btn:hover, body.glass .tile:hover, body.glass .tool:hover, body.glass .chip:hover, body.glass .folder-tile:hover, body.glass .gcard:hover, body.glass .preset:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .07));
+  border-color: rgba(255, 255, 255, .24);
+}
+body.glass .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
+body.glass .btn-ghost:hover { background: rgba(255, 255, 255, .10); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+body.glass .btn-primary {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .95), rgba(var(--accent-rgb), .78));
+  border-color: rgba(255, 255, 255, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 8px 22px -8px rgba(var(--accent-rgb), .9);
+}
+body.glass .btn-primary:hover { background: linear-gradient(180deg, rgba(var(--accent-rgb), 1), rgba(var(--accent-rgb), .85)); }
+body.glass .chip.on { background: linear-gradient(180deg, rgba(var(--accent-rgb), .32), rgba(var(--accent-rgb), .14)); border-color: rgba(var(--accent-rgb), .5); }
+body.glass .preset-name { background: transparent; }
+body.glass .switch { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+body.glass .switch .knob { box-shadow: 0 1px 4px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(0, 0, 0, .08); }
+body.glass .dialog-back.in { background: rgba(5, 6, 8, .35); backdrop-filter: blur(6px); }
+body.glass .tooltip { background: rgba(30, 31, 36, .75); backdrop-filter: blur(14px); }
