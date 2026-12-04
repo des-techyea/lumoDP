@@ -4,6 +4,11 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-04
+
+### Fixed
+- **"After Effects not connected" on After Effects 2026**: the host engine was loaded into a private scope and could not be reached. It is now loaded at the top level and registered globally.
+
 ## [1.0.3] - 2026-12-04
 
 ### Added

@@ -20,7 +20,10 @@
     if (window.__LUMO_HOST_MOCK__) { connected = true; return true; }
     if (!cep) throw new Error("Not running inside After Effects.");
     const files = (L.boot.payload.host || []).map((f) => path.join(L.boot.payloadPath, f));
-    const script = `(typeof LumoBoot !== "undefined" && LumoBoot.load) ? LumoBoot.load(${JSON.stringify(files)}) : (function(){var e=[];for(var i=0;i<${files.length};i++){try{$.evalFile(new File(${JSON.stringify(files)}[i]));}catch(x){e.push(x.toString());}}return e.length?"ERR:"+e.join("\\n"):"OK";})()`;
+    // Evaluate every file at the top level of the ExtendScript engine (not inside a function),
+    // so the engine object is global and reachable by later calls.
+    const evals = files.map((f) => `$.evalFile(new File(${JSON.stringify(f)}));`).join(" ");
+    const script = `var __lumoLoad = "ERR:not run"; try { ${evals} __lumoLoad = (typeof $.global.LumoHost !== "undefined" && typeof $.global.LumoHost.run === "function") ? "OK" : "ERR:engine not registered"; } catch (e) { __lumoLoad = "ERR:" + e.toString() + (e.line ? " (line " + e.line + ")" : ""); } __lumoLoad;`;
     const res = await evalScript(script);
     if (res !== "OK") throw new Error("The After Effects engine failed to load: " + res);
     let ping;

@@ -5,7 +5,9 @@
  * LumoHost.run(name, argsObjectLiteral), which always returns a JSON string:
  *   {"ok":true,"data":...}  or  {"ok":false,"error":"...","code":"..."}
  */
-var LumoHost = LumoHost || {};
+// Register globally: $.evalFile can run in a function scope (After Effects 2026), so a plain
+// "var" would stay private and the panel could never reach the engine.
+var LumoHost = $.global.LumoHost = ($.global.LumoHost || {});
 LumoHost.fns = LumoHost.fns || {};
 LumoHost.VERSION = "1";
 

@@ -220,6 +220,7 @@ function makeContext() {
     FootageItem: class {}, SolidSource: class {}, FolderItem: class {}, $: { os: "mock" }, Math
   };
   vm.createContext(ctx);
+  ctx.$.global = vm.runInContext("this", ctx);
   const dir = path.join(__dirname, "..", "app", "jsx");
   for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".jsx")).sort()) {
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
