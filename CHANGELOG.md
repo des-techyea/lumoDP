@@ -2,6 +2,10 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-04
+### Added
+- Trial keys: a key that works for a limited time (30 minutes by default) from its first activation. Lumo shows when the trial ends and locks right when it’s over. Each Mac can use one trial.
+
 ## [1.2.1] - 2026-12-04
 ### Fixed
 - Activation failed inside After Effects with an error about the “listener” argument. Lumo now talks to the license server in a way every After Effects version accepts.
