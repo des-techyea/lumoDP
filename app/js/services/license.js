@@ -78,10 +78,12 @@
     if (!p) return { state: "invalid", rec };
     if (p.dev !== deviceHash()) return { state: "wrong_device", rec };
     const now = clock() / 1000;
-    if (now < (rec.maxSeen || 0) / 1000 - 86400 || now < p.iat - 86400) return { state: "clock", rec, p };
+    // trials tolerate only a couple of minutes of clock drift; lifetime keys a day
+    const slack = p.trial ? 120 : 86400;
+    if (now < (rec.maxSeen || 0) / 1000 - slack || now < p.iat - slack) return { state: "clock", rec, p };
     if (now > p.exp) return { state: "expired", rec, p };
-    if (!rec.maxSeen || clock() - rec.maxSeen > 3600e3) { rec.maxSeen = clock(); try { write(rec); } catch (e) {} }
-    return { state: "active", rec, p, needsRefresh: now >= p.ref, offlineUntil: p.exp * 1000 };
+    if (!rec.maxSeen || clock() - rec.maxSeen > (p.trial ? 30e3 : 3600e3)) { rec.maxSeen = clock(); try { write(rec); } catch (e) {} }
+    return { state: "active", rec, p, needsRefresh: now >= p.ref, offlineUntil: p.exp * 1000, trial: !!p.trial };
   }
 
   /* ------------------------------------------------------------ server */
@@ -182,7 +184,8 @@
     expired: "Lumo couldn’t reach the license server for a while. Connect to the internet and click Try again — your key isn’t needed.",
     clock: "Your Mac’s date and time look wrong, so Lumo can’t check its license offline. Fix the clock or connect to the internet, then click Try again.",
     invalid: "The saved activation is damaged. Enter your key to activate again.",
-    wrong_device: "This activation belongs to a different Mac. Enter your key to activate this Mac."
+    wrong_device: "This activation belongs to a different Mac. Enter your key to activate this Mac.",
+    trial_ended: "Your Lumo trial has ended. Enter a lifetime key to keep using Lumo."
   };
 
   /** Shows the activation screen over everything. Resolves once Lumo is active again. */
@@ -259,7 +262,10 @@
     });
     function success() {
       card.classList.add("done");
-      L.ui.clear(card).append(h("div", { class: "lg-check" }, ico("check", 28)), h("div", { class: "lg-title" }, "Lumo is activated"), h("div", { class: "lg-sub" }, "Thanks for supporting D & P. Enjoy!"));
+      const now = evaluate();
+      const trialEnd = now.trial ? new Date(now.offlineUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null;
+      L.ui.clear(card).append(h("div", { class: "lg-check" }, ico("check", 28)), h("div", { class: "lg-title" }, trialEnd ? "Your trial has started" : "Lumo is activated"),
+        h("div", { class: "lg-sub" }, trialEnd ? "Enjoy Lumo until " + trialEnd + "." : "Thanks for supporting D & P. Enjoy!"));
       setTimeout(() => {
         gate.classList.add("out");
         setTimeout(() => { offUpd(); if (gate) gate.remove(); gate = null; const r = gateResolve; gateResolve = null; if (r) r(evaluate()); }, 260);
@@ -276,7 +282,9 @@
   let timer = null;
   function schedule() {
     clearInterval(timer);
-    timer = setInterval(() => { const st = evaluate(); if (st.state === "active" && st.needsRefresh) refresh(); else if (st.state !== "active" && st.state !== "disabled" && !gate) ensure(); }, 15 * 60 * 1000);
+    const trial = !!evaluate().trial;
+    // trials are watched every 20 seconds so Lumo locks right when the trial ends
+    timer = setInterval(() => { const st = evaluate(); if (st.state === "active" && st.needsRefresh) refresh(); else if (st.state !== "active" && st.state !== "disabled" && !gate) ensure(); }, trial ? 20 * 1000 : 15 * 60 * 1000);
     if (timer && timer.unref) timer.unref();
   }
   L.bus.on("license:ended", (r) => { if (!gate) showGate({ message: r.message }); });
@@ -288,9 +296,11 @@
     if (st.state === "active") { refresh(); schedule(); return st; }
     if (st.state === "wrong_device" || st.state === "invalid") { remove(); return showGate({ reason: st.state }); }
     if (st.state === "expired" || st.state === "clock") {
+      const wasTrial = !!(st.p && st.p.trial);
       const r = await refresh();
       if (r.state === "active") { schedule(); return r; }
       if (r.ended) return showGate({ message: r.message });
+      if (wasTrial && st.state === "expired") { remove(); return showGate({ reason: "trial_ended" }); }
       return showGate({ reason: st.state });
     }
     return showGate({});
@@ -299,7 +309,7 @@
   function info() {
     const st = evaluate();
     const rec = st.rec || read() || {};
-    return { enabled, state: st.state, keyHint: rec.keyHint || null, activatedAt: rec.activatedAt || null, lastCheck: rec.lastCheck || null, offlineUntil: st.offlineUntil || null, api: API };
+    return { enabled, state: st.state, trial: !!(st.p && st.p.trial), keyHint: rec.keyHint || null, activatedAt: rec.activatedAt || null, lastCheck: rec.lastCheck || null, offlineUntil: st.offlineUntil || (st.p ? st.p.exp * 1000 : null), api: API };
   }
 
   L.license = { enabled, ensure, activate, refresh, deactivate, evaluate, info, showGate, normalizeKey, formatInput, deviceHash, verifyToken, paths: { dir: DIR, file: FILE },
