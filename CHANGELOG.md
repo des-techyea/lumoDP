@@ -2,6 +2,11 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-04
+### Fixed
+- Activation failed inside After Effects with an error about the “listener” argument. Lumo now talks to the license server in a way every After Effects version accepts.
+- Updates can be installed straight from the activation screen.
+
 ## [1.2.0] - 2026-12-04
 ### Added
 - Lifetime license keys (DP-XXXX-XXXX-XXXX-XXXX): activation screen, one Mac at a time, works offline for 30 days, Settings › License with "Deactivate this Mac".
