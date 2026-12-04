@@ -126,13 +126,13 @@
     const fmt = (t) => (t ? new Date(t).toLocaleString() : "\u2014");
     const render = () => {
       const i = L.license.info();
-      const label = i.state === "active" ? "Activated on this Mac" : i.state === "expired" ? "Needs an online check" : "Not activated";
+      const label = i.state === "active" ? (i.trial ? "Trial — ends " + fmt(i.offlineUntil) : "Activated on this Mac") : i.state === "expired" ? (i.trial ? "Trial ended" : "Needs an online check") : "Not activated";
       L.ui.clear(box).append(h("div", { class: "kv" },
         h("span", { class: "k" }, "Status"), h("span", { class: "v lic-status", style: { color: i.state === "active" ? "var(--ok)" : "var(--warn)" } }, label),
         h("span", { class: "k" }, "Key"), h("span", { class: "v mono" }, i.keyHint || "\u2014"),
         h("span", { class: "k" }, "Activated"), h("span", { class: "v" }, fmt(i.activatedAt)),
         h("span", { class: "k" }, "Last verified"), h("span", { class: "v" }, fmt(i.lastCheck)),
-        h("span", { class: "k" }, "Works offline until"), h("span", { class: "v" }, fmt(i.offlineUntil))));
+        h("span", { class: "k" }, i.trial ? "Trial ends" : "Works offline until"), h("span", { class: "v" }, fmt(i.offlineUntil))));
     };
     render();
     L.bus.on("license:changed", render);
