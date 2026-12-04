@@ -94,7 +94,10 @@
       const data = Buffer.from(JSON.stringify(body));
       const lib = u.protocol === "https:" ? https : http;
       const fail = (e) => reject(Object.assign(new Error("Couldn’t reach the license server. Check your internet connection and try again."), { network: true, cause: e && e.message }));
-      const req = lib.request(u, { method: "POST", timeout: 15000, headers: { "Content-Type": "application/json", "Content-Length": data.length, "User-Agent": `Lumo/${L.version}` } }, (res) => {
+      // plain options object: CEP's Node doesn't recognise the browser's URL class as a URL
+      const opts = { protocol: u.protocol, hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search, method: "POST", timeout: 15000,
+        headers: { "Content-Type": "application/json", "Content-Length": data.length, "User-Agent": `Lumo/${L.version}` } };
+      const req = lib.request(opts, (res) => {
         let buf = "";
         res.on("data", (d) => { if (buf.length < 50000) buf += d; });
         res.on("end", () => { let j = null; try { j = JSON.parse(buf); } catch (e) {} resolve({ status: res.statusCode, data: j || {} }); });
@@ -191,6 +194,20 @@
     const err = h("div", { class: "lg-error", role: "alert" });
     const notice = h("div", { class: "lg-notice" });
     const retry = h("button", { class: "btn lg-retry", type: "button" }, h("span", { class: "lbl" }, "Try again"));
+    // updates stay reachable while Lumo is locked, so a fix can always be installed from here
+    const upd = h("button", { class: "btn lg-retry", type: "button" }, h("span", { class: "lbl" }, "Install update"));
+    upd.hidden = true;
+    const offUpd = L.bus.on("update:available", (info) => {
+      if (!info || !info.version) return;
+      upd.hidden = false;
+      upd.querySelector(".lbl").textContent = "Install update " + info.version;
+      upd.onclick = async () => {
+        upd.disabled = true; upd.querySelector(".lbl").textContent = "Installing…";
+        try { await L.updater.install(info); upd.querySelector(".lbl").textContent = "Restarting Lumo…"; setTimeout(() => location.reload(), 400); }
+        catch (e) { err.textContent = e.message; upd.disabled = false; upd.querySelector(".lbl").textContent = "Install update " + info.version; }
+      };
+    });
+    if (L.updater && L.updater.check) setTimeout(() => { L.updater.check({ manual: true }).catch(() => {}); }, 300);
     const help = h("div", { class: "lg-help" },
       "Your key is in the email from Payhip after your purchase, and in your Payhip library. It looks like DP-XXXX-XXXX-XXXX-XXXX." + supportLine());
     help.hidden = true;
@@ -200,7 +217,7 @@
       h("div", { class: "lg-sub" }, "Enter the license key from your purchase. You only need to do this once on this Mac."),
       notice,
       h("div", { class: "lg-field" }, ico("key", 15), input),
-      err, btn, retry,
+      err, btn, retry, upd,
       h("div", { class: "lg-foot" },
         h("span", null, "Lifetime license · one Mac at a time"),
         h("button", { class: "lg-link", type: "button", onClick: () => { help.hidden = !help.hidden; } }, "Where’s my key?")),
@@ -245,7 +262,7 @@
       L.ui.clear(card).append(h("div", { class: "lg-check" }, ico("check", 28)), h("div", { class: "lg-title" }, "Lumo is activated"), h("div", { class: "lg-sub" }, "Thanks for supporting D & P. Enjoy!"));
       setTimeout(() => {
         gate.classList.add("out");
-        setTimeout(() => { if (gate) gate.remove(); gate = null; const r = gateResolve; gateResolve = null; if (r) r(evaluate()); }, 260);
+        setTimeout(() => { offUpd(); if (gate) gate.remove(); gate = null; const r = gateResolve; gateResolve = null; if (r) r(evaluate()); }, 260);
       }, 900);
       schedule();
     }
