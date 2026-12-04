@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install test tools (FFmpeg, zip)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip unzip
+
+      - name: Determine version
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "TAG=v$V" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: npm test
+
+      - name: Build signed release
+        env:
+          LUMO_SIGNING_KEY: ${{ secrets.LUMO_SIGNING_KEY }}
+          LUMO_REQUIRE_SIGNATURE: "1"
+        run: node scripts/build.mjs
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Bump the version first."; exit 1
+          fi
+          gh release create "$TAG" dist/release/* \
+            --target "$GITHUB_SHA" \
+            --title "Lumo ${TAG#v}" \
+            --notes-file dist/release-notes.md
