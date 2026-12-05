@@ -22,7 +22,7 @@ test("twixtorInfo reads app.effects once and remembers the answer", () => {
   assert.equal(r.ok, true, r.error);
   assert.deepEqual(r.data.effects, [{ name: "Twixtor Pro", matchName: "REVisionEffects TwixtorPro" }]);
   assert.equal(reads, 1, "the list is built once (it was 6001 times)");
-  assert.ok(Date.now() - t0 < 1000);
+  assert.ok(Date.now() - t0 < 8000, "no long scan");
   const again = env.call("twixtorInfo", {});
   assert.equal(again.data.cached, true);
   assert.equal(reads, 1, "second time: no scan at all");

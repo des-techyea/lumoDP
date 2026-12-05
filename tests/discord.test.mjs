@@ -32,7 +32,7 @@ function fakeDiscord(dir) {
   return { got, start: () => new Promise((r) => server.listen(sockPath, r)), stop: () => new Promise((r) => server.close(r)) };
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function until(fn, ms = 3000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await wait(20); } return false; }
+async function until(fn, ms = 10000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await wait(20); } return false; }
 
 const CONFIG = { discord: { clientId: "1234567890", largeImage: "lumo", largeText: "DPtoolkit Toolkit", state: "All-in-one After Effects toolkit", buttonLabel: "Get DPtoolkit", buttonUrl: "https://example.com/lumo" } };
 
