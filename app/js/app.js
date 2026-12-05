@@ -138,10 +138,11 @@
   }
 
   /* ------------------------------------------------------------ selection polling */
-  let polling = false, failures = 0;
+  let polling = false, failures = 0, lastPollMs = 0;
   async function poll() {
     if (polling || document.hidden) return;
     polling = true;
+    const t0 = Date.now();
     try {
       const s = await L.host.call("status", {}, { quiet: true });
       failures = 0;
@@ -150,8 +151,19 @@
       failures++;
       L.status.error = e && e.message ? e.message : String(e);
       if (failures > 2) Object.assign(L.status, { connected: false, comp: null, selected: 0, selectedKeys: 0 });
-    } finally { polling = false; }
+    } finally { polling = false; lastPollMs = Date.now() - t0; }
     renderStatus();
+  }
+  /* Every call briefly uses After Effects' main thread, so ask often only while you use the panel:
+     about once a second then, every 3 seconds while you work in After Effects, and less when
+     After Effects is slow to answer (busy rendering or previewing). */
+  let pollTimer = 0;
+  function pollLoop() {
+    clearTimeout(pollTimer);
+    const active = !L.activity || L.activity.active();
+    let delay = active ? 900 : 3000;
+    if (lastPollMs > 150) delay = Math.max(delay, Math.min(15000, lastPollMs * 8));
+    pollTimer = setTimeout(async () => { await poll(); pollLoop(); }, delay);
   }
   function renderStatus() {
     const s = L.status;
@@ -304,9 +316,9 @@
       L.log.error(e);
       toast(e.message, { type: "error", title: "After Effects connection failed", duration: 0 });
     }
-    poll();
-    setInterval(poll, 900);
+    poll().then(pollLoop);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+    L.bus.on("activity", (on) => { if (on) { poll(); pollLoop(); } });
     // updates
     const st = L.boot.readState();
     if (st.pending && st.pending !== "builtin") {

@@ -166,7 +166,7 @@ LumoHost.fns.status = function () {
   var c = LumoHost.comp(false);
   if (!c) return { comp: null, selected: 0 };
   var sel = c.selectedLayers, keys = 0, props = 0, sp = c.selectedProperties;
-  for (var i = 0; i < sp.length; i++) {
+  for (var i = 0; i < sp.length && i < 300; i++) {
     if (sp[i].propertyType === PropertyType.PROPERTY) {
       props++;
       try { keys += sp[i].selectedKeys.length; } catch (e) {}

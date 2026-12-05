@@ -4,6 +4,15 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-05
+
+## [Unreleased]
+### Fixed
+- **Lag while working in After Effects**: with the Christmas theme on, the panel kept drawing snow and twinkling 40 lights all the time, even while you were working in the timeline — that could cost a whole CPU core. Now everything decorative rests as soon as you stop using the panel (after a few seconds, or when the pointer leaves it) and comes back the moment you return. At rest the panel uses (almost) no CPU.
+- Lumo asks After Effects for the selection less often while you work outside the panel (every 3 seconds instead of every second), and waits longer when After Effects is busy rendering or previewing, so it never interrupts it.
+- Moving the pointer over the panel does less work: the glass light under the pointer updates at most 30 times a second and no longer restyles everything inside a pane, and the panes use a lighter blur that looks the same.
+- Sliders no longer stick out of a very narrow panel.
+
 ## [1.7.1] - 2026-12-05
 
 ## [Unreleased]

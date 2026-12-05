@@ -63,10 +63,15 @@
     for (const el of next) { place(el, e.clientX, e.clientY); el.classList.add("lg-hot"); }
     hot = next;
   }
+  // at most ~30 updates a second: the light still glides, at half the repaints
+  let lastMove = 0, moveTimer = 0;
   document.addEventListener("mousemove", (e) => {
     if (!hot.length && !active()) return;
     pending = e;
-    if (!raf) raf = requestAnimationFrame(update);
+    if (raf || moveTimer) return;
+    const wait = 33 - (performance.now() - lastMove);
+    const go = () => { moveTimer = 0; lastMove = performance.now(); raf = requestAnimationFrame(update); };
+    if (wait > 0) moveTimer = setTimeout(go, wait); else go();
   }, { passive: true });
   document.addEventListener("mouseleave", clearHot);
   window.addEventListener("blur", clearHot);
@@ -94,6 +99,30 @@
   document.addEventListener("mouseup", release, true);
   window.addEventListener("blur", release);
   document.addEventListener("dragstart", release, true);
+
+  /* ------------------------------------------------------------ activity
+     The panel is "active" while you use it (pointer or keys in the last few seconds). When you go
+     back to working in After Effects, Lumo stops every decorative animation and polls less often,
+     so it costs (almost) nothing in the background. */
+  const IDLE_AFTER = 6000;
+  let lastUse = Date.now(), isActive = true, idleTimer = 0;
+  function setActive(on) {
+    if (on === isActive) return;
+    isActive = on;
+    if (document.body) document.body.classList.toggle("idle", !on);
+    L.bus.emit("activity", on);
+  }
+  function used() {
+    lastUse = Date.now();
+    if (!isActive) setActive(true);
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (Date.now() - lastUse >= IDLE_AFTER - 50) setActive(false); }, IDLE_AFTER);
+  }
+  for (const ev of ["mousemove", "mousedown", "wheel", "keydown", "focusin"]) document.addEventListener(ev, used, { passive: true, capture: true });
+  document.addEventListener("mouseleave", () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => setActive(false), 1500); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setActive(false); else used(); });
+  used();
+  L.activity = { active: () => isActive && !document.hidden, lastUse: () => lastUse };
 
   if (document.body) applyMotion();
   else document.addEventListener("DOMContentLoaded", applyMotion);

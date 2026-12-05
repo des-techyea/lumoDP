@@ -22,16 +22,15 @@
     canvas.style.width = window.innerWidth + "px";
     canvas.style.height = window.innerHeight + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const target = Math.round(Math.min(90, Math.max(25, (window.innerWidth * window.innerHeight) / 9000)));
+    drawn = false;
+    if (!raf) raf = requestAnimationFrame(frame);
+    const target = Math.round(Math.min(60, Math.max(20, (window.innerWidth * window.innerHeight) / 12000)));
     while (flakes.length < target) flakes.push(makeFlake(window.innerWidth, window.innerHeight, true));
     flakes.length = target;
   }
-  function frame(t) {
-    raf = requestAnimationFrame(frame);
-    if (document.hidden) return;
-    const dt = Math.min(0.05, (t - (last || t)) / 1000);
-    if (t - last < 30) return; // ~30 fps is plenty and keeps After Effects responsive
-    last = t;
+  const awake = () => !document.hidden && (!L.activity || L.activity.active());
+  let drawn = false;
+  function draw(dt) {
     const w = window.innerWidth, h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
     const light = document.body.classList.contains("light");
@@ -46,6 +45,18 @@
       ctx.fillStyle = light ? `rgba(150,170,200,${f.a})` : `rgba(255,255,255,${f.a})`;
       ctx.fill();
     }
+    drawn = true;
+  }
+  function frame(t) {
+    raf = 0;
+    if (!ctx) return;
+    // you're working in After Effects: the snow rests where it is and costs nothing
+    if (!awake()) { if (!drawn) draw(0); last = 0; return; }
+    raf = requestAnimationFrame(frame);
+    if (last && t - last < 40) return; // ~24 fps is plenty for snow and keeps After Effects responsive
+    const dt = last ? Math.min(0.06, (t - last) / 1000) : 0;
+    last = t;
+    draw(dt);
   }
   function startSnow() {
     if (canvas) return;
@@ -59,13 +70,15 @@
     window.addEventListener("resize", resize);
     last = 0;
     raf = requestAnimationFrame(frame);
+    // first frame drawn even if the panel is idle, so the flakes are visible
   }
+  function wakeSnow(on) { if (on && canvas && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function stopSnow() {
     if (raf) cancelAnimationFrame(raf);
     raf = null;
     window.removeEventListener("resize", resize);
     if (canvas) canvas.remove();
-    canvas = null; ctx = null; flakes = [];
+    canvas = null; ctx = null; flakes = []; drawn = false;
   }
 
   /* ------------------------------------------------------------ decorations */
@@ -123,7 +136,7 @@
   const FLAKE_SVG = '<svg viewBox="0 0 12 12" width="100%" height="100%"><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5"/></g></svg>';
 
   function wave() {
-    if (!snowman || document.hidden || !motionOK()) return;
+    if (!snowman || !awake() || !motionOK()) return;
     snowman.classList.remove("wave");
     void snowman.offsetWidth;
     snowman.classList.add("wave");
@@ -136,7 +149,7 @@
   function scheduleBlink() {
     clearTimeout(blinkTimer);
     blinkTimer = setTimeout(() => {
-      if (snowman && !document.hidden && motionOK()) {
+      if (snowman && awake() && motionOK()) {
         snowman.classList.remove("blink"); void snowman.offsetWidth; snowman.classList.add("blink");
         setTimeout(() => snowman && snowman.classList.remove("blink"), 300);
       }
@@ -254,6 +267,7 @@
     L.bus.on("pref:holiday.snowman", apply);
     L.bus.on("pref:animations", apply);
     L.bus.on("motion", apply);
+    L.bus.on("activity", wakeSnow);
   }
 
   L.holiday = { init, setEnabled, apply, hop, XMAS_ACCENT };
