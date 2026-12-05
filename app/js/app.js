@@ -5,6 +5,7 @@
   const { h, ico, button, toast } = L.ui;
   const TABS = [
     { id: "edit", label: "Edit", icon: "edit" },
+    { id: "motion", label: "Motion", icon: "motion" },
     { id: "presets", label: "Presets", icon: "presets" },
     { id: "graphs", label: "Graphs", icon: "graphs" },
     { id: "import", label: "Import", icon: "import" }

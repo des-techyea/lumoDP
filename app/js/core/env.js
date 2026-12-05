@@ -116,7 +116,13 @@
     tools: { ffmpeg: "", ffprobe: "", ytdlp: "" },
     holiday: { enabled: false, snow: true, snowman: true, prevAccent: null, introduced: false },
     overlays: { folder: "", projectFolder: "Lumo Overlays", fit: "cover" },
-    projects: { recent: [] }
+    projects: { recent: [] },
+    titles: { style: "pop", size: 96, color: "#FFFFFF", place: "center", duration: 3, text: "" },
+    impact: { kind: "shake", strength: 50, duration: 0.5, jitter: 2, blur: true },
+    ramp: { pattern: "velocity", fast: 250, slow: 25, ramp: 0.5, hold: 0.6, curve: "b-inout", smooth: "pixel" },
+    beats: { mode: "beats", sensitivity: 50, target: "layer", clear: true },
+    reframe: { fit: "cover" },
+    render: { output: "", render: "", folder: "" }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);

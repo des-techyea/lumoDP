@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const L = window.Lumo;
-  const { h, ico, button, toast, section, confirm, dialog, progress, slider } = L.ui;
+  const { h, ico, button, toast, section, confirm, dialog, progress, slider, select } = L.ui;
   const call = (name, args, label) => L.host.call(name, args, { label });
   const { path, fs } = L.node;
 
@@ -135,6 +135,14 @@
           if (r.done.length) toast(`Decomposed ${plural(r.done.length, "precomp")}.`, { type: "success", detail: r.skipped.length ? `Not decomposed: ${r.skipped.map((s) => `${s.name} (${s.reason})`).join(", ")}` : undefined });
           else toast("Nothing was decomposed. " + r.skipped.map((s) => `${s.name}: ${s.reason}`).join("; "), { type: "info", title: "Not safely possible", duration: 8000 });
         }),
+        tool("precompose", "Precompose & trim", "Precompose the selected layers into a comp that is exactly as long as they are", async () => {
+          const r = await call("precomposeTrim", {}, "Precomposing");
+          toast(`Created “${r.name}” (${r.duration.toFixed(2)} s).`, { type: "success" });
+        }),
+        tool("trimComp", "Trim comp", "Cut this composition to the length of the selected layers", async () => {
+          const r = await call("trimCompToSelection", {}, "Trimming comp");
+          toast(`“${r.name}” is now ${r.duration.toFixed(2)} s long.`, { type: "success", detail: r.removedFront > 0 ? `Everything moved ${r.removedFront.toFixed(2)} s earlier. Undo with ⌘Z.` : undefined });
+        }),
         tool("duplicate", "Duplicate", "Duplicate the selected layers", async () => done((r) => `Duplicated ${plural(r.count, "layer")}.`)(await call("duplicate", {}, "Duplicating"))),
         tool("rename", "Batch rename", "Rename the selected layers with a pattern", batchRename),
         tool("sequence", "Sequence", "Place the selected clips one after another", sequence, "layers2")),
@@ -164,6 +172,86 @@
           await call("purge", {}, "Purging cache");
           toast("Caches purged.", { type: "success" });
         }, "host")));
+  }
+
+  /* ------------------------------------------------------------ project: batch render, organize */
+  async function batchRender() {
+    const [list, tpl] = await Promise.all([call("listComps", {}, "Reading comps"), call("renderTemplates", {}, "Reading render settings")]);
+    if (!list.comps.length) throw new Error("This project has no compositions.");
+    const R = (k) => L.store.get("render." + k), setR = (k, v) => L.store.set("render." + k, v);
+    const picked = new Set(list.comps.filter((c) => c.selected).map((c) => c.id));
+    if (!picked.size) list.comps.filter((c) => c.active).forEach((c) => picked.add(c.id));
+    const fmtDur = (d) => { const s = Math.round(d); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    const rows = list.comps.map((c) => {
+      const cb = L.ui.checkbox("", picked.has(c.id), (v) => { if (v) picked.add(c.id); else picked.delete(c.id); count(); });
+      cb.classList.add("rc-check");
+      return { c, cb, el: h("div", { class: "rc-row" + (c.used ? " used" : "") }, cb, h("div", { class: "grow", style: { minWidth: 0 } }, h("div", { class: "rc-name" }, c.name),
+        h("div", { class: "rc-meta" }, `${c.width}×${c.height} · ${Math.round(c.fps * 100) / 100} fps · ${fmtDur(c.duration)}${c.folder ? " · " + c.folder : ""}${c.used ? " · precomp" : ""}`))) };
+    });
+    const counter = h("span", { class: "hint" });
+    const count = () => { counter.textContent = `${picked.size} selected`; };
+    count();
+    const setAll = (on) => { for (const r of rows) { r.cb.set(on); if (on) picked.add(r.c.id); else picked.delete(r.c.id); } count(); };
+    const pick = (list_, cur) => { const opts = [{ value: "", label: "Keep the default" }].concat(list_.map((t) => ({ value: t, label: t }))); return select(opts, list_.includes(cur) ? cur : "", () => {}); };
+    const rsSel = pick(tpl.render, R("render")), omSel = pick(tpl.output, R("output"));
+    let folder = R("folder") || "";
+    const folderText = h("span", { class: "p" }, folder || "Next to the project (After Effects default)");
+    const folderRow = h("div", { class: "path-row" }, ico("folder", 14), folderText,
+      button({ label: "Change", kind: "ghost", class: "btn-sm", onClick: () => { const d = L.dialogs.openFolder("Where should the renders go?", folder); if (d) { folder = d; folderText.textContent = d; } } }),
+      button({ icon: "close", kind: "ghost", class: "btn-sm", tip: "Use the default", onClick: () => { folder = ""; folderText.textContent = "Next to the project (After Effects default)"; } }));
+    let startNow = false;
+    const start = L.ui.checkbox("Start rendering right away", false, (v) => { startNow = v; }, { tip: "After Effects is busy until the render is done" });
+    const body = h("div", { class: "field", style: { gap: "10px" } },
+      h("div", { class: "row between" }, counter, h("div", { class: "row" }, h("button", { class: "ub-link", type: "button", onClick: () => setAll(true) }, "All"), h("button", { class: "ub-link", type: "button", onClick: () => setAll(false) }, "None"))),
+      h("div", { class: "rc-list" }, rows.map((r) => r.el)),
+      h("div", { class: "field" }, h("label", null, "Render settings"), rsSel),
+      h("div", { class: "field" }, h("label", null, "Output module"), omSel),
+      h("div", { class: "field" }, h("label", null, "Save to"), folderRow), start);
+    [rsSel, omSel].forEach((w) => { w.style.display = "flex"; w.querySelector("select").style.width = "100%"; });
+    const how = await dialog({ title: "Batch render", icon: "render", class: "wide", body, actions: [
+      { label: "Cancel", value: null },
+      { label: "Send to Media Encoder", value: "ame", validate: () => picked.size > 0 },
+      { label: "Add to Render Queue", primary: true, value: "rq", validate: () => picked.size > 0 }] });
+    if (!how) return;
+    const rs = rsSel.querySelector("select").value, om = omSel.querySelector("select").value;
+    setR("render", rs); setR("output", om); setR("folder", folder);
+    const ids = list.comps.filter((c) => picked.has(c.id)).map((c) => c.id);
+    const r = await call("batchRender", { ids, render: rs, output: om, folder, ame: how === "ame" }, "Adding to the queue");
+    if (r.ameError) toast(r.ameError, { type: "warning", title: "Media Encoder", duration: 9000 });
+    else if (how === "ame") toast(`Sent ${plural(r.added.length, "comp")} to Media Encoder.`, { type: "success" });
+    else toast(`Added ${plural(r.added.length, "comp")} to the Render Queue.`, { type: "success", detail: startNow ? "Rendering now…" : "Press Render in the Render Queue when you’re ready." });
+    if (startNow && how === "rq" && !r.ameError) {
+      await call("startRender", {}, "Rendering");
+      toast("Rendering finished.", { type: "success" });
+    }
+  }
+
+  async function organize() {
+    let all = false;
+    const listEl = h("div", { class: "rc-list", style: { maxHeight: "200px" } });
+    const total = h("p", null);
+    const refresh = async () => {
+      const p = await call("organizePlan", { all }, "Checking the project");
+      L.ui.clear(listEl);
+      total.textContent = p.total ? `${plural(p.total, "item")} will be sorted into folders. Nothing is deleted, and you can undo it with ⌘Z.` : "Everything is already sorted.";
+      for (const f of p.folders) listEl.appendChild(h("div", { class: "rc-row" }, ico("folder", 14), h("div", { class: "grow rc-name" }, f.folder.replace("/", " › ")), h("span", { class: "rc-meta" }, String(f.count))));
+      return p;
+    };
+    await refresh();
+    const scope = L.ui.checkbox("Also items that are already in your own folders", false, async (v) => { all = v; await refresh(); });
+    const body = h("div", null, total, listEl, h("div", { style: { marginTop: "10px" } }, scope),
+      h("p", { class: "hint", style: { marginTop: "8px" } }, "Comps used inside other comps go to Precomps. Footage that isn’t used anywhere goes to “Unused footage” so you can review it — Lumo never removes anything."));
+    const ok = await dialog({ title: "Organize project", icon: "organize", class: "wide", body, actions: [{ label: "Cancel", value: false }, { label: "Sort into folders", primary: true, value: true }] });
+    if (!ok) return;
+    const r = await call("organizeApply", { all }, "Organizing");
+    toast(r.moved ? `Sorted ${plural(r.moved, "item")} into folders.` : "Everything was already sorted.", { type: "success" });
+  }
+
+  function projectSection() {
+    return section("Project", { icon: "organize", collapsible: "project" },
+      h("div", { class: "tool-grid" },
+        tool("render", "Batch render…", "Send several comps to the Render Queue or Media Encoder with your favourite settings", batchRender, "host"),
+        tool("organize", "Organize project…", "Sort comps and footage into folders (nothing is deleted)", organize, "host")));
   }
 
   /* ------------------------------------------------------------ anchor point */
@@ -271,7 +359,7 @@
 
   L.tabs.edit = {
     mount(el) {
-      el.append(newLayersSection(), layerSection(), anchorSection(), badFramesSection());
+      el.append(newLayersSection(), layerSection(), projectSection(), anchorSection(), badFramesSection());
       L.applyRequirements && L.applyRequirements();
     }
   };

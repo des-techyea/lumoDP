@@ -122,6 +122,23 @@
     saveSettings();
   }
   const folderBlend = (relDir) => settings().folders[key(relDir)] || null;
+  /** Pinned overlays show in the favourites bar of the Presets tab. */
+  function setPin(rel, on) {
+    const c = settings(), k = key(rel);
+    if (on) c.items[k] = Object.assign(c.items[k] || {}, { pin: true });
+    else if (c.items[k]) { delete c.items[k].pin; if (!Object.keys(c.items[k]).length) delete c.items[k]; }
+    saveSettings();
+  }
+  const isPinned = (rel) => !!(settings().items[key(rel)] && settings().items[key(rel)].pin);
+  function pinned() {
+    const out = [], r = root();
+    for (const k of Object.keys(settings().items)) {
+      if (!settings().items[k].pin) continue;
+      const abs = path.join(r, k);
+      try { out.push(itemOf(abs, fs.statSync(abs))); } catch (e) {}
+    }
+    return out.sort(sortName);
+  }
 
   /* ------------------------------------------------------------ listing */
   function safeDir(relDir) {
@@ -323,6 +340,6 @@
   L.overlays = {
     MODES, label, detectBlend, isMedia, VIDEO, IMAGE,
     root, ensureRoot, list, all, search, breadcrumb, createFolder, addPaths,
-    blendFor, setBlend, setFolderBlend, folderBlend, thumb, addToComp
+    blendFor, setBlend, setFolderBlend, folderBlend, setPin, isPinned, pinned, thumb, addToComp
   };
 })();

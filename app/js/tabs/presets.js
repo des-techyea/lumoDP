@@ -242,6 +242,7 @@
       { divider: true },
       ...blendItems(own.source === "item" ? own.mode : null, O().detectBlend(it.rel).mode, (m) => { O().setBlend(it.rel, m); render(); }),
       { divider: true },
+      { label: O().isPinned(it.rel) ? "Unpin from favourites bar" : "Pin to favourites bar", icon: "pin", fn: () => { O().setPin(it.rel, !O().isPinned(it.rel)); renderFavBar(); } },
       { label: "Show in Finder", icon: "reveal", fn: () => L.revealPath(it.abs) }
     ]);
   }
@@ -393,6 +394,31 @@
     }
   }
 
+  /* ------------------------------------------------------------ favourites bar */
+  let favBar = null;
+  function renderFavBar() {
+    if (!favBar) return;
+    L.ui.clear(favBar);
+    const presets = lib().favorites();
+    let overlays = [];
+    try { overlays = O().pinned(); } catch (e) {}
+    favBar.style.display = presets.length || overlays.length ? "" : "none";
+    if (!presets.length && !overlays.length) return;
+    favBar.appendChild(h("span", { class: "fav-lbl", tip: "Star a preset or pin an overlay to keep it here" }, ico("starFilled", 12)));
+    for (const it of presets) {
+      const b = h("button", { class: "fav-pill", type: "button", tip: `Apply “${it.name}” to the selected clips` }, it.name);
+      b.addEventListener("click", () => L.ui.action(b, "Apply preset", () => apply(it, b)));
+      b.addEventListener("contextmenu", (e) => { e.preventDefault(); menu({ x: e.clientX, y: e.clientY }, [{ label: "Remove from favourites", icon: "star", fn: () => { lib().toggleFav(it.id); render(); } }]); });
+      favBar.appendChild(b);
+    }
+    for (const it of overlays) {
+      const b = h("button", { class: "fav-pill ov", type: "button", tip: `Add “${it.name}” (${O().label(it.blend)}) above the selected layer` }, ico("film", 11), it.name);
+      b.addEventListener("click", () => L.ui.action(b, "Add overlay", () => addOverlay(it, b)));
+      b.addEventListener("contextmenu", (e) => { e.preventDefault(); menu({ x: e.clientX, y: e.clientY }, [{ label: "Unpin", icon: "pin", fn: () => { O().setPin(it.rel, false); renderFavBar(); } }]); });
+      favBar.appendChild(b);
+    }
+  }
+
   /* ------------------------------------------------------------ rendering */
   function presetEl(it, showPath) {
     const thumb = h("div", { class: "preset-thumb" });
@@ -453,6 +479,7 @@
 
   function render() {
     if (!listEl) return;
+    renderFavBar();
     if (st.folder && !lib().folderById(st.folder)) st.folder = null;
     for (const k of Object.keys(chipEls)) chipEls[k].classList.toggle("on", st.filter === k && (!st.query || k === "overlays"));
     const overlays = st.filter === "overlays";
@@ -562,10 +589,11 @@
     el.append(
       h("div", { class: "toolbar" }, h("div", { class: "input-wrap grow" }, ico("search", 14), searchInput), viewSeg, addBtn),
       applyBar, ovBar,
+      (favBar = h("div", { class: "fav-bar" })),
       chips, crumbsEl,
       listEl);
     L.bus.on("library:changed", () => { clearTimeout(t); t = setTimeout(render, 30); });
-    L.bus.on("overlays:changed", () => { if (st.filter === "overlays") { clearTimeout(t); t = setTimeout(render, 30); } });
+    L.bus.on("overlays:changed", () => { renderFavBar(); if (st.filter === "overlays") { clearTimeout(t); t = setTimeout(render, 30); } });
     L.bus.on("pref:overlays.folder", () => { st.ovDir = ""; if (st.filter === "overlays") render(); });
     window.addEventListener("focus", () => { if (st.filter === "overlays" && !watcher) render(); });
     render();

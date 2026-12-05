@@ -2,6 +2,19 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-05
+### Added
+- **Motion tab** with five new tools:
+  - **Titles & subtitles**: animated titles (Pop, Slide, Fade, Typewriter, Bounce) and subtitles — one line per subtitle, placed one after another. Text, size and colour stay editable in the panel: load a selected title, change it, click Update.
+  - **Shake & impact**: camera shake, zoom punch or flash at the playhead, with sliders for strength and length. Shake and zoom go on an adjustment layer with motion blur; nothing in your layers changes.
+  - **Speed ramp**: velocity edits (fast → slow → fast), slow-downs and speed-ups centred on the playhead, eased with any curve from your Graphs library. Smooth slow motion with Pixel Motion, or with Twixtor when it’s installed.
+  - **Beat markers**: pick a music layer and Lumo puts markers on every beat, every bar or every hit — on the layer or the composition — and shows the tempo.
+  - **Reframe**: turns the comp into 9:16 (TikTok, Reels), 1:1, 4:5 or 16:9 (YouTube) in one click; the original stays untouched.
+- **Precompose & trim**: precomposes the selected layers into a comp exactly as long as they are. **Trim comp** cuts the current comp to the selected layers.
+- **Batch render**: send several comps to the Render Queue or Adobe Media Encoder with your favourite render settings, output module and folder — Lumo remembers them.
+- **Organize project**: sorts comps, precomps, video, audio, images, solids, unused and missing footage into folders. It never deletes anything, and one Undo puts everything back.
+- **Favourites bar** at the top of Presets: starred presets and pinned overlays, one click away.
+
 ## [1.3.2] - 2026-12-05
 ### Fixed
 - In 1.3.1 the panel could be empty, with the status bar right under the tabs, when no update was available. Everything shows again.
