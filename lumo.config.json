@@ -23,5 +23,8 @@
     "state": "All-in-one After Effects toolkit",
     "buttonLabel": "Get Lumo",
     "buttonUrl": ""
+  },
+  "report": {
+    "webhook": ""
   }
 }

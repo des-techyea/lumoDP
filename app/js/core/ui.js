@@ -89,6 +89,10 @@
   const toasts = h("div", { class: "toasts", "aria-live": "polite" });
   function toast(message, o = {}) {
     const type = o.type || "info";
+    if (type === "error" && L.report) {
+      L.report.noteError(o.title, message);
+      if (!o.action) o = Object.assign({}, o, { action: { label: "Report", fn: () => L.report.open({ error: (o.title ? o.title + ": " : "") + message }) } });
+    }
     const iconName = { success: "check", error: "warning", warning: "warning", info: "info" }[type] || "info";
     const t = h("div", { class: `toast toast-${type}` },
       h("div", { class: "toast-ico" }, ico(iconName, 15)),

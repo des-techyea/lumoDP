@@ -133,7 +133,7 @@
     else { clearTimeout(retryTimer); clear(); setTimeout(() => drop(), 300); setStatus(CFG.clientId ? "off" : "unconfigured"); }
   }
 
-  const TAB_TEXT = { edit: "Editing layers in After Effects", motion: "Adding motion in After Effects", presets: "Applying presets in After Effects", graphs: "Shaping easing curves", import: "Importing media into After Effects", find: "Finding clips for an edit" };
+  const TAB_TEXT = { edit: "Editing layers in After Effects", motion: "Adding motion in After Effects", presets: "Applying presets in After Effects", graphs: "Shaping easing curves", import: "Importing media into After Effects", captions: "Making captions" };
   function init() {
     if (!CFG.clientId) { setStatus("unconfigured"); return; }
     L.bus.on("pref:discord.enabled", apply);

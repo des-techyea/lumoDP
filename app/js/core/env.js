@@ -124,7 +124,7 @@
     reframe: { fit: "cover" },
     render: { output: "", render: "", folder: "" },
     discord: { enabled: true, showTool: true, introduced: false },
-    finder: { folder: "", format: "h264", pad: 1, mode: "clip", mode2: "pad", group: "" }
+    captions: { lang: "auto", model: "small", look: "tiktok", font: "", size: 5.5, fill: "#ffffff", outline: 14, outlineColor: "#000000", highlight: "#ffd400", y: 78, maxWords: 5, lines: 2, replace: true }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);

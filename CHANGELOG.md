@@ -4,6 +4,19 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-05
+
+## [Unreleased]
+### Added
+- **Auto Captions** (new Captions tab): select one or more layers with speech, choose Auto Detect or Dutch, English, French, Spanish or German, and click **Generate Captions**. Lumo listens to the audio as it sounds in your comp — only the trimmed parts, with layer offsets, stretch, Time Remap and precomps taken into account — so the captions land at the right moments, also when the comp doesn’t start at 0:00. Correct the text in the preview, split a caption (button or Return) or merge two, then **Add to Timeline**: editable text layers, and one Undo removes them again.
+- Four caption styles: **Clean** (white with a soft shadow), **TikTok** (bold white with a black outline), **Word Highlight** (the word you hear lights up, using the real word timings, also after you correct a word) and **Pop** (each caption pops in). Choose font, size, colours, outline, position, max words and 1 or 2 lines.
+- Generating again for the same layers can replace the captions Lumo made before; text layers you made yourself are never touched.
+- Speech recognition runs on your Mac with whisper.cpp. Lumo shows the setup status, installs whisper.cpp with Homebrew and downloads the speech model you pick (checked after download). Your audio is never uploaded; temporary audio is removed when done, cancelled or failed.
+- **Report a problem** (After Effects panel menu ☰, Settings › Advanced, or **Report** on any error message): describe what went wrong and Lumo adds the versions, comp settings, Lumo settings and recent log — never your licence key and nothing from your files. Sent straight to the Lumo team, or saved as a file.
+
+### Removed
+- The Clip Finder (Find tab) is replaced by Auto Captions.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added

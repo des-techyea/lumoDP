@@ -1,0 +1,275 @@
+/* Lumo — Captions tab: select audio layers → Generate → correct, split or merge in the preview → Add to Timeline. */
+(function () {
+  "use strict";
+  const L = window.Lumo;
+  const { h, ico, button, toast, section, select, segmented, slider, checkbox, progress, empty } = L.ui;
+  const S = L.store;
+  const C = () => L.captionsCore;
+  const CAP = () => L.captions;
+
+  const LOOKS = [
+    { value: "clean", label: "Clean", tip: "White text with a subtle shadow", font: "HelveticaNeue-Medium", outline: 0 },
+    { value: "tiktok", label: "TikTok", tip: "Bold white text with a black outline", font: "Arial-BoldMT", outline: 14 },
+    { value: "highlight", label: "Word Highlight", tip: "The word you hear lights up in the accent colour", font: "Arial-BoldMT", outline: 12 },
+    { value: "pop", label: "Pop", tip: "Each caption pops in with a short scale animation", font: "Arial-BoldMT", outline: 12 }
+  ];
+  const lookOf = (v) => LOOKS.find((x) => x.value === v) || LOOKS[1];
+  const hexToRgb = (hx) => { const m = /^#?([0-9a-f]{6})$/i.exec(hx || ""); const n = m ? parseInt(m[1], 16) : 0xffffff; return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((x) => Math.round(x * 1000) / 1000); };
+
+  let root, setupEl, previewSec, listEl, previewHead, genBtn, cancelBtn, prog, infoEl, replaceWrap, resplitBtn;
+  let state = null; // { words, language, source, caps, manual, existing }
+  let job = null, setupJob = null;
+  let fontsLoaded = false;
+
+  /* ------------------------------------------------------------ setup */
+  function renderSetup() {
+    if (!setupEl) return;
+    L.ui.clear(setupEl);
+    const st = CAP().status();
+    const sec = setupEl.closest(".section");
+    if (sec) sec.classList.toggle("cap-ready", st.ready);
+    const line = (ok, title, detail, ...actions) => h("div", { class: "cap-setup-row" + (ok ? " ok" : "") },
+      h("span", { class: "cap-dot" }, ico(ok ? "check" : "dot", 12)), h("div", { class: "grow" }, h("div", { class: "cap-setup-title" }, title), detail ? h("div", { class: "hint" }, detail) : null), ...actions);
+    if (!L.isMac) { setupEl.appendChild(h("p", { class: "hint" }, "Auto Captions works on macOS.")); return; }
+
+    const M = CAP().MODELS;
+    const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.round(n / 1e6) + " MB";
+    const msel = select(Object.keys(M).map((id) => ({ value: id, label: `${M[id].label} · ${mb(M[id].size)}${st.models[id] ? " ✓" : ""}` })), st.model, (v) => { S.set("captions.model", v); renderSetup(); }, { tip: "Speech model" });
+    if (st.ready) { // everything set: one compact line
+      setupEl.appendChild(line(true, "Ready", "whisper.cpp · speech model on this Mac", msel));
+      return;
+    }
+    // 1. whisper.cpp
+    if (st.whisper) setupEl.appendChild(line(true, "whisper.cpp", st.whisper));
+    else if (st.brew) setupEl.appendChild(line(false, "whisper.cpp", "The speech engine. Installs with Homebrew (about 2 minutes).",
+      button({ icon: "download", label: "Install", kind: "primary", class: "btn-sm", onClick: installEngine })));
+    else setupEl.appendChild(line(false, "whisper.cpp", "Needs Homebrew. Install Homebrew from brew.sh, then click Check again. Or paste the command into Terminal.",
+      h("div", { class: "row wrap" },
+        button({ icon: "external", label: "brew.sh", class: "btn-sm", onClick: () => L.openURL("https://brew.sh") }),
+        button({ icon: "copy", label: "Copy command", class: "btn-sm", onClick: () => copy('/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" && brew install whisper-cpp') }),
+        button({ icon: "refresh", label: "Check again", kind: "ghost", class: "btn-sm", onClick: renderSetup }))));
+
+    // 2. speech model
+    const has = st.models[st.model];
+    setupEl.appendChild(line(has, "Speech model", M[st.model].note, msel,
+      has ? null : button({ icon: "download", label: "Download", kind: st.whisper ? "primary" : "", class: "btn-sm", onClick: () => downloadModel(st.model) })));
+
+    // 3. FFmpeg (reads the audio)
+    if (!st.ffmpeg) setupEl.appendChild(line(false, "FFmpeg", "Reads the audio of your clips.", button({ icon: "download", label: "Install", class: "btn-sm", onClick: async () => { await L.settings.installTool("ffmpeg"); renderSetup(); } })));
+    setupEl.appendChild(h("p", { class: "hint", style: { marginTop: "6px" } }, "Runs on this Mac. Your audio is never uploaded."));
+  }
+  function setupProgress(title, onCancel) {
+    const p = progress({ label: title });
+    const box = h("div", { class: "cap-setup-job" }, p, button({ label: "Cancel", kind: "ghost", class: "btn-sm", onClick: onCancel }));
+    setupEl.appendChild(box);
+    return p;
+  }
+  async function installEngine() {
+    if (setupJob) return;
+    const j = CAP().installWhisper((line) => p.set(null, "Installing whisper.cpp…", line.slice(0, 60)));
+    setupJob = j;
+    const p = setupProgress("Installing whisper.cpp…", () => j.cancel());
+    p.set(null);
+    try { await j.promise; toast("whisper.cpp is installed.", { type: "success" }); }
+    catch (e) { if (!e.cancelled) throw e; }
+    finally { setupJob = null; renderSetup(); }
+  }
+  async function downloadModel(id) {
+    if (setupJob) return;
+    const j = CAP().downloadModel(id, (f, got, total, text) => p.set(f, text || "Downloading the speech model…", `${L.ui.formatBytes(got)} of ${L.ui.formatBytes(total)}`));
+    setupJob = j;
+    const p = setupProgress("Downloading the speech model…", () => j.cancel());
+    try { await j.promise; toast("Speech model ready.", { type: "success" }); }
+    catch (e) { if (!e.cancelled && !/Cancelled/.test(e.message)) throw e; }
+    finally { setupJob = null; renderSetup(); }
+  }
+  function copy(text) {
+    const c = L.node.cp.spawn("/usr/bin/pbcopy");
+    c.stdin.end(text);
+    toast("Copied. Paste it into Terminal and press Return.", { type: "success" });
+  }
+
+  /* ------------------------------------------------------------ generate */
+  async function generate() {
+    if (job) return;
+    const st = CAP().status();
+    if (!st.ready) { renderSetup(); throw new Error(st.problem === "whisper" ? "Install whisper.cpp first (Speech engine, above)." : st.problem === "model" ? "Download a speech model first (Speech engine, above)." : st.problem === "ffmpeg" ? "Install FFmpeg first (Speech engine, above)." : st.problem); }
+    job = CAP().transcribe({ language: S.get("captions.lang"), onProgress: (p) => prog.set(p.fraction, p.text) });
+    prog.style.display = ""; cancelBtn.style.display = ""; genBtn.disabled = true;
+    prog.set(0, "Starting…");
+    L.bus.emit("op:start", "Making captions");
+    try {
+      const r = await job.promise;
+      if (!r.words.length) { toast("No speech found in the selected layers.", { type: "info", detail: "Check that the layers have audible speech within their trimmed parts." }); return; }
+      const ex = await L.host.call("captionsCount", { key: r.source.key }, { quiet: true }).catch(() => ({ count: 0 }));
+      state = { words: r.words, language: r.language, source: r.source, caps: null, manual: false, existing: ex.count };
+      rebuild();
+      if (r.source.skipped.length) toast(`Skipped: ${r.source.skipped.map((s) => `“${s.name}” ${s.reason}`).join("; ")}.`, { type: "info" });
+    } catch (e) {
+      if (!e.cancelled) throw e;
+      toast("Cancelled.", { type: "info" });
+    } finally {
+      job = null; prog.style.display = "none"; cancelBtn.style.display = "none"; genBtn.disabled = false;
+      L.bus.emit("op:end", "Making captions");
+    }
+  }
+
+  /* ------------------------------------------------------------ preview */
+  function layoutOpts() {
+    const comp = (state && state.source.comp) || (L.status && L.status.comp) || { width: 1920, height: 1080 };
+    const px = Math.round(comp.height * S.get("captions.size") / 100);
+    return { maxWords: S.get("captions.maxWords"), maxLines: S.get("captions.lines"), maxChars: C().maxCharsFor(comp.width, px), px };
+  }
+  function rebuild() {
+    if (!state) return;
+    state.caps = C().buildCaptions(state.caps ? C().allWords(state.caps) : state.words, layoutOpts());
+    state.manual = false;
+    renderPreview();
+  }
+  function tc(t) {
+    const d = (state && state.source.comp.displayStart) || 0, x = Math.max(0, t + d);
+    const m = Math.floor(x / 60), s = x - m * 60;
+    return `${m}:${s.toFixed(1).padStart(4, "0")}`;
+  }
+  function renderPreview() {
+    previewSec.style.display = state ? "" : "none";
+    if (!state) return;
+    L.ui.clear(listEl);
+    const fin = C().finalize(state.caps, layoutOpts());
+    const lang = CAP().LANGS[state.language] || state.language;
+    previewHead.textContent = `${fin.length} caption${fin.length === 1 ? "" : "s"} · ${lang}`;
+    resplitBtn.classList.toggle("attention", !!state.manual && !!state.dirtyLayout);
+    replaceWrap.style.display = state.existing ? "" : "none";
+    replaceWrap.querySelector("span:last-child").textContent = `Replace the ${state.existing} caption${state.existing === 1 ? "" : "s"} Lumo made for this selection`;
+    fin.forEach((c, i) => listEl.appendChild(row(c, i, fin.length)));
+  }
+  function row(c, i, n) {
+    const ta = h("textarea", { class: "cap-text", rows: c.lines, spellcheck: "true" });
+    ta.value = c.text.replace(/\r/g, "\n");
+    let caret = null;
+    const remember = () => { caret = ta.selectionStart; };
+    ta.addEventListener("keyup", remember); ta.addEventListener("click", remember);
+    const commit = () => {
+      const now = ta.value.replace(/\s+/g, " ").trim(), before = c.text.replace(/\r/g, " ");
+      if (now === before) return false;
+      const ws = C().alignEdit(state.caps[i].words, ta.value);
+      if (!ws.length) { state.caps.splice(i, 1); state.manual = true; renderPreview(); return true; }
+      state.caps[i] = { words: ws };
+      return true;
+    };
+    ta.addEventListener("change", () => { if (commit()) renderPreview(); });
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); const pos = ta.selectionStart; commit(); splitAt(i, pos, true); }
+    });
+    const split = button({ icon: "split", kind: "ghost", class: "btn-sm", tip: "Split here (or press Return in the text)", onClick: () => { commit(); splitAt(i, caret, caret == null); } });
+    const merge = button({ icon: "merge", kind: "ghost", class: "btn-sm", tip: "Merge with the next caption", disabled: i >= n - 1, onClick: () => { commit(); state.caps = C().mergeNext(state.caps, i); state.manual = true; renderPreview(); } });
+    const time = h("button", { class: "cap-tc", type: "button", tip: "Jump to this caption" }, tc(c.start));
+    time.addEventListener("click", () => L.host.call("setTime", { time: c.start + 0.001 }, { quiet: true }).catch(() => {}));
+    return h("div", { class: "cap-row" }, time, ta, h("div", { class: "cap-tools" }, split, merge));
+  }
+  function splitAt(i, pos, middle) {
+    const ws = state.caps[i].words;
+    if (ws.length < 2) { toast("A caption with one word can’t be split.", { type: "info" }); return; }
+    let k = middle || pos == null ? Math.ceil(ws.length / 2) : C().wordAtChar(ws, pos);
+    k = Math.max(1, Math.min(ws.length - 1, k));
+    state.caps = C().splitAt(state.caps, i, k);
+    state.manual = true;
+    renderPreview();
+    const tas = listEl.querySelectorAll(".cap-text");
+    if (tas[i + 1]) tas[i + 1].focus();
+  }
+  async function addToTimeline() {
+    if (!state) return;
+    document.activeElement && document.activeElement.blur && document.activeElement.blur(); // commit an edit in progress
+    await new Promise((r) => setTimeout(r, 0));
+    const o = layoutOpts(), look = S.get("captions.look");
+    const caps = C().finalize(state.caps, o).map((c) => ({ start: c.start, end: c.end, text: c.text, words: c.words.map((w) => ({ start: w.start, end: w.end })) }));
+    const style = {
+      look, font: S.get("captions.font") || lookOf(look).font, size: o.px,
+      fill: hexToRgb(S.get("captions.fill")), strokeWidth: Math.round(o.px * S.get("captions.outline") / 100 * 10) / 10, strokeColor: hexToRgb(S.get("captions.outlineColor")),
+      highlight: hexToRgb(S.get("captions.highlight")), y: S.get("captions.y") / 100
+    };
+    const replace = !!state.existing && S.get("captions.replace");
+    const r = await L.host.call("captionsAdd", { key: state.source.key, replace, style, captions: caps }, { label: "Adding captions" });
+    state.existing = r.added;
+    renderPreview();
+    toast(`Added ${r.added} caption${r.added === 1 ? "" : "s"}${r.removed ? ` and removed ${r.removed} older ones` : ""}.`, { type: "success", detail: "Edit › Undo removes them again in one step." });
+  }
+
+  /* ------------------------------------------------------------ style */
+  function styleControls() {
+    const lookSeg = segmented(LOOKS.map((x) => ({ value: x.value, label: x.label, tip: x.tip })), S.get("captions.look"), (v) => {
+      S.set("captions.look", v); S.set("captions.outline", lookOf(v).outline); outline.querySelector("input").value = lookOf(v).outline; outline.querySelector(".slider-val").textContent = outFmt(lookOf(v).outline);
+      hlRow.style.display = v === "highlight" ? "" : "none";
+      fontIn.placeholder = "Default: " + lookOf(v).font;
+    }, { class: "cap-looks" });
+    const fontIn = h("input", { class: "input", list: "lumo-cap-fonts", placeholder: "Default: " + lookOf(S.get("captions.look")).font, value: S.get("captions.font"), spellcheck: "false" });
+    fontIn.addEventListener("change", () => S.set("captions.font", fontIn.value.trim()));
+    fontIn.addEventListener("focus", loadFonts);
+    const fontList = h("datalist", { id: "lumo-cap-fonts" });
+    const pxOf = (v) => { const c = (state && state.source.comp) || L.status.comp; return c ? `${Math.round(c.height * v / 100)} px` : ""; };
+    const size = slider({ label: "Size", min: 2, max: 14, step: 0.5, value: S.get("captions.size"), format: (v) => pxOf(v) || `${v}%`, onChange: (v) => { S.set("captions.size", v); layoutChanged(); } });
+    const outFmt = (v) => v ? `${v}%` : "Off";
+    const outline = slider({ label: "Outline", min: 0, max: 30, step: 1, value: S.get("captions.outline"), format: outFmt, onChange: (v) => S.set("captions.outline", v) });
+    const color = (key, tip) => { const i = h("input", { type: "color", class: "cap-color", value: S.get(key), tip }); i.addEventListener("change", () => S.set(key, i.value)); return i; };
+    const colors = h("div", { class: "row wrap cap-colors" }, h("label", { class: "cap-color-lbl" }, color("captions.fill", "Text colour"), "Text"), h("label", { class: "cap-color-lbl" }, color("captions.outlineColor", "Outline colour"), "Outline"));
+    const hlRow = h("label", { class: "cap-color-lbl" }, color("captions.highlight", "Colour of the word you hear"), "Highlight");
+    hlRow.style.display = S.get("captions.look") === "highlight" ? "" : "none";
+    colors.appendChild(hlRow);
+    const pos = slider({ label: "Position", min: 5, max: 95, step: 1, value: S.get("captions.y"), format: (v) => v >= 70 ? `${v}% · low` : v <= 30 ? `${v}% · high` : `${v}% · middle`, onChange: (v) => S.set("captions.y", v) });
+    const words = slider({ label: "Max words", min: 1, max: 12, step: 1, value: S.get("captions.maxWords"), format: (v) => String(v), onChange: (v) => { S.set("captions.maxWords", v); layoutChanged(); } });
+    const lines = segmented([{ value: 1, label: "1 line" }, { value: 2, label: "2 lines" }], S.get("captions.lines"), (v) => { S.set("captions.lines", v); layoutChanged(); });
+    return h("div", { class: "cap-style" }, lookSeg,
+      h("div", { class: "field" }, h("label", null, "Font"), fontIn, fontList),
+      size, outline, colors, pos, words, h("div", { class: "row" }, h("span", { class: "hint grow" }, "Lines per caption"), lines));
+  }
+  function layoutChanged() {
+    if (!state) return;
+    if (!state.manual) rebuild();
+    else { state.dirtyLayout = true; renderPreview(); }
+  }
+  async function loadFonts() {
+    if (fontsLoaded) return;
+    fontsLoaded = true;
+    try {
+      const r = await L.host.call("captionsFonts", {}, { quiet: true });
+      const dl = document.getElementById("lumo-cap-fonts");
+      if (r && r.fonts && dl) for (const f of r.fonts) dl.appendChild(h("option", { value: f.ps }, f.name));
+    } catch (e) { fontsLoaded = false; }
+  }
+
+  /* ------------------------------------------------------------ mount */
+  function mount(el) {
+    root = el;
+    setupEl = h("div", { class: "cap-setup" });
+    prog = progress({ label: "" }); prog.style.display = "none";
+    infoEl = h("p", { class: "hint" }, "Select one or more layers with speech in your comp. Lumo listens to what you hear in the comp: only the trimmed parts, at their place in time.");
+    const lang = select(Object.keys(CAP().LANGS).map((k) => ({ value: k, label: CAP().LANGS[k] })), S.get("captions.lang"), (v) => S.set("captions.lang", v), { tip: "Spoken language" });
+    genBtn = button({ icon: "captions", label: "Generate Captions", kind: "primary", class: "cap-gen", requires: "layer", onClick: generate });
+    cancelBtn = button({ label: "Cancel", kind: "ghost", class: "btn-sm", onClick: () => job && job.cancel() });
+    cancelBtn.style.display = "none";
+
+    previewHead = h("span", { class: "cap-count" });
+    resplitBtn = button({ icon: "refresh", label: "Re-split", kind: "ghost", class: "btn-sm", tip: "Divide all text again with the current Max words, lines and size (keeps your corrections)", onClick: rebuild });
+    listEl = h("div", { class: "cap-list" });
+    replaceWrap = checkbox("Replace", S.get("captions.replace"), (v) => S.set("captions.replace", v), { tip: "Only captions Lumo made for the same layers are replaced. Your own text layers stay." });
+    previewSec = section("Preview", { icon: "list", actions: resplitBtn },
+      h("div", { class: "row", style: { marginBottom: "6px" } }, previewHead),
+      listEl,
+      h("div", { class: "cap-foot" }, replaceWrap, button({ icon: "plus", label: "Add to Timeline", kind: "primary", requires: "comp", onClick: addToTimeline })));
+    previewSec.style.display = "none";
+
+    el.append(
+      section("Speech engine", { icon: "settings", collapsible: "captions-setup", class: "cap-setup-sec" }, setupEl),
+      section("Auto Captions", { icon: "captions" }, infoEl,
+        h("div", { class: "row", style: { marginTop: "8px" } }, h("span", { class: "hint" }, "Language"), h("div", { class: "grow" }, lang)),
+        h("div", { style: { marginTop: "10px" } }, genBtn),
+        h("div", { class: "row", style: { marginTop: "8px" } }, h("div", { class: "grow" }, prog), cancelBtn)),
+      previewSec,
+      section("Style", { icon: "text", collapsible: "captions-style" }, styleControls()));
+    renderSetup();
+    L.applyRequirements && L.applyRequirements();
+  }
+
+  L.tabs.captions = { mount, onShow: () => { if (!setupJob) renderSetup(); }, _state: () => state, _generate: generate, _add: addToTimeline };
+})();

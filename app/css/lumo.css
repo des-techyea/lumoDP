@@ -857,33 +857,43 @@ body.reduce-motion .fav-pill { transform: none !important; }
 .rc-check { gap: 0; }
 .dialog .ub-link { border: 0; background: none; padding: 0 4px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
 
-/* ============================================================ Find tab (Clip Finder) */
-.fd-drop { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 18px 12px; border-radius: var(--r); border: 1.5px dashed var(--line-3); color: var(--text-2); transition: border-color var(--t), background var(--t); }
-.fd-drop > .i { color: var(--accent); }
-.fd-drop.over { border-color: var(--accent); background: var(--accent-soft); }
-.fd-drop-title { font-weight: 650; color: var(--text); }
-body.glass .fd-drop { border-radius: 18px; border-color: rgba(255, 255, 255, .22); }
-.fd-group { padding: 8px 4px; }
-.fd-group + .fd-group { border-top: 1px solid var(--line); }
-.fd-group > .row > .i { color: var(--accent); }
-.fd-group .progress { margin-top: 8px; }
-.fd-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.fd-meta { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fd-results { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.fd-result { display: flex; align-items: center; gap: 9px; padding: 6px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
-body.glass .fd-result { background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03)); border-color: rgba(255, 255, 255, .12); }
-.fd-thumb { width: 72px; aspect-ratio: 16 / 9; flex: none; border-radius: 7px; overflow: hidden; background: var(--bg-2); }
-.fd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fd-thumb.big { width: 100%; }
-.fd-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-.fd-badge { font-size: 9.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; padding: 1px 6px; border-radius: 6px; background: var(--surface-4); color: var(--text-2); }
-.fd-badge.ok { background: rgba(61, 220, 151, .15); color: var(--ok); }
-.fd-actions { display: flex; align-items: center; gap: 2px; flex: none; }
-.fd-shot { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 650; margin: 6px 0 0 2px; }
-.fd-trim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fd-trim-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fd-tc { font: 11px var(--mono); color: var(--text-2); }
-.fd-trim .btn-sm { padding: 0 6px; height: 24px; font-size: 11px; }
+/* ============================================================ Captions tab */
+.cap-setup-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; flex-wrap: wrap; }
+.cap-setup-row + .cap-setup-row { border-top: 1px solid var(--line); }
+.cap-setup-row .grow { min-width: 140px; }
+.cap-setup-row .select { max-width: 190px; }
+.cap-setup-title { font-weight: 600; color: var(--text); }
+.cap-dot { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--surface-4); color: var(--text-3); }
+.cap-setup-row.ok .cap-dot { background: rgba(61, 220, 151, .16); color: var(--ok); }
+.cap-setup-job { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.cap-setup-job .progress { flex: 1; min-width: 0; }
+.cap-gen { width: 100%; justify-content: center; }
+.cap-count { font-size: 11px; color: var(--text-3); }
+.cap-list { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.cap-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; padding: 4px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+body.glass .cap-row { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+.cap-row:focus-within { border-color: var(--accent); }
+.cap-tc { font: 10.5px var(--mono); color: var(--text-3); padding: 5px 4px; border-radius: 6px; background: none; border: 0; cursor: pointer; }
+.cap-tc:hover { color: var(--accent); background: var(--surface-4); }
+.cap-text { width: 100%; min-width: 0; resize: none; border: 0; background: transparent; color: var(--text); font: 12.5px/1.35 var(--font, inherit); padding: 4px 2px; outline: none; overflow: hidden; }
+.cap-tools { display: flex; gap: 0; }
+.cap-tools .btn-sm { width: 24px; height: 24px; padding: 0; }
+.cap-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.cap-foot .check { font-size: 11px; max-width: 100%; }
+.btn.attention { color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.cap-style { display: flex; flex-direction: column; gap: 10px; }
+.cap-looks { display: grid !important; grid-template-columns: 1fr 1fr; }
+.cap-colors { gap: 12px; }
+.cap-color-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-2); cursor: pointer; }
+.cap-color { width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-3); border-radius: 6px; background: none; cursor: pointer; }
+.cap-color::-webkit-color-swatch-wrapper { padding: 2px; }
+.cap-color::-webkit-color-swatch { border: 0; border-radius: 4px; }
+@media (max-width: 300px) { .cap-row { grid-template-columns: 1fr auto; } .cap-tc { grid-column: 1 / -1; justify-self: start; padding: 0 2px; } }
+
+/* ============================================================ Report a problem */
+.rp { display: flex; flex-direction: column; gap: 12px; }
+.rp-text { min-height: 90px; resize: vertical; }
+.input.invalid { border-color: var(--err); }
 
 /* six tabs in a narrow panel: icons only, the active tab also shows its name */
 @media (max-width: 480px) {
@@ -892,3 +902,5 @@ body.glass .fd-result { background: linear-gradient(180deg, rgba(255, 255, 255, 
   .tab.on { flex: 2.4; }
   .tab.on .lbl { display: inline; }
 }
+.rp-text { height: auto; padding: 8px 10px; }
+body.glass .rp-text, .rp-text { border-radius: 12px; }

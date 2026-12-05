@@ -9,7 +9,7 @@
     { id: "presets", label: "Presets", icon: "presets" },
     { id: "graphs", label: "Graphs", icon: "graphs" },
     { id: "import", label: "Import", icon: "import" },
-    { id: "find", label: "Find", icon: "findClip" }
+    { id: "captions", label: "Captions", icon: "captions" }
   ];
   L.tabs = L.tabs || {};
   L.status = { comp: null, selected: 0, selectedKeys: 0, selectedProps: 0, connected: false };
@@ -125,6 +125,7 @@
     if (L.tabs[id] && L.tabs[id].onShow) L.tabs[id].onShow();
   }
   L.showTab = show;
+  L.currentTab = () => current;
 
   /* ------------------------------------------------------------ operation status */
   const ops = [];
@@ -295,6 +296,7 @@
     show(L.store.get("lastTab") || "edit");
     try { L.holiday.init(); } catch (e) { L.log.error("holiday theme", e); }
     try { if (L.discord) L.discord.init(); } catch (e) { L.log.error("discord", e); }
+    try { if (L.report) L.report.flyout(); } catch (e) { L.log.error("flyout", e); }
     L.boot.ready();
     bootEvents();
     try { await L.host.ready(); }
