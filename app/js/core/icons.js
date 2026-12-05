@@ -82,6 +82,7 @@
     organize: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/><path d="M6.5 10h7M6.5 12.8h4.5" class="thin"/>',
     pin: '<path d="M7.4 3h5.2l-.7 4.6 2.6 2.4H5.5l2.6-2.4Z"/><path d="M10 10v6.5"/>',
     trimComp: '<rect x="3" y="6" width="14" height="8" rx="1.6" class="thin"/><path d="M6.5 4v12M13.5 4v12"/>',
+    findClip: '<rect x="2.5" y="4" width="11" height="9" rx="1.8"/><path d="M5.5 4v9M10.5 4v9" class="thin"/><circle cx="13.6" cy="13.4" r="2.8"/><path d="m15.7 15.5 2 2"/>',
     film: '<rect x="3" y="3" width="14" height="14" rx="2.2"/><path d="M6.5 3v14M13.5 3v14M3 7h3.5M3 13h3.5M13.5 7H17M13.5 13H17"/>',
     external: '<path d="M11 3.5h5.5V9M16.5 3.5 9 11"/><path d="M14 12v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
     reveal: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/><path d="m8 11.5 2 2 2-2M10 13.5V8.5"/>',

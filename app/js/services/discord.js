@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const L = window.Lumo;
-  const net = L.boot.require("net");
+  let net = null; // loaded when connecting
   const { path, os } = L.node;
 
   const CFG = (L.config && L.config.discord) || {};
@@ -53,6 +53,7 @@
   function tryConnect(list, i) {
     if (!enabled()) return;
     if (i >= list.length) { setStatus("waiting", "Discord isn’t running"); scheduleRetry(); return; }
+    if (!net) { try { net = L.boot.require("net"); } catch (e) { setStatus("waiting", "Can’t reach Discord from this panel"); return; } }
     const s = net.createConnection(list[i]);
     let opened = false;
     s.once("connect", () => {
@@ -132,7 +133,7 @@
     else { clearTimeout(retryTimer); clear(); setTimeout(() => drop(), 300); setStatus(CFG.clientId ? "off" : "unconfigured"); }
   }
 
-  const TAB_TEXT = { edit: "Editing layers in After Effects", motion: "Adding motion in After Effects", presets: "Applying presets in After Effects", graphs: "Shaping easing curves", import: "Importing media into After Effects" };
+  const TAB_TEXT = { edit: "Editing layers in After Effects", motion: "Adding motion in After Effects", presets: "Applying presets in After Effects", graphs: "Shaping easing curves", import: "Importing media into After Effects", find: "Finding clips for an edit" };
   function init() {
     if (!CFG.clientId) { setStatus("unconfigured"); return; }
     L.bus.on("pref:discord.enabled", apply);

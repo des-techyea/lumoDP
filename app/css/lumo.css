@@ -856,3 +856,39 @@ body.reduce-motion .fav-pill { transform: none !important; }
 .rc-meta { font-size: 10.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-check { gap: 0; }
 .dialog .ub-link { border: 0; background: none; padding: 0 4px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* ============================================================ Find tab (Clip Finder) */
+.fd-drop { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 18px 12px; border-radius: var(--r); border: 1.5px dashed var(--line-3); color: var(--text-2); transition: border-color var(--t), background var(--t); }
+.fd-drop > .i { color: var(--accent); }
+.fd-drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.fd-drop-title { font-weight: 650; color: var(--text); }
+body.glass .fd-drop { border-radius: 18px; border-color: rgba(255, 255, 255, .22); }
+.fd-group { padding: 8px 4px; }
+.fd-group + .fd-group { border-top: 1px solid var(--line); }
+.fd-group > .row > .i { color: var(--accent); }
+.fd-group .progress { margin-top: 8px; }
+.fd-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.fd-meta { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-results { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fd-result { display: flex; align-items: center; gap: 9px; padding: 6px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+body.glass .fd-result { background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03)); border-color: rgba(255, 255, 255, .12); }
+.fd-thumb { width: 72px; aspect-ratio: 16 / 9; flex: none; border-radius: 7px; overflow: hidden; background: var(--bg-2); }
+.fd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fd-thumb.big { width: 100%; }
+.fd-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.fd-badge { font-size: 9.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; padding: 1px 6px; border-radius: 6px; background: var(--surface-4); color: var(--text-2); }
+.fd-badge.ok { background: rgba(61, 220, 151, .15); color: var(--ok); }
+.fd-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.fd-shot { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 650; margin: 6px 0 0 2px; }
+.fd-trim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fd-trim-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fd-tc { font: 11px var(--mono); color: var(--text-2); }
+.fd-trim .btn-sm { padding: 0 6px; height: 24px; font-size: 11px; }
+
+/* six tabs in a narrow panel: icons only, the active tab also shows its name */
+@media (max-width: 480px) {
+  .tab .lbl { display: none; }
+  .tab .i { display: inline-flex; }
+  .tab.on { flex: 2.4; }
+  .tab.on .lbl { display: inline; }
+}

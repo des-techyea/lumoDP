@@ -123,7 +123,8 @@
     beats: { mode: "beats", sensitivity: 50, target: "layer", clear: true },
     reframe: { fit: "cover" },
     render: { output: "", render: "", folder: "" },
-    discord: { enabled: true, showTool: true, introduced: false }
+    discord: { enabled: true, showTool: true, introduced: false },
+    finder: { folder: "", format: "h264", pad: 1, mode: "clip", mode2: "pad", group: "" }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);

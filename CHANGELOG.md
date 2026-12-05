@@ -2,6 +2,16 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.6.0] - 2026-12-05
+
+### Added
+- **Clip Finder** (new Find tab): find any moment of your series, films and YouTube videos from a screenshot, a clip, a whole edit or a sound. It also finds clips that are mirrored, cropped, sped up, slowed down or reversed, and spoken lines or sounds when the picture is different. Organise videos in groups (a series, your films, a channel) and add YouTube links straight into a group. **Add** saves the moment and places it at the playhead; the save button exports it as ProRes HQ, ProRes, H.264 or a small file. Trim frame by frame or take the full shot. Everything runs on your Mac; nothing is uploaded.
+
+### Changed
+- With six tabs, narrow panels show icons plus the name of the active tab.
+
 ## [1.5.0] - 2026-12-05
 ### Added
 - **Lumo on Discord**: while the panel is open, your Discord profile shows “Playing Lumo” with what you’re doing (for example “Adding motion in After Effects”) and how long you’ve been at it. Project and comp names are never shared. Turn it off, or hide what you’re doing, in Settings › Appearance. Works with the Discord desktop app on the same Mac; nothing is sent over the internet by Lumo.

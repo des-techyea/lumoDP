@@ -8,7 +8,8 @@
     { id: "motion", label: "Motion", icon: "motion" },
     { id: "presets", label: "Presets", icon: "presets" },
     { id: "graphs", label: "Graphs", icon: "graphs" },
-    { id: "import", label: "Import", icon: "import" }
+    { id: "import", label: "Import", icon: "import" },
+    { id: "find", label: "Find", icon: "findClip" }
   ];
   L.tabs = L.tabs || {};
   L.status = { comp: null, selected: 0, selectedKeys: 0, selectedProps: 0, connected: false };
