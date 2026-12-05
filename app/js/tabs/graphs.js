@@ -109,18 +109,24 @@
   }
 
   /* ------------------------------------------------------------ preview animation */
-  let raf = null, t0 = 0;
+  /* The preview only runs while you can see it: Graphs tab open, panel in use, window visible.
+     (It used to keep running forever after a visit, forcing a full layout every frame on every
+     tab — that made the heavy Edit tab lag.) It moves the dots with transforms, so a frame costs
+     no layout at all. */
+  let raf = null, t0 = 0, trackW = 0, dotEl = null, ghostEl = null;
+  const previewVisible = () => previewOn && L.currentTab && L.currentTab() === "graphs" && !document.hidden && (!L.activity || L.activity.active());
+  function startPreview() { if (!raf && previewVisible()) { t0 = 0; raf = requestAnimationFrame(tick); } }
   function tick(now) {
-    if (!previewOn) { raf = null; return; }
+    if (!previewVisible()) { raf = null; return; }
     if (!t0) t0 = now;
     const DUR = 1300, HOLD = 450, cycle = DUR + HOLD;
     const t = ((now - t0) % cycle) / DUR;
     const x = Math.min(1, t);
     const y = B().yAt(curve, x);
-    const track = preview.querySelector(".track");
-    const w = track.offsetWidth;
-    preview.querySelector(".dot").style.left = 14 + y * w + "px";
-    preview.querySelector(".ghost").style.left = 14 + x * w + "px";
+    if (!dotEl) { dotEl = preview.querySelector(".dot:not(.ghost)"); ghostEl = preview.querySelector(".ghost"); }
+    if (!trackW) trackW = preview.querySelector(".track").offsetWidth; // measured once, then kept up to date by a ResizeObserver
+    dotEl.style.transform = `translateX(${(y * trackW).toFixed(1)}px)`;
+    ghostEl.style.transform = `translateX(${(x * trackW).toFixed(1)}px)`;
     scrub.setAttribute("x1", X(x)); scrub.setAttribute("x2", X(x)); scrub.setAttribute("y1", PY - 6); scrub.setAttribute("y2", H - PY + 6);
     ball.setAttribute("cx", X(x)); ball.setAttribute("cy", Y(y));
     raf = requestAnimationFrame(tick);
@@ -130,7 +136,7 @@
     L.store.set("graphs.preview", on);
     preview.style.display = on ? "" : "none";
     scrub.style.display = ball.style.display = on ? "" : "none";
-    if (on && !raf) { t0 = 0; raf = requestAnimationFrame(tick); }
+    if (on) startPreview();
   }
 
   /* ------------------------------------------------------------ AE actions */
@@ -261,6 +267,7 @@
     const nums = h("div", { class: "graph-inputs" }, inputs.map((inp, i) => h("label", { class: "num", tip: ["Outgoing handle: time (0–1)", "Outgoing handle: value", "Incoming handle: time (0–1)", "Incoming handle: value"][i] }, h("span", null, labels[i]), inp)));
 
     preview = h("div", { class: "ease-preview", tip: "Accent dot: your curve. Grey dot: linear for comparison." }, h("div", { class: "track" }), h("div", { class: "dot ghost" }), h("div", { class: "dot" }));
+    if (window.ResizeObserver) new ResizeObserver(() => { trackW = 0; }).observe(preview);
     const previewToggle = toggle(L.store.get("graphs.preview"), setPreview, { tip: "Animated preview" });
 
     const tools = h("div", { class: "graph-tools" },
@@ -295,5 +302,7 @@
     L.bus.on("status", (st) => { const k = st.selectedKeys >= 2; if (k !== lastKeys) { lastKeys = k; libEl.querySelectorAll(".gcard").forEach((c) => c.classList.toggle("can-apply", k)); } });
   }
 
-  L.tabs.graphs = { mount, onShow() { if (previewOn && !raf) { t0 = 0; raf = requestAnimationFrame(tick); } }, setCurve, applyCurve };
+  L.bus.on("activity", (on) => { if (on) startPreview(); });
+  document.addEventListener("visibilitychange", startPreview);
+  L.tabs.graphs = { mount, onShow() { startPreview(); }, setCurve, applyCurve };
 })();

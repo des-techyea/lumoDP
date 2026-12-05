@@ -380,7 +380,7 @@ body.light .graph-readout { background: rgba(255,255,255,.7); }
 .graph-tools { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 8px; }
 .ease-preview { margin-top: 8px; height: 30px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); position: relative; overflow: hidden; }
 .ease-preview .track { position: absolute; left: 14px; right: 14px; top: 50%; height: 2px; background: var(--line-2); border-radius: 2px; }
-.ease-preview .dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), .6); }
+.ease-preview .dot { position: absolute; top: 50%; left: 14px; will-change: transform; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), .6); }
 .ease-preview .ghost { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--text-3); box-shadow: none; opacity: .7; }
 .graph-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-top: 10px; }
 .gcard { position: relative; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; padding: 6px 6px 5px; transition: all var(--t) var(--ease); }
@@ -958,3 +958,7 @@ body.fx-lite .lg-hot::before, body.fx-lite .lg-hot::after { opacity: 0 !importan
 body.fx-lite .xmas-lights i { animation: none; }
 .sfx-controls .slider-lbl { width: 50px; flex: none; }
 .sfx-controls .slider-val { width: 58px; }
+
+/* Panes that are scrolled out of view are not laid out, styled or painted until they come close
+   (the Edit tab is long: this keeps switching to it and moving over it light). */
+.view > .section { content-visibility: auto; contain-intrinsic-size: auto 220px; }

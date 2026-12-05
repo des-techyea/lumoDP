@@ -73,7 +73,9 @@
         throw Object.assign(new Error(raw === "EvalScript error." ? "After Effects didn’t respond. Is a modal dialog open?" : `Unexpected response from After Effects (${name}): ${String(raw).slice(0, 300)}`), { code: "BRIDGE", raw });
       }
       if (!res.ok) throw Object.assign(new Error(res.error), { code: res.code, line: res.line });
-      if (!opts.quiet) L.log.info(`host ${name} ok in ${Date.now() - t0}ms`);
+      const took = Date.now() - t0;
+      if (!opts.quiet) L.log.info(`host ${name} ok in ${took}ms`);
+      else if (took > 400) L.log.warn(`slow answer from After Effects: ${name} took ${took} ms`);
       return res.data;
     } catch (e) {
       if (!opts.quiet || e.code === "BRIDGE") L.log.warn(`host ${name} failed: ${e.message}${e.line ? " (line " + e.line + ")" : ""}`);

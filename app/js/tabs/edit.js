@@ -337,7 +337,7 @@
       }
       last = null; render();
       prog.style.display = ""; prog.set(0, `Analysing “${layerInfo.layerName}”…`);
-      cancelBtn.style.display = ""; findBtn.disabled = true;
+      cancelBtn.style.display = ""; findBtn.disabled = true; findBtn.dataset.busy = "1";
       job = L.badframes.analyze(layerInfo.path, { duration: layerInfo.sourceDuration, onProgress: (f) => prog.set(f, `Analysing “${layerInfo.layerName}”…`) });
       try {
         const res = await job.promise;
@@ -347,7 +347,7 @@
         if (!e.cancelled) throw e;
         toast("Analysis cancelled.", { type: "info" });
       } finally {
-        job = null; prog.style.display = "none"; cancelBtn.style.display = "none"; findBtn.disabled = false; L.applyRequirements();
+        job = null; prog.style.display = "none"; cancelBtn.style.display = "none"; delete findBtn.dataset.busy; findBtn.disabled = false; L.applyRequirements();
       }
     }
 

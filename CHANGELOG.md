@@ -4,6 +4,18 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-05
+
+## [Unreleased]
+### Fixed
+- **Lag after switching tabs (e.g. another tab → Edit):** the curve preview of the Graphs tab kept running forever once you had opened Graphs — on every tab, also while you worked in After Effects — and forced the panel to re-measure everything about 60 times a second. On the long Edit tab that is the most work of all. The preview now only runs while you can see it, and moves its dots without any re-measuring.
+- **Snow running twice:** with the Christmas theme the snow was drawn by two loops at once from the start (double the work). Now there is exactly one.
+- Edit › Find bad frames: the button could be clicked again while an analysis was already running.
+
+### Improved
+- Panes that are scrolled out of view are no longer drawn until they come close (the Edit tab gets lighter).
+- **Lag recorder:** whenever the panel freezes (a task over 0.15 s, a slow tab switch, a slow answer from After Effects), it writes what happened, on which tab and with which effects into the log. **Report a problem** sends this along, so a lag can be traced exactly. If the panel freezes repeatedly while you use it, Effects quality “Auto” switches to the light effects by itself.
+
 ## [1.9.0] - 2026-12-05
 
 ## [Unreleased]

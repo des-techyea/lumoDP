@@ -160,6 +160,28 @@
     requestAnimationFrame(tick);
   }
   for (const ev of ["mousemove", "wheel", "mousedown"]) document.addEventListener(ev, () => { if (isActive) sample(); }, { passive: true });
+  /* ------------------------------------------------------------ lag recorder
+     Writes every freeze of the panel to the log (which "Report a problem" sends along), with the tab
+     and the effects in use, so a lag on someone's Mac can be traced. Repeated long freezes while
+     you use the panel also switch "Auto" to the light effects. */
+  const slow = [], bootAt = Date.now();
+  function perfNote(what, ms) {
+    ms = Math.round(ms);
+    const tab = L.currentTab ? L.currentTab() : "?";
+    L.log.warn(`slow: ${what} took ${ms} ms (tab ${tab}, effects ${lite() ? "light" : "full"}, glass ${document.body.classList.contains("glass") ? "on" : "off"}, christmas ${document.body.classList.contains("xmas") ? "on" : "off"})`);
+    const now = Date.now();
+    slow.push({ at: now, ms, what, tab });
+    while (slow.length && now - slow[0].at > 60000) slow.shift();
+ // (the first seconds after opening don't count: loading is always a bit busy)
+    if (ms >= 300 && now - bootAt > 10000 && isActive && S.get("effects") === "auto" && !lite() && document.body.classList.contains("glass") && slow.filter((x) => x.ms >= 300).length >= 2) {
+      S.set("effectsAutoLite", true);
+      setTimeout(() => L.ui && L.ui.toast("The panel froze a few times, so DPtoolkit switched to lighter effects. You can change this in Settings › Appearance › Effects quality.", { type: "info", title: "Faster effects on", duration: 9000 }), 300);
+    }
+  }
+  try {
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (e.duration >= 150 && !document.hidden) perfNote("a task", e.duration); }).observe({ entryTypes: ["longtask"] });
+  } catch (e) { /* not supported */ }
+  L.perfNote = perfNote;
   L.effects = { lite, apply: applyEffects };
 
   if (document.body) { applyMotion(); applyEffects(); }

@@ -69,8 +69,8 @@
     resize();
     window.addEventListener("resize", resize);
     last = 0;
-    raf = requestAnimationFrame(frame);
-    // first frame drawn even if the panel is idle, so the flakes are visible
+    // resize() may already have started the loop: never start a second one (two loops = double the work, forever)
+    if (!raf) raf = requestAnimationFrame(frame);
   }
   function wakeSnow(on) { if (on && canvas && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function stopSnow() {

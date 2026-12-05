@@ -121,6 +121,7 @@
     current = id;
     for (const t of TABS) { views[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].setAttribute("aria-selected", String(t.id === id)); }
     moveIndicator(changed);
+    if (changed && L.perfNote) { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => { const d = performance.now() - t; if (d > 150) L.perfNote(`opening the ${id} tab`, d); }, 0)); }
     L.store.set("lastTab", id);
     if (L.tabs[id] && L.tabs[id].onShow) L.tabs[id].onShow();
   }
@@ -186,6 +187,7 @@
       host: s.connected
     };
     document.querySelectorAll("[data-requires]").forEach((el) => {
+      if (el.dataset.busy) return; // a running job keeps its own button off
       const need = el.dataset.requires;
       const can = ok[need] !== undefined ? ok[need] : true;
       if (el.disabled === can) el.disabled = !can;
