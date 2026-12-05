@@ -4,6 +4,12 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-05
+
+## [Unreleased]
+### Changed
+- **Report a problem** can now send reports straight to the Lumo team with **Send to Lumo**.
+
 ## [1.7.0] - 2026-12-05
 
 ## [Unreleased]
