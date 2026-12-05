@@ -2,6 +2,10 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-05
+### Fixed
+- **Lag**: the colour backdrop behind the Liquid Glass moved slowly all the time, which made every glass pane re-blur on every frame. In After Effects that used about a whole CPU core, even while you weren’t touching the panel. The backdrop now stays still: the panel uses about 3 % CPU at rest instead of over 100 %, and After Effects has that power back.
+
 ## [1.4.0] - 2026-12-05
 ### Added
 - **Motion tab** with five new tools:

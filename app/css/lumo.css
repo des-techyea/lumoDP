@@ -579,8 +579,7 @@ body.light.glass {
   --sheen-press: #fff;
 }
 
-/* colour backdrop behind the glass; it only drifts while the pointer is over the panel,
-   so nothing is recomputed while you work in After Effects */
+/* colour backdrop behind the glass */
 body.glass::before {
   content: ""; position: fixed; inset: -20%; z-index: 0; pointer-events: none; filter: blur(60px) saturate(140%); opacity: .55;
   background:
@@ -588,11 +587,10 @@ body.glass::before {
     radial-gradient(35% 30% at 85% 35%, rgba(90, 140, 255, .45), transparent 70%),
     radial-gradient(40% 35% at 30% 85%, rgba(170, 90, 255, .35), transparent 70%),
     radial-gradient(30% 25% at 80% 90%, rgba(60, 220, 180, .30), transparent 70%);
-  animation: glassDrift 28s ease-in-out infinite alternate;
 }
+/* The backdrop stays still on purpose: animating it makes every glass pane re-blur on every frame,
+   which costs a whole CPU core in After Effects' panel browser (it usually renders without the GPU). */
 body.light.glass::before { opacity: .45; }
-body.glass:not(:hover)::before { animation-play-state: paused; }
-@keyframes glassDrift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
 body.glass #app { z-index: 1; background: transparent; }
 
 /* bars */
