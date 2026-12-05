@@ -2,6 +2,11 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-05
+### Improved
+- **Updates in one click**: when a new version is out, a “New update” banner appears right under the tabs, on every tab — no need to open Settings. Click **Update now** and Lumo downloads, checks and installs it, then restarts the panel by itself. The × hides it until tomorrow.
+- Lumo now looks for updates every time the panel opens.
+
 ## [1.3.0] - 2026-12-05
 ### Added
 - **Overlays** in Presets: put videos or images (light leaks, film grain, dust, transitions) into the overlay folder and add them with one click — above the selected layer, at the playhead, scaled to the composition and already set to the right blend mode. The blend mode is picked from the folder or file name (Light Leaks → Screen, Dust → Add, Film Grain → Overlay, Transitions → Normal; “Soft Light”, “Add”, “[Screen]” … in a name win) and can be changed per overlay or per folder. Preview thumbnails, drag & drop from Finder and an “Open Folder” button.

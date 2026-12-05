@@ -70,7 +70,8 @@
         actions: [{ label: "Close", value: false }, { label: "Retry", primary: true, value: true }] }).then((retry) => { if (retry) poll(); });
     });
     const bar = h("footer", { class: "statusbar" }, sel, statusOp, verBtn);
-    app.append(top, main, bar);
+    updateSlot = h("div", { class: "update-slot" });
+    app.append(top, updateSlot, main, bar);
     main.appendChild(L.settings.build());
     window.addEventListener("resize", moveIndicator);
   }
@@ -195,48 +196,63 @@
   }
   L.md = md;
 
-  let updateCard = null;
+  /* A banner right under the tabs, on every tab: "New update" with one "Update now" button that
+     downloads, verifies and installs the update and then restarts the panel by itself. */
+  let updateCard = null, updateSlot = null;
   function showUpdateCard(info, mode) {
-    if (!verBtn || !Object.keys(views).length) return; // panel not built yet (e.g. activation screen) — that screen offers the update itself
+    if (!verBtn || !updateSlot) return; // panel not built yet (e.g. activation screen) — that screen offers the update itself
     if (updateCard) updateCard.remove();
-    const host = views[current] || views.edit;
+    const title = h("div", { class: "ub-title" }, mode === "ready" ? "Update ready" : "New update");
+    const ver = h("span", { class: "ub-ver" }, "Lumo " + info.version);
+    const sub = h("div", { class: "ub-sub" }, `You have ${info.current || L.version}. `);
+    const notesBox = h("div", { class: "ub-notes md", html: md(info.notes || "No release notes.") });
+    notesBox.hidden = true;
+    const toggle = h("button", { class: "ub-link", type: "button" }, "What’s new");
+    toggle.addEventListener("click", () => { notesBox.hidden = !notesBox.hidden; toggle.textContent = notesBox.hidden ? "What’s new" : "Hide"; });
+    if (info.notes) sub.appendChild(toggle);
     const prog = L.ui.progress({ label: "Downloading update…" });
     prog.style.display = "none";
-    const notes = h("div", { class: "uc-notes md", html: md(info.notes || "No release notes.") });
-    const actions = h("div", { class: "row wrap" });
-    const title = h("div", { class: "uc-title" }, "Update available");
-    const sub = h("div", { class: "uc-sub" }, `Version ${info.version} is ready to install.`);
-    const card = h("div", { class: "update-card" },
-      h("div", { class: "uc-head" }, h("div", { class: "uc-ico" }, ico("update", 16)), h("div", { class: "grow" }, title, sub),
-        button({ icon: "close", kind: "ghost", class: "btn-sm", tip: "Hide", onClick: () => { L.updater.snooze(info.version, 24); card.remove(); } })),
-      h("div", { class: "uc-versions" }, "Current ", h("b", null, info.current), ico("chevronRight", 11), "New ", h("b", null, info.version)),
-      h("details", { open: true }, h("summary", { class: "muted", style: { cursor: "pointer", fontSize: "11px" } }, "What’s new"), notes),
-      prog, actions);
-    const renderReady = () => {
-      title.textContent = "Update ready — Restart After Effects";
-      sub.textContent = `Lumo ${info.version} will be active the next time After Effects starts. Your presets, graphs and settings are kept.`;
-      prog.style.display = "none";
-      L.ui.clear(actions).append(
-        button({ label: "Reload panel now", icon: "refresh", kind: "primary", class: "btn-sm", tip: "Switch to the new version now without restarting After Effects (your project is not affected)", onClick: () => location.reload() }),
-        button({ label: "Later", kind: "ghost", class: "btn-sm", onClick: () => card.remove() }));
-      verBtn.classList.add("has-update");
-      verBtn.textContent = `v${L.version} → ${info.version}`;
+    const restart = (msg) => {
+      title.textContent = "Restarting Lumo…";
+      sub.textContent = msg || "Your project is not affected.";
+      L.ui.clear(actions);
+      setTimeout(() => location.reload(), 1400);
     };
-    if (mode === "ready") renderReady();
-    else {
-      actions.append(
-        button({ label: "Install Update", icon: "download", kind: "primary", class: "btn-sm", onClick: async () => {
-          prog.style.display = "";
-          prog.set(0, "Downloading update…");
-          const off = L.bus.on("update:state", (st) => { if (st.status === "downloading") prog.set(st.progress, st.label); else if (st.status === "verifying" || st.status === "staging") prog.set(null, st.label); });
-          try { await L.updater.install(info); renderReady(); toast(`Lumo ${info.version} is ready. Restart After Effects to finish.`, { type: "success", title: "Update installed" }); }
-          finally { off(); }
-        } }),
-        button({ label: "Remind Me Later", kind: "ghost", class: "btn-sm", onClick: () => { L.updater.snooze(info.version, 24); card.remove(); toast("We’ll remind you tomorrow.", { type: "info" }); } }));
-    }
-    host.insertBefore(card, host.firstChild);
+    const later = button({ icon: "close", kind: "ghost", class: "btn-sm ub-close", tip: "Remind me tomorrow", onClick: () => {
+      L.updater.snooze(info.version, 24); card.remove(); updateCard = null; toast("We’ll remind you tomorrow.", { type: "info", duration: 2200 });
+    } });
+    const now = button({ icon: mode === "ready" ? "refresh" : "download", label: mode === "ready" ? "Restart now" : "Update now", kind: "primary", class: "btn-sm ub-now", onClick: async () => {
+      if (mode === "ready") { restart(); return; }
+      now.disabled = true; later.disabled = true;
+      title.textContent = "Updating…";
+      prog.style.display = "";
+      prog.set(0, "Downloading update…");
+      const off = L.bus.on("update:state", (st) => { if (st.status === "downloading") prog.set(st.progress, st.label); else if (st.status === "verifying" || st.status === "staging") prog.set(null, st.label); });
+      try {
+        await L.updater.install(info);
+        prog.set(1, "Installed");
+        restart(info.shellUrl ? "Some parts finish the next time After Effects starts. Your project is not affected." : undefined);
+      } catch (e) {
+        prog.style.display = "none";
+        title.textContent = "Update failed";
+        sub.textContent = (e && e.message ? e.message : String(e)) + " ";
+        now.disabled = false; later.disabled = false;
+        now.querySelector(".lbl").textContent = "Try again";
+        throw e;
+      } finally { off(); }
+    } });
+    const actions = h("div", { class: "ub-actions" }, now, later);
+    const card = h("div", { class: "update-banner", role: "status" },
+      h("div", { class: "ub-row" },
+        h("div", { class: "ub-ico" }, ico("update", 16)),
+        h("div", { class: "ub-text" }, h("div", { class: "ub-head" }, title, ver), sub),
+        actions),
+      prog, notesBox);
+    updateSlot.appendChild(card);
     updateCard = card;
     verBtn.classList.add("has-update");
+    verBtn.textContent = `v${L.version} → ${info.version}`;
+    requestAnimationFrame(() => moveIndicator());
   }
   L.bus.on("update:available", (info) => showUpdateCard(info));
   L.showUpdateCard = showUpdateCard;
@@ -289,6 +305,8 @@
     }
     if (L.isMac) L.updater.resumeShellUpdate();
     L.updater.startSchedule();
+    // also look on every start (the schedule skips it when the last check was recent, and a found update would not show again)
+    if (L.store.get("updates.auto") && Date.now() - (+L.store.get("updates.lastCheck") || 0) <= 30 * 60 * 1000) setTimeout(() => L.updater.check(), 4000);
     L.bus.on("pref:updates.auto", () => L.updater.startSchedule());
   }
 
