@@ -135,14 +135,22 @@
     });
   };
 
+  /* app.effects builds the full list of every installed effect EACH time it is read. Reading it
+     inside the loop (app.effects.length, app.effects[i]) rebuilt that list thousands of times:
+     with many plug-ins that blocked After Effects for minutes. Read it once; remember the answer
+     for the rest of the After Effects session. */
+  var twixtorCache = null;
   F.twixtorInfo = function () {
+    if (twixtorCache) return { effects: twixtorCache, cached: true };
     var out = [];
     try {
-      for (var i = 0; i < app.effects.length; i++) {
-        var e = app.effects[i];
+      var list = app.effects, n = list.length;
+      for (var i = 0; i < n; i++) {
+        var e = list[i];
         if (/twixtor/i.test(e.displayName) || /twixtor/i.test(e.matchName)) out.push({ name: e.displayName, matchName: e.matchName });
       }
     } catch (x) {}
+    twixtorCache = out;
     return { effects: out };
   };
 

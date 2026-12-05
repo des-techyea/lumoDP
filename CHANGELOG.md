@@ -4,6 +4,13 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-05
+
+## [Unreleased]
+### Fixed
+- **The big freeze (found with a lag report):** checking whether Twixtor is installed blocked After Effects and the panel for up to **104 seconds**. After Effects rebuilds its full list of installed effects every time that list is read, and the check read it twice for every single effect — with many plug-ins that is millions of steps. It now reads the list once (a fraction of a second), remembers the answer, and only checks at all when you open “Smooth slow motion” in Motion › Speed ramp — never automatically in the background.
+- The same slow list reading in the missing-effects check of **Import › After Effects project** is fixed too.
+
 ## [1.9.1] - 2026-12-05
 
 ## [Unreleased]

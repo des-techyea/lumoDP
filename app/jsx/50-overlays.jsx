@@ -160,7 +160,8 @@
       var installed = null;
       try {
         installed = {};
-        for (var k = 0; k < app.effects.length; k++) installed[app.effects[k].matchName] = true;
+        var fxList = app.effects, fxN = fxList.length; // read once: app.effects rebuilds the whole list on every read
+        for (var k = 0; k < fxN; k++) installed[fxList[k].matchName] = true;
       } catch (ex) { installed = null; }
 
       var stats = { comps: 0, footage: 0, items: 0, layers: 0 };

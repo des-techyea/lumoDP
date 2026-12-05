@@ -134,15 +134,27 @@
     }
     sync();
     buildSmooth();
+    // Is Twixtor installed? Asking After Effects means reading its list of every effect, which can
+    // take a moment with many plug-ins — so it is never asked automatically: only when you open the
+    // "Smooth slow motion" choice, once, and the answer is remembered (per After Effects version).
     let detecting = false;
+    const cacheKey = () => String(L.aeVersion || (L.status && L.status.ae) || "");
+    const cached = S.get("ramp.twixtorCache");
+    if (cached && Array.isArray(cached.list) && Date.now() - (cached.at || 0) < 14 * 864e5) twixtor = cached.list;
     const detect = async () => {
-      if (twixtor || detecting || !L.status.connected) return; // one look is enough
+      if (twixtor || detecting || !L.status.connected) return;
       detecting = true;
-      try { twixtor = (await L.host.call("twixtorInfo", {}, { quiet: true })).effects || []; } catch (e) { twixtor = []; }
+      note.textContent = "Looking for Twixtor…";
+      try {
+        twixtor = (await L.host.call("twixtorInfo", {}, { quiet: true })).effects || [];
+        if (twixtor.length) S.set("ramp.twixtorCache", { list: twixtor, at: Date.now(), ae: cacheKey() }); // "not installed" is only kept until the panel reloads
+      }
+      catch (e) { twixtor = []; }
       finally { detecting = false; }
       buildSmooth();
     };
-    L.bus.on("status", (s) => { if (s.connected && twixtor === null) detect(); });
+    smoothWrap.addEventListener("mousedown", () => { if (twixtor === null) detect(); }, true);
+    smoothWrap.addEventListener("focusin", () => { if (twixtor === null) detect(); });
 
     const go = button({ icon: "speed", label: "Apply at playhead", kind: "primary", class: "btn-sm", requires: "layer", onClick: async () => {
       comp();
