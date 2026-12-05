@@ -153,7 +153,7 @@
           if (cand instanceof FolderItem && cand.id > highest && (!root || cand.id > root.id)) root = cand;
         }
       }
-      if (!root) H.fail("IMPORT_FAILED", "The project was imported, but Lumo couldn\u2019t find its folder in the Project panel.");
+      if (!root) H.fail("IMPORT_FAILED", "The project was imported, but DPtoolkit couldn\u2019t find its folder in the Project panel.");
       try { if (root.parentFolder !== app.project.rootFolder) root.parentFolder = app.project.rootFolder; } catch (ep) {}
       root.name = uniqueRootFolderName(base, root);
 

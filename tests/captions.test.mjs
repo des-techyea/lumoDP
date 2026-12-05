@@ -206,7 +206,7 @@ function textSupport(ae) {
   return TextLayer;
 }
 
-test("Word Highlight: hold keys jump to each word at its real time; Replace only touches Lumo's captions; one undo step", () => {
+test("Word Highlight: hold keys jump to each word at its real time; Replace only touches DPtoolkit's captions; one undo step", () => {
   const ae = aeSetup();
   const TextLayer = textSupport(ae);
   const audio = ae.clip(ae.comp, "Voice", { inPoint: 0, outPoint: 20 });
@@ -220,7 +220,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   let r = ae.call("captionsAdd", { key: src.key, replace: true, style, captions: caps });
   assert.equal(r.ok, true, r.error);
   assert.deepEqual(r.data, { added: 2, removed: 0 });
-  assert.deepEqual(ae.undo.groups, ["Lumo: Add captions"]);
+  assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions"]);
   const made = ae.comp.layers.filter((l) => l instanceof TextLayer && l.comment.startsWith("lumo-caption:"));
   assert.equal(made.length, 2);
   const first = made.find((l) => l.name.startsWith("Caption 1"));
@@ -244,7 +244,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(ae.call("captionsCount", { key: "C7:Lother" }).data.count, 0);
   const pop = ae.comp.layers.find((l) => l.comment === "lumo-caption:" + src.key);
   assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [3, 3.12, 3.22]);
-  assert.deepEqual(ae.undo.groups, ["Lumo: Add captions", "Lumo: Add captions"], "each add is one undo step");
+  assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions", "DPtoolkit: Add captions"], "each add is one undo step");
 });
 
 test("Clean adds a soft shadow; captions snap to frames and never start past the comp end", () => {
@@ -260,7 +260,7 @@ test("Clean adds a soft shadow; captions snap to frames and never start past the
 });
 
 const REAL = process.env.WHISPER_CLI, REAL_MODEL = process.env.WHISPER_TEST_MODEL;
-test("the real whisper-cli runs with Lumo's options and its JSON is read", { skip: !(hasFfmpeg && REAL && REAL_MODEL) && "set WHISPER_CLI and WHISPER_TEST_MODEL", timeout: 120000 }, async () => {
+test("the real whisper-cli runs with DPtoolkit's options and its JSON is read", { skip: !(hasFfmpeg && REAL && REAL_MODEL) && "set WHISPER_CLI and WHISPER_TEST_MODEL", timeout: 120000 }, async () => {
   const ae = aeSetup();
   ae.clip(ae.comp, "Talk", { startTime: 3, inPoint: 5, outPoint: 11, file: process.env.WHISPER_TEST_AUDIO || SRC });
   const L = panel(ae);

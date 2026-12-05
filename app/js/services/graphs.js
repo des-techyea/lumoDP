@@ -128,7 +128,7 @@
   }
   function importFrom(src) {
     const j = L.fsx.readJSON(src, null);
-    if (!j || !Array.isArray(j.items)) throw new Error("This isn’t a Lumo graph library (.json).");
+    if (!j || !Array.isArray(j.items)) throw new Error("This isn’t a DPtoolkit graph library (.json).");
     let n = 0;
     for (const it of j.items) {
       const c = Array.isArray(it.c) ? it.c.map(Number) : Bezier.parse(it.c || it.bezier || "");

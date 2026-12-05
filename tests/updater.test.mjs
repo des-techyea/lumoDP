@@ -61,7 +61,7 @@ function makeRelease(dir, version, key, tamper = {}) {
   const sha = crypto.createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
   const size = fs.statSync(zip).size;
   if (tamper.zip) fs.appendFileSync(zip, "x"); // corrupt after signing
-  const m = { schema: 1, name: "Lumo", bundleId: "com.lumo.toolkit", version, notes: "### Added\n- thing",
+  const m = { schema: 1, name: "DPtoolkit", bundleId: "com.lumo.toolkit", version, notes: "### Added\n- thing",
     payload: { asset: path.basename(zip), sha256: sha, size },
     shell: { version: "1.0.0", asset: "lumo-shell-1.0.0.zip", sha256: "1".repeat(64), size: 1 } };
   const text = JSON.stringify(m, null, 2);

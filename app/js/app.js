@@ -55,7 +55,7 @@
       tabBtns[t.id] = b;
     }
     const settingsBtn = button({ icon: "settings", kind: "ghost", tip: "Settings", onClick: () => L.settings.open() });
-    const top = h("header", { class: "topbar" }, h("div", { class: "brand", tip: "Lumo" }, ico("logo", 16)), tabs, settingsBtn);
+    const top = h("header", { class: "topbar" }, h("div", { class: "brand", tip: "DPtoolkit" }, ico("logo", 16)), tabs, settingsBtn);
     const main = h("main", { class: "main" });
     for (const t of TABS) { views[t.id] = h("div", { class: "view", id: "view-" + t.id, role: "tabpanel" }); main.appendChild(views[t.id]); }
     statusDot = h("span", { class: "sb-dot" });
@@ -220,7 +220,7 @@
     if (updateCard && updateCard.isConnected && updateCard.dataset.version === String(info.version) && updateCard.dataset.mode === String(mode || "")) return;
     if (updateCard) updateCard.remove();
     const title = h("div", { class: "ub-title" }, mode === "ready" ? "Update ready" : "New update");
-    const ver = h("span", { class: "ub-ver" }, "Lumo " + info.version);
+    const ver = h("span", { class: "ub-ver" }, "DPtoolkit " + info.version);
     const sub = h("div", { class: "ub-sub" }, `You have ${info.current || L.version}. `);
     const notesBox = h("div", { class: "ub-notes md", html: md(info.notes || "No release notes.") });
     notesBox.hidden = true;
@@ -230,7 +230,7 @@
     const prog = L.ui.progress({ label: "Downloading update…" });
     prog.style.display = "none";
     const restart = (msg) => {
-      title.textContent = "Restarting Lumo…";
+      title.textContent = "Restarting DPtoolkit…";
       sub.textContent = msg || "Your project is not affected.";
       L.ui.clear(actions);
       setTimeout(() => location.reload(), 1400);
@@ -278,8 +278,8 @@
 
   function bootEvents() {
     for (const ev of L.boot.events || []) {
-      if (ev.type === "activated") toast(`Lumo was updated to ${ev.version}.`, { type: "success", title: "Update complete", action: { label: "What’s new", fn: () => L.settings.showChangelog() } });
-      if (ev.type === "rolled-back") toast(`Version ${ev.from} failed to start, so Lumo restored ${ev.to === "builtin" ? "the installed version" : ev.to}.`, { type: "warning", title: "Rolled back", duration: 12000 });
+      if (ev.type === "activated") toast(`DPtoolkit was updated to ${ev.version}.`, { type: "success", title: "Update complete", action: { label: "What’s new", fn: () => L.settings.showChangelog() } });
+      if (ev.type === "rolled-back") toast(`Version ${ev.from} failed to start, so DPtoolkit restored ${ev.to === "builtin" ? "the installed version" : ev.to}.`, { type: "warning", title: "Rolled back", duration: 12000 });
       if (ev.type === "builtin-newer") toast(`Using the newly installed version ${ev.to}.`, { type: "info" });
     }
   }

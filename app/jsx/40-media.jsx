@@ -75,13 +75,13 @@
       if (a.clear) {
         for (var k = mk.numKeys; k >= 1; k--) {
           var c = mk.keyValue(k).comment;
-          if (c && c.indexOf("Lumo:") === 0) mk.removeKey(k);
+          if (c && c.indexOf("DPtoolkit:") === 0) mk.removeKey(k);
         }
       }
       var n = 0;
       for (var i = 0; i < a.markers.length; i++) {
         var m = a.markers[i];
-        var mv = new MarkerValue("Lumo: " + m.comment);
+        var mv = new MarkerValue("DPtoolkit: " + m.comment);
         try { if (m.label) mv.label = m.label; } catch (e) {}
         mk.setValueAtTime(m.time, mv);
         n++;
@@ -99,7 +99,7 @@
         var mk = layers[i].property("ADBE Marker");
         for (var k = mk.numKeys; k >= 1; k--) {
           var c = mk.keyValue(k).comment;
-          if (c && c.indexOf("Lumo:") === 0) { mk.removeKey(k); n++; }
+          if (c && c.indexOf("DPtoolkit:") === 0) { mk.removeKey(k); n++; }
         }
       }
       return { removed: n };

@@ -42,7 +42,7 @@ test("speed ramp writes Time Remap keys, trims the layer and turns on Pixel Moti
   assert.deepEqual([l.inPoint, l.outPoint], [1, 9]);
   assert.equal(l.frameBlendingType, "pixel");
   assert.equal(comp.frameBlending, true);
-  assert.deepEqual(undo.groups, ["Lumo: Speed ramp"]);
+  assert.deepEqual(undo.groups, ["DPtoolkit: Speed ramp"]);
 });
 
 test("beat markers replace only earlier beat markers", () => {
@@ -69,7 +69,7 @@ test("shake goes on a new adjustment layer above the selection, keys start at th
   const r = call("impactApply", { kind: "shake", duration: 0.5, motionBlur: true, keys: { position: [{ t: 0, v: [970, 530] }, { t: 0.5, v: [960, 540] }], rotation: [{ t: 0, v: 2 }, { t: 0.5, v: 0 }], scale: [{ t: 0, v: 106 }, { t: 0.5, v: 100 }] } });
   assert.equal(r.ok, true, r.error);
   const fxL = comp.layers[comp.layers.indexOf(b) - 1];
-  assert.equal(fxL.name, "Lumo Shake");
+  assert.equal(fxL.name, "DPtoolkit Shake");
   assert.equal(fxL.adjustmentLayer, true);
   assert.deepEqual([fxL.inPoint, fxL.outPoint], [4, 4.5]);
   const fx = fxL.property("ADBE Effect Parade").property(1);

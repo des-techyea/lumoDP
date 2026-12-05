@@ -4,6 +4,12 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-05
+
+## [Unreleased]
+### Changed
+- **Lumo is now called DPtoolkit.** The new name shows in the panel, in Window › Extensions (after restarting After Effects), in Undo (“Undo DPtoolkit: …”), in messages and in new folders (DPtoolkit Imports, DPtoolkit Overlays, DPtoolkit Downloads). Your settings, presets, overlays, graphs and activation stay exactly as they are, and updates keep coming as before.
+
 ## [1.7.2] - 2026-12-05
 
 ## [Unreleased]

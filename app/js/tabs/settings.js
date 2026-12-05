@@ -86,21 +86,21 @@
     if (!L.discord || !L.discord.configured) return [];
     const status = h("div", { class: "set-desc" });
     const paint = (st) => {
-      const t = { connected: "Connected — your profile shows Lumo.", waiting: "Discord isn’t open. Lumo connects as soon as it is.", connecting: "Connecting…", off: "Off." }[st.status] || "";
+      const t = { connected: "Connected — your profile shows DPtoolkit.", waiting: "Discord isn’t open. DPtoolkit connects as soon as it is.", connecting: "Connecting…", off: "Off." }[st.status] || "";
       status.textContent = t;
       status.style.color = st.status === "connected" ? "var(--ok)" : "";
     };
     L.bus.on("discord:state", paint);
     paint(L.discord.state);
     const main = row("Show on Discord", null, sw("discord.enabled"));
-    main.querySelector(".set-text").appendChild(h("div", { class: "set-desc" }, "Your Discord profile shows “Playing Lumo” while the panel is open. Project and comp names are never shared."));
+    main.querySelector(".set-text").appendChild(h("div", { class: "set-desc" }, "Your Discord profile shows “Playing DPtoolkit” while the panel is open. Project and comp names are never shared."));
     main.querySelector(".set-text").appendChild(status);
     return [main, row("Show what I’m doing", "For example “Adding motion in After Effects”, based on the tab you use", sw("discord.showTool"))];
   }
 
   function presets() {
     const storage = pathRow(() => L.library.root, async (d) => {
-      if (!(await confirm("Move preset library?", `Your presets will be moved to “${d}/Lumo Presets”.`, { ok: "Move" }))) return;
+      if (!(await confirm("Move preset library?", `Your presets will be moved to “${d}/DPtoolkit Presets”.`, { ok: "Move" }))) return;
       const t = L.library.relocate(d);
       toast("Library moved to " + t, { type: "success" });
       L.tabs.presets && L.tabs.presets.render && L.tabs.presets.render();
@@ -109,7 +109,7 @@
     const ovDefault = button({ label: "Default", kind: "ghost", class: "btn-sm", tip: "Use the Overlays folder inside the preset library", onClick: () => { S.set("overlays.folder", ""); ovPath.refresh(); } });
     ovPath.appendChild(ovDefault);
     const ovProj = h("input", { class: "input", value: S.get("overlays.projectFolder"), style: { width: "150px" } });
-    ovProj.addEventListener("change", () => S.set("overlays.projectFolder", ovProj.value.trim() || "Lumo Overlays"));
+    ovProj.addEventListener("change", () => S.set("overlays.projectFolder", ovProj.value.trim() || "DPtoolkit Overlays"));
     return section("Presets", { icon: "presets" },
       row("Auto Stretch", "Fit preset animation to each selected clip’s duration", sw("presets.autoStretch")),
       row("Default application mode", null, sel("presets.mode", [{ value: "fit", label: "Fit to clip" }, { value: "start", label: "Start of clip" }, { value: "end", label: "End of clip" }, { value: "cti", label: "Current time" }, { value: "original", label: "Original timing" }])),
@@ -120,7 +120,7 @@
       row("Overlay scaling", "How overlays fit the composition", sel("overlays.fit", [{ value: "cover", label: "Fill comp" }, { value: "contain", label: "Fit inside comp" }, { value: "stretch", label: "Stretch to comp" }])),
       row("Project panel folder for overlays", null, ovProj),
       row("Preset library", null, h("div", { class: "row" },
-        button({ icon: "download", label: "Export", class: "btn-sm", onClick: async () => { const d = L.dialogs.saveFile({ title: "Export preset library", name: "Lumo Presets.lumolib", types: ["lumolib"] }); if (d) { const r = await L.library.exportLibrary(/\.lumolib$/i.test(d) ? d : d + ".lumolib"); toast(`Exported ${r.presets} presets.`, { type: "success" }); } } }),
+        button({ icon: "download", label: "Export", class: "btn-sm", onClick: async () => { const d = L.dialogs.saveFile({ title: "Export preset library", name: "DPtoolkit Presets.lumolib", types: ["lumolib"] }); if (d) { const r = await L.library.exportLibrary(/\.lumolib$/i.test(d) ? d : d + ".lumolib"); toast(`Exported ${r.presets} presets.`, { type: "success" }); } } }),
         button({ icon: "upload", label: "Import", class: "btn-sm", onClick: async () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import library", types: ["lumolib", "zip"] })[0]; if (f) { const r = await L.library.importLibrary(f, "merge"); toast(`Imported ${r.added} presets.`, { type: "success" }); } } }))));
   }
 
@@ -130,13 +130,13 @@
       row("Default curve", "Used by Reset in the graph editor", h("div", { class: "row" }, cur, button({ label: "Use editor curve", class: "btn-sm", onClick: () => { const c = S.get("graphs.lastCurve"); if (c) { S.set("graphs.defaultCurve", c); cur.textContent = L.graphs.Bezier.css(c); toast("Default curve updated.", { type: "success" }); } } })), { stack: true }),
       row("Animated preview", null, sw("graphs.preview")),
       row("Graph library", null, h("div", { class: "row" },
-        button({ icon: "download", label: "Export", class: "btn-sm", onClick: () => { const d = L.dialogs.saveFile({ title: "Export graphs", name: "Lumo Graphs.json", types: ["json"] }); if (d) { const r = L.graphs.exportTo(/\.json$/i.test(d) ? d : d + ".json"); toast(`Exported ${r.count} graphs.`, { type: "success" }); } } }),
+        button({ icon: "download", label: "Export", class: "btn-sm", onClick: () => { const d = L.dialogs.saveFile({ title: "Export graphs", name: "DPtoolkit Graphs.json", types: ["json"] }); if (d) { const r = L.graphs.exportTo(/\.json$/i.test(d) ? d : d + ".json"); toast(`Exported ${r.count} graphs.`, { type: "success" }); } } }),
         button({ icon: "upload", label: "Import", class: "btn-sm", onClick: () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import graphs", types: ["json"] })[0]; if (f) { const r = L.graphs.importFrom(f); toast(`Imported ${r.added} graphs.`, { type: "success" }); } } }))));
   }
 
   function media() {
     const projFolder = h("input", { class: "input", value: S.get("media.projectFolder"), style: { width: "150px" } });
-    projFolder.addEventListener("change", () => S.set("media.projectFolder", projFolder.value.trim() || "Lumo Imports"));
+    projFolder.addEventListener("change", () => S.set("media.projectFolder", projFolder.value.trim() || "DPtoolkit Imports"));
     return section("Media", { icon: "import" },
       row("Default video quality", "Footage is never upscaled", sel("media.quality", [{ value: "best", label: "Best available" }, { value: "4k", label: "4K" }, { value: "1080", label: "1080p" }, { value: "720", label: "720p" }])),
       row("Default download folder", null, pathRow(() => S.get("media.folder") || L.paths.downloads, (d) => S.set("media.folder", d), "Choose the download folder"), { stack: true }),
@@ -165,18 +165,18 @@
     L.bus.on("license:changed", render);
     return section("License", { icon: "key" },
       box,
-      h("div", { class: "hint", style: { marginTop: "8px" } }, "Your lifetime key works on one Mac at a time. Lumo checks it in the background; without internet it keeps working for up to 30 days after the last check."),
+      h("div", { class: "hint", style: { marginTop: "8px" } }, "Your lifetime key works on one Mac at a time. DPtoolkit checks it in the background; without internet it keeps working for up to 30 days after the last check."),
       row("Verify now", null, button({ icon: "refresh", label: "Check", class: "btn-sm", onClick: async () => {
         const st = await L.license.refresh();
         render();
         if (st.state === "active" && !st.offline) toast("Your license is active.", { type: "success" });
-        else if (st.offline) toast("Couldn\u2019t reach the license server. Lumo keeps working offline for now.", { type: "warning" });
+        else if (st.offline) toast("Couldn\u2019t reach the license server. DPtoolkit keeps working offline for now.", { type: "warning" });
       } })),
-      row("Move to another Mac", "Frees your key so you can activate it on a different Mac. Lumo locks on this Mac.", button({ label: "Deactivate this Mac\u2026", kind: "danger", class: "btn-sm", onClick: async () => {
-        if (!(await confirm("Deactivate this Mac?", "Lumo will stop working here until you enter your key again. You can then activate your key on another Mac.", { danger: true, ok: "Deactivate" }))) return;
+      row("Move to another Mac", "Frees your key so you can activate it on a different Mac. DPtoolkit locks on this Mac.", button({ label: "Deactivate this Mac\u2026", kind: "danger", class: "btn-sm", onClick: async () => {
+        if (!(await confirm("Deactivate this Mac?", "DPtoolkit will stop working here until you enter your key again. You can then activate your key on another Mac.", { danger: true, ok: "Deactivate" }))) return;
         await L.license.deactivate();
         close();
-        L.license.showGate({ message: "Lumo was deactivated on this Mac. You can now activate your key on another Mac." });
+        L.license.showGate({ message: "DPtoolkit was deactivated on this Mac. You can now activate your key on another Mac." });
       } }), { stack: true }));
   }
 
@@ -205,7 +205,7 @@
       kv,
       row("Check for updates", null, h("div", { class: "row" }, button({ icon: "refresh", label: "Check now", class: "btn-sm", onClick: async () => {
         const info = await L.updater.check({ manual: true });
-        if (!info) toast(`Lumo ${L.version} is the latest version.`, { type: "success" });
+        if (!info) toast(`DPtoolkit ${L.version} is the latest version.`, { type: "success" });
         else { close(); L.showUpdateCard(info, L.updater.state.status === "ready" ? "ready" : undefined); }
       } })), {}),
       updStatus,
@@ -224,7 +224,7 @@
       depsEl.appendChild(h("div", { class: "dep-row" }, h("span", { class: "dep-dot" + (t.path ? " ok" : "") }),
         h("div", { class: "grow", style: { minWidth: 0 } }, h("div", { class: "dep-name" }, t.label, t.version ? h("span", { class: "muted mono", style: { fontWeight: 400, marginLeft: "6px", fontSize: "10.5px" } }, String(t.version).slice(0, 24)) : null),
           h("div", { class: "dep-meta", tip: t.path || "" }, t.path || `Not installed — needed for ${t.purpose}`)),
-        k !== "ffprobe" ? button({ icon: t.path ? "refresh" : "download", label: t.path ? "Update" : "Install", class: "btn-sm", tip: t.path && !t.path.startsWith(L.paths.bin) ? "Installs Lumo’s own copy (yours stays untouched)" : undefined, onClick: () => installTool(k) }) : null,
+        k !== "ffprobe" ? button({ icon: t.path ? "refresh" : "download", label: t.path ? "Update" : "Install", class: "btn-sm", tip: t.path && !t.path.startsWith(L.paths.bin) ? "Installs DPtoolkit’s own copy (yours stays untouched)" : undefined, onClick: () => installTool(k) }) : null,
         button({ icon: "more", kind: "ghost", class: "btn-sm", tip: "Use a custom path", onClick: () => { const f = L.dialogs.openFiles({ multiple: false, title: `Locate ${t.label}` })[0]; if (f) { if (!L.tools.isExec(f)) { toast("That file isn’t an executable program.", { type: "error" }); return; } S.set("tools." + k, f); renderDeps(); } } })));
     }
   }
@@ -238,14 +238,14 @@
     renderConn();
     const refreshLog = () => { logBox.textContent = L.log.recent().slice(-200).join("\n"); logBox.scrollTop = logBox.scrollHeight; };
     return section("Advanced", { icon: "settings" },
-      row("Report a problem", L.report && L.report.canSend ? "Something not working? Send it straight to the Lumo team." : "Something not working? Make a report to send to the Lumo team.", button({ icon: "flag", label: "Report…", class: "btn-sm", onClick: () => L.report.open() }), {}),
+      row("Report a problem", L.report && L.report.canSend ? "Something not working? Send it straight to the DPtoolkit team." : "Something not working? Make a report to send to the DPtoolkit team.", button({ icon: "flag", label: "Report…", class: "btn-sm", onClick: () => L.report.open() }), {}),
       row("After Effects connection", null, button({ icon: "refresh", label: "Reconnect", class: "btn-sm", onClick: async () => { await L.host.ready(); toast("Connected.", { type: "success" }); } }), {}), conn,
-      row("Dependencies", "Used for media import, conversion and bad frame detection. Installed into Lumo’s own folder.", depsEl, { stack: true }),
+      row("Dependencies", "Used for media import, conversion and bad frame detection. Installed into DPtoolkit’s own folder.", depsEl, { stack: true }),
       row("Error logs", null, h("div", { class: "row" }, button({ icon: "refresh", kind: "ghost", class: "btn-sm", tip: "Refresh", onClick: refreshLog }), button({ icon: "copy", kind: "ghost", class: "btn-sm", tip: "Copy log", onClick: async () => { try { await navigator.clipboard.writeText(L.log.recent().join("\n")); } catch (e) { if (L.isMac) { const p = L.node.cp.spawn("/usr/bin/pbcopy"); p.stdin.end(L.log.recent().join("\n")); } } toast("Log copied.", { type: "success", duration: 1500 }); } }), button({ icon: "reveal", kind: "ghost", class: "btn-sm", tip: "Show log file", onClick: () => L.revealPath(L.log.file) }))),
       logBox,
       row("Settings", "Back up or move your preferences", h("div", { class: "row" },
-        button({ icon: "download", label: "Export", class: "btn-sm", onClick: () => { const d = L.dialogs.saveFile({ title: "Export settings", name: "Lumo Settings.json", types: ["json"] }); if (d) { L.fsx.writeJSON(/\.json$/i.test(d) ? d : d + ".json", { format: "lumo-settings", version: 1, prefs: S.all() }); toast("Settings exported.", { type: "success" }); } } }),
-        button({ icon: "upload", label: "Import", class: "btn-sm", onClick: () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import settings", types: ["json"] })[0]; if (!f) return; const j = L.fsx.readJSON(f, null); if (!j || j.format !== "lumo-settings") throw new Error("This isn’t a Lumo settings file."); S.replace(j.prefs); toast("Settings imported. Some changes apply after reloading the panel.", { type: "success", action: { label: "Reload", fn: () => location.reload() } }); } }))),
+        button({ icon: "download", label: "Export", class: "btn-sm", onClick: () => { const d = L.dialogs.saveFile({ title: "Export settings", name: "DPtoolkit Settings.json", types: ["json"] }); if (d) { L.fsx.writeJSON(/\.json$/i.test(d) ? d : d + ".json", { format: "lumo-settings", version: 1, prefs: S.all() }); toast("Settings exported.", { type: "success" }); } } }),
+        button({ icon: "upload", label: "Import", class: "btn-sm", onClick: () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import settings", types: ["json"] })[0]; if (!f) return; const j = L.fsx.readJSON(f, null); if (!j || j.format !== "lumo-settings") throw new Error("This isn’t a DPtoolkit settings file."); S.replace(j.prefs); toast("Settings imported. Some changes apply after reloading the panel.", { type: "success", action: { label: "Reload", fn: () => location.reload() } }); } }))),
       row("Reset settings", "Restore all preferences to defaults. Presets and graphs are not affected.", button({ label: "Reset…", kind: "danger", class: "btn-sm", onClick: async () => { if (await confirm("Reset all settings?", "Preferences return to their defaults. Your presets, graphs and downloads are kept.", { danger: true, ok: "Reset" })) { S.reset(); toast("Settings reset.", { type: "success", action: { label: "Reload panel", fn: () => location.reload() } }); } } })),
       row("Data folder", L.paths.data, button({ icon: "reveal", kind: "ghost", class: "btn-sm", tip: "Show in Finder", onClick: () => L.openPath(L.paths.data) })));
   }
@@ -256,7 +256,7 @@
     navEl = h("div", { class: "settings-nav chips" });
     panel = h("div", { class: "settings", role: "dialog", "aria-label": "Settings" },
       h("div", { class: "settings-head" }, button({ icon: "chevronLeft", kind: "ghost", tip: "Back", onClick: close }), h("div", { class: "title" }, "Settings"),
-        h("span", { class: "muted mono", style: { fontSize: "10.5px" } }, "Lumo " + L.version)),
+        h("span", { class: "muted mono", style: { fontSize: "10.5px" } }, "DPtoolkit " + L.version)),
       navEl, body);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open") && !document.querySelector(".dialog-back,.menu")) close(); });
     return panel;

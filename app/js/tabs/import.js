@@ -26,7 +26,7 @@
     statusEl.className = "url-status" + (v ? (d.valid ? " ok" : " bad") : "");
     L.ui.clear(statusEl);
     if (!v) statusEl.textContent = "TikTok, YouTube, Instagram, Pinterest, X or a direct video/audio link";
-    else if (d.valid) statusEl.append(ico("check", 12), d.platform === "generic" ? `Link to ${d.label} — Lumo will try to find media on it` : `${d.label} link recognised`);
+    else if (d.valid) statusEl.append(ico("check", 12), d.platform === "generic" ? `Link to ${d.label} — DPtoolkit will try to find media on it` : `${d.label} link recognised`);
     else statusEl.append(ico("warning", 12), d.reason);
     importBtn.disabled = !d.valid || !!job;
     return d;
@@ -54,7 +54,7 @@
     if (!d.direct && !L.tools.find("ytdlp")) missing.push("ytdlp");
     if (!missing.length) return true;
     const names = missing.map((m) => L.tools.DEFS[m].label).join(" and ");
-    const ok = await L.ui.confirm("Install required tools?", `${names} ${missing.length > 1 ? "are" : "is"} needed to retrieve and convert media. Lumo can install ${missing.length > 1 ? "them" : "it"} now from the official sources (checksums are verified). Nothing else on your Mac is changed.`, { ok: "Install" });
+    const ok = await L.ui.confirm("Install required tools?", `${names} ${missing.length > 1 ? "are" : "is"} needed to retrieve and convert media. DPtoolkit can install ${missing.length > 1 ? "them" : "it"} now from the official sources (checksums are verified). Nothing else on your Mac is changed.`, { ok: "Install" });
     if (!ok) return false;
     if (missing.includes("ffmpeg") || missing.includes("ffprobe")) await L.settings.installTool("ffmpeg");
     if (missing.includes("ytdlp")) await L.settings.installTool("ytdlp");

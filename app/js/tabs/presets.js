@@ -38,7 +38,7 @@
     const list = h("div", { style: { display: "flex", flexDirection: "column", gap: "6px", margin: "6px 0 10px" } },
       conflicts.slice(0, 6).map((c) => h("div", { class: "note" }, ico("warning", 14), h("div", null, h("b", null, c.layer), h("div", { class: "muted" }, c.props.slice(0, 4).join(", ") + (c.props.length > 4 ? "…" : ""))))));
     const rem = L.ui.checkbox("Remember my choice", false, (v) => { remember = v; });
-    const body = h("div", null, h("p", null, "This preset animates properties that already have keyframes. How should Lumo apply it?"), list, rem);
+    const body = h("div", null, h("p", null, "This preset animates properties that already have keyframes. How should DPtoolkit apply it?"), list, rem);
     const choice = await dialog({ title: "Existing animation found", icon: "warning", class: "wide", body, actions: [
       { label: "Cancel", value: null },
       { label: "Skip these layers", value: "skip" },
@@ -133,13 +133,13 @@
     render();
   }
   async function exportLib() {
-    const dest = L.dialogs.saveFile({ title: "Export preset library", name: `Lumo Presets ${new Date().toISOString().slice(0, 10)}.lumolib`, types: ["lumolib"] });
+    const dest = L.dialogs.saveFile({ title: "Export preset library", name: `DPtoolkit Presets ${new Date().toISOString().slice(0, 10)}.lumolib`, types: ["lumolib"] });
     if (!dest) return;
     const r = await lib().exportLibrary(/\.lumolib$/i.test(dest) ? dest : dest + ".lumolib");
     toast(`Exported ${r.presets} presets.`, { type: "success", action: { label: "Show in Finder", fn: () => L.revealPath(r.file) } });
   }
   async function importLib() {
-    const f = L.dialogs.openFiles({ multiple: false, title: "Import a Lumo preset library", types: ["lumolib", "zip"] })[0];
+    const f = L.dialogs.openFiles({ multiple: false, title: "Import a DPtoolkit preset library", types: ["lumolib", "zip"] })[0];
     if (!f) return;
     const mode = await dialog({ title: "Import library", icon: "upload", body: "Add the presets to your library, or replace your whole library? (Replacing keeps a backup.)", actions: [
       { label: "Cancel", value: null }, { label: "Replace library", danger: true, value: "replace" }, { label: "Add to library", primary: true, value: "merge" }] });
@@ -378,7 +378,7 @@
     const open = () => button({ icon: "reveal", label: "Open Folder", kind: "primary", class: "btn-sm", onClick: () => openOverlayFolder(st.ovDir) });
     const imp = () => button({ icon: "upload", label: "Add files…", class: "btn-sm", onClick: importOverlayFiles });
     const intro = () => empty("film", "Add your overlays",
-      "Put videos or PNGs — light leaks, film grain, dust, transitions — into the overlay folder, or drop them here. Lumo picks the blend mode from the folder or file name: Light Leaks → Screen, Dust → Add, Film Grain → Overlay, Transitions → Normal.",
+      "Put videos or PNGs — light leaks, film grain, dust, transitions — into the overlay folder, or drop them here. DPtoolkit picks the blend mode from the folder or file name: Light Leaks → Screen, Dust → Add, Film Grain → Overlay, Transitions → Normal.",
       [open(), imp()]);
     const nothingYet = !st.query && !st.ovDir && !data.items.length && !data.folders.some((f) => f.count > 0);
     if (data.folders.length) frag.appendChild(h("div", { class: "folders" }, data.folders.map(ovFolderEl)));

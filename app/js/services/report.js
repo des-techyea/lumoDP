@@ -1,6 +1,6 @@
 /* Lumo — Report a problem. Collects what's needed to see what went wrong (versions, comp settings,
-   Lumo settings, the panel's recent log) — never the licence key and nothing from the user's files —
-   and sends it to the Lumo team's Discord channel (webhook in lumo.config.json → report.webhook),
+   DPtoolkit settings, the panel's recent log) — never the licence key and nothing from the user's files —
+   and sends it to the DPtoolkit team's Discord channel (webhook in lumo.config.json → report.webhook),
    or saves it as a text file the user can send themselves. */
 (function () {
   "use strict";
@@ -47,7 +47,7 @@
     try { if (L.license && L.license.enabled) { const i = L.license.info && L.license.info(); licence = i && (i.active || i.valid || i.status === "active") ? "activated" : "not activated"; } } catch (e) {}
     const cpu = (os.cpus() || [])[0];
     const lines = [
-      "LUMO PROBLEM REPORT",
+      "DPTOOLKIT PROBLEM REPORT",
       `Made: ${new Date().toISOString()}`,
       "",
       "WHAT WENT WRONG",
@@ -56,7 +56,7 @@
       `Contact: ${String(o.contact || "").trim() || "-"}`,
       "",
       "SYSTEM",
-      `Lumo ${L.version} (${L.boot.source || "payload"}), shell ${(L.boot.shell && L.boot.shell.shellVersion) || "?"}`,
+      `DPtoolkit ${L.version} (${L.boot.source || "payload"}), shell ${(L.boot.shell && L.boot.shell.shellVersion) || "?"}`,
       `After Effects: ${ae && ae.ae ? `${ae.ae}${ae.build ? " build " + ae.build : ""}` : "not connected"}`,
       `${await macVersion()} · ${process.arch} · ${cpu ? cpu.model : "?"} · ${Math.round(os.totalmem() / 1073741824)} GB RAM`,
       `Licence: ${licence}`,
@@ -82,14 +82,14 @@
     const ver = (report.match(/^After Effects: (.*)$/m) || [])[1] || "?";
     const sys = (report.match(/^(macOS [^·]*)/m) || [])[1] || "";
     const text = String(o.text || "").trim().replace(/@(everyone|here)/g, "@​$1");
-    return `🚩 **Problem report** · Lumo ${L.version} · AE ${ver} · ${sys.trim()}\n>>> ${text.slice(0, 1500)}${o.contact ? `\n\n**Contact:** ${String(o.contact).trim().slice(0, 100)}` : ""}`;
+    return `🚩 **Problem report** · DPtoolkit ${L.version} · AE ${ver} · ${sys.trim()}\n>>> ${text.slice(0, 1500)}${o.contact ? `\n\n**Contact:** ${String(o.contact).trim().slice(0, 100)}` : ""}`;
   }
 
   /** POST to the Discord webhook: a short message plus the full report as a .txt attachment. */
   function post(webhook, content, report) {
     return new Promise((resolve, reject) => {
       const boundary = "----lumo" + Math.random().toString(16).slice(2);
-      const json = JSON.stringify({ username: "Lumo Reports", content, allowed_mentions: { parse: [] } });
+      const json = JSON.stringify({ username: "DPtoolkit Reports", content, allowed_mentions: { parse: [] } });
       const body = Buffer.concat([
         Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n${json}\r\n`),
         Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="files[0]"; filename="lumo-report.txt"\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n`),
@@ -98,7 +98,7 @@
       ]);
       const u = new URL(webhook);
       const req = https.request({ hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, method: "POST", timeout: 20000,
-        headers: { "Content-Type": `multipart/form-data; boundary=${boundary}`, "Content-Length": body.length, "User-Agent": `Lumo/${L.version}` } }, (res) => {
+        headers: { "Content-Type": `multipart/form-data; boundary=${boundary}`, "Content-Length": body.length, "User-Agent": `DPtoolkit/${L.version}` } }, (res) => {
         let t = ""; res.on("data", (d) => { t += d; });
         res.on("end", () => res.statusCode >= 200 && res.statusCode < 300 ? resolve() : reject(new Error(res.statusCode === 429 ? "Too many reports right now. Try again in a minute." : `The report couldn’t be sent (HTTP ${res.statusCode}).`)));
       });
@@ -109,7 +109,7 @@
   }
 
   async function send(o) {
-    if (!CFG.webhook) throw new Error("Sending isn’t set up in this version of Lumo. Use “Make the report” instead.");
+    if (!CFG.webhook) throw new Error("Sending isn’t set up in this version of DPtoolkit. Use “Make the report” instead.");
     if (Date.now() - lastSent < 60000) throw new Error("You just sent a report. Wait a minute before sending another one.");
     const report = await build(o);
     await post(CFG.webhook, summary(o, report), report);
@@ -118,7 +118,7 @@
   async function save(o) {
     const report = await build(o);
     const dir = path.join(os.homedir(), "Desktop");
-    const file = path.join(L.fsx.exists(dir) ? dir : os.homedir(), `Lumo report ${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}.txt`);
+    const file = path.join(L.fsx.exists(dir) ? dir : os.homedir(), `DPtoolkit report ${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}.txt`);
     L.node.fs.writeFileSync(file, report);
     return file;
   }
@@ -129,26 +129,26 @@
     if (o.error) ta.value = `I got this error: “${o.error}”\n\nWhat I did: `;
     const contact = h("input", { class: "input", placeholder: "Your Discord name or e-mail (optional, so we can reply)" });
     const body = h("div", { class: "rp" },
-      h("p", { class: "hint" }, "Lumo adds what’s needed to see what went wrong: the Lumo and After Effects versions, your macOS version, the open comp’s size and frame rate, your Lumo settings, the last errors and the panel’s recent log. Never your licence key, and nothing from your files."),
+      h("p", { class: "hint" }, "DPtoolkit adds what’s needed to see what went wrong: the DPtoolkit and After Effects versions, your macOS version, the open comp’s size and frame rate, your DPtoolkit settings, the last errors and the panel’s recent log. Never your licence key, and nothing from your files."),
       h("div", { class: "field" }, h("label", null, "What went wrong?"), h("span", { class: "hint" }, "What you clicked, and what you expected to happen."), ta),
       h("div", { class: "field" }, contact));
     setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 80);
     const need = () => { const ok = ta.value.trim().length >= 5; ta.classList.toggle("invalid", !ok); if (!ok) ta.focus(); return ok; };
     const actions = [{ label: "Cancel", value: null }, { label: "Make the report", value: "save", validate: need }];
-    if (CFG.webhook) actions.push({ label: "Send to Lumo", primary: true, value: "send", validate: need });
+    if (CFG.webhook) actions.push({ label: "Send to DPtoolkit", primary: true, value: "send", validate: need });
     else actions[1].primary = true;
     const v = await dialog({ title: "Report a problem", icon: "flag", class: "wide", body, actions });
     if (!v) return;
     const data = { text: ta.value, contact: contact.value };
     if (v === "send") {
-      try { await send(data); toast("Thanks! Your report was sent to the Lumo team.", { type: "success" }); }
+      try { await send(data); toast("Thanks! Your report was sent to the DPtoolkit team.", { type: "success" }); }
       catch (e) {
         const file = await save(data).catch(() => null);
         toast(e.message, { type: "warning", title: "Not sent", detail: file ? "The report was saved on your Desktop instead." : null, action: file ? { label: "Show", fn: () => L.revealPath(file) } : { label: "OK", fn: () => {} } });
       }
     } else {
       const file = await save(data);
-      toast("Report saved on your Desktop.", { type: "success", detail: "Send it to the Lumo team, e.g. in Discord.", action: { label: "Show", fn: () => L.revealPath(file) } });
+      toast("Report saved on your Desktop.", { type: "success", detail: "Send it to the DPtoolkit team, e.g. in Discord.", action: { label: "Show", fn: () => L.revealPath(file) } });
     }
   }
 

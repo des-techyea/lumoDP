@@ -141,7 +141,7 @@
       const ok = r.problems.length < r.total;
       const go = await dialog({ title: "Can’t represent this curve exactly", icon: "warning", class: "wide",
         body: h("div", null, h("p", null, `${r.problems.length} of ${r.total} selected segment${r.total > 1 ? "s" : ""} can’t use this curve exactly in After Effects:`), list,
-          h("p", { class: "muted" }, ok ? "Lumo won’t approximate them. You can apply the curve to the other segments only." : "Nothing was changed.")),
+          h("p", { class: "muted" }, ok ? "DPtoolkit won’t approximate them. You can apply the curve to the other segments only." : "Nothing was changed.")),
         actions: ok ? [{ label: "Cancel", value: false }, { label: "Apply to the others", primary: true, value: true }] : [{ label: "OK", primary: true, value: false }] });
       if (!go) return;
       r = await L.host.call("graphApply", { x1: c[0], y1: c[1], x2: c[2], y2: c[3], skipUnrepresentable: true }, { label: "Applying graph" });
@@ -283,7 +283,7 @@
     libEl = h("div", { class: "graph-lib" });
     const libMenuBtn = button({ icon: "more", kind: "ghost", class: "btn-sm", tip: "Import or export graphs", onClick: () => menu(libMenuBtn, [
       { label: "Import graph library…", icon: "upload", fn: () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import graphs", types: ["json"] })[0]; if (f) { const r = L.graphs.importFrom(f); renderLib(); toast(`Imported ${r.added} graphs.`, { type: "success" }); } } },
-      { label: "Export graph library…", icon: "download", fn: () => { const d = L.dialogs.saveFile({ title: "Export graphs", name: "Lumo Graphs.json", types: ["json"] }); if (d) { const r = L.graphs.exportTo(/\.json$/i.test(d) ? d : d + ".json"); toast(`Exported ${r.count} custom graphs.`, { type: "success", action: { label: "Show in Finder", fn: () => L.revealPath(r.file) } }); } } }]) });
+      { label: "Export graph library…", icon: "download", fn: () => { const d = L.dialogs.saveFile({ title: "Export graphs", name: "DPtoolkit Graphs.json", types: ["json"] }); if (d) { const r = L.graphs.exportTo(/\.json$/i.test(d) ? d : d + ".json"); toast(`Exported ${r.count} custom graphs.`, { type: "success", action: { label: "Show in Finder", fn: () => L.revealPath(r.file) } }); } } }]) });
     const library = L.ui.section("Graph presets", { icon: "presets", actions: [libMenuBtn] }, chipsEl, libEl);
 
     el.append(editor, library);

@@ -63,7 +63,7 @@
       const conv = await L.run("/usr/bin/sips", ["-s", "format", "png", file, "--out", out]);
       if (conv.code === 0) { L.fsx.rm(file); file = out; }
     }
-    const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "Lumo Imports" }, "Importing image");
+    const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports" }, "Importing image");
     toast(placed.placed ? "Clipboard image added to the composition." : "Clipboard image imported into the Project panel.", { type: "success" });
   }
 
@@ -240,7 +240,7 @@
     await refresh();
     const scope = L.ui.checkbox("Also items that are already in your own folders", false, async (v) => { all = v; await refresh(); });
     const body = h("div", null, total, listEl, h("div", { style: { marginTop: "10px" } }, scope),
-      h("p", { class: "hint", style: { marginTop: "8px" } }, "Comps used inside other comps go to Precomps. Footage that isn’t used anywhere goes to “Unused footage” so you can review it — Lumo never removes anything."));
+      h("p", { class: "hint", style: { marginTop: "8px" } }, "Comps used inside other comps go to Precomps. Footage that isn’t used anywhere goes to “Unused footage” so you can review it — DPtoolkit never removes anything."));
     const ok = await dialog({ title: "Organize project", icon: "organize", class: "wide", body, actions: [{ label: "Cancel", value: false }, { label: "Sort into folders", primary: true, value: true }] });
     if (!ok) return;
     const r = await call("organizeApply", { all }, "Organizing");
@@ -318,11 +318,11 @@
       const markable = mapped.filter((r) => r.comp != null);
       actions.style.display = "";
       actions.append(
-        button({ icon: "dot", label: `Add ${markable.length} markers`, class: "btn-sm", disabled: !markable.length, tip: "Add layer markers at each finding (labelled “Lumo:”)", onClick: async () => {
+        button({ icon: "dot", label: `Add ${markable.length} markers`, class: "btn-sm", disabled: !markable.length, tip: "Add layer markers at each finding (labelled “DPtoolkit:”)", onClick: async () => {
           const r = await call("addMarkers", { layerIndex: layerInfo.layerIndex, clear: true, markers: markable.map((m) => ({ time: m.comp, comment: `${L.badframes.LABELS[m.type]} – ${m.detail}`, label: L.badframes.MARKER_COLORS[m.type] })) }, "Adding markers");
           toast(`Added ${plural(r.added, "marker")}.`, { type: "success" });
         } }),
-        button({ icon: "trash", label: "Clear markers", kind: "ghost", class: "btn-sm", tip: "Remove Lumo markers from the selected layers", onClick: async () => {
+        button({ icon: "trash", label: "Clear markers", kind: "ghost", class: "btn-sm", tip: "Remove DPtoolkit markers from the selected layers", onClick: async () => {
           const r = await call("clearMarkers", {}, "Clearing markers");
           toast(`Removed ${plural(r.removed, "marker")}.`, { type: "success" });
         } }));

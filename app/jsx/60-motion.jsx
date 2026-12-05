@@ -83,7 +83,7 @@
     if (end - t0 < comp.frameDuration) H.fail("NO_ROOM", "The playhead is at the end of the composition.");
     var label = a.kind === "flash" ? "Flash" : a.kind === "punch" ? "Zoom Punch" : "Shake";
     return H.undo(label, function () {
-      var L = comp.layers.addSolid([1, 1, 1], uniqueName(comp, "Lumo " + label), comp.width, comp.height, comp.pixelAspect, comp.duration);
+      var L = comp.layers.addSolid([1, 1, 1], uniqueName(comp, "DPtoolkit " + label), comp.width, comp.height, comp.pixelAspect, comp.duration);
       placeAbove(L, refs);
       L.startTime = 0; L.inPoint = t0; L.outPoint = end;
       L.label = 9;
@@ -93,7 +93,7 @@
       } else {
         L.adjustmentLayer = true;
         var fx = L.property("ADBE Effect Parade").addProperty("ADBE Geometry2");
-        fx.name = "Lumo " + label;
+        fx.name = "DPtoolkit " + label;
         if (a.keys.position) writeKeys(geo(fx, "ADBE Geometry2-0002", 2), a.keys.position, t0, "linear");
         if (a.keys.rotation) writeKeys(geo(fx, "ADBE Geometry2-0007", 8), a.keys.rotation, t0, "linear");
         if (a.keys.scale) writeKeys(geo(fx, "ADBE Geometry2-0003", 4), a.keys.scale, t0, a.kind === "shake" ? "smooth" : "linear");
@@ -162,7 +162,7 @@
       }
       if (!speed) {
         if (added) { try { fx.remove(); } catch (e) {} }
-        H.fail("NO_SPEED", "Lumo couldn\u2019t find Twixtor\u2019s Speed setting. Use Time Remap instead.");
+        H.fail("NO_SPEED", "DPtoolkit couldn\u2019t find Twixtor\u2019s Speed setting. Use Time Remap instead.");
       }
       for (var k = speed.numKeys; k >= 1; k--) speed.removeKey(k);
       writeKeys(speed, a.keys, 0, "linear");
@@ -261,7 +261,7 @@
       var ok = false;
       try {
         var an = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
-        an.name = "Lumo Typewriter";
+        an.name = "DPtoolkit Typewriter";
         an.property("ADBE Text Animator Properties").addProperty("ADBE Text Opacity").setValue(0);
         var sel = an.property("ADBE Text Selectors").addProperty("ADBE Text Selector");
         try { sel.property("ADBE Text Range Advanced").property("ADBE Text Selector Smoothness").setValue(0); } catch (e0) {}

@@ -12,7 +12,7 @@ const { loadPanel } = require("./harness.cjs");
 function fakeDiscord(dir) {
   const got = [];
   const server = net.createServer((s) => {
-    s.on("error", () => {}); // Lumo may hang up first
+    s.on("error", () => {}); // DPtoolkit may hang up first
     let buf = Buffer.alloc(0);
     s.on("data", (d) => {
       buf = Buffer.concat([buf, d]);
@@ -34,7 +34,7 @@ function fakeDiscord(dir) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms = 3000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await wait(20); } return false; }
 
-const CONFIG = { discord: { clientId: "1234567890", largeImage: "lumo", largeText: "Lumo Toolkit", state: "All-in-one After Effects toolkit", buttonLabel: "Get Lumo", buttonUrl: "https://example.com/lumo" } };
+const CONFIG = { discord: { clientId: "1234567890", largeImage: "lumo", largeText: "DPtoolkit Toolkit", state: "All-in-one After Effects toolkit", buttonLabel: "Get DPtoolkit", buttonUrl: "https://example.com/lumo" } };
 
 test("connects, says hello with the app ID and shows the activity", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dc-"));
@@ -48,7 +48,7 @@ test("connects, says hello with the app ID and shows the activity", async () => 
   assert.equal(a.state, "All-in-one After Effects toolkit");
   assert.match(a.details, /After Effects|layers/);
   assert.equal(a.assets.large_image, "lumo");
-  assert.deepEqual(a.buttons, [{ label: "Get Lumo", url: "https://example.com/lumo" }]);
+  assert.deepEqual(a.buttons, [{ label: "Get DPtoolkit", url: "https://example.com/lumo" }]);
   assert.ok(Math.abs(a.timestamps.start * 1000 - Date.now()) < 10000);
   assert.equal(L.discord.state.status, "connected");
   // switching it off clears the activity

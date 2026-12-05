@@ -28,7 +28,7 @@ test("the report never contains the licence key, tokens, webhooks or the user's 
   L.report.noteError("Making captions failed", "whisper.cpp stopped");
   const rep = await L.report.build({ text: "Second clip got no captions", contact: "jonas#1" });
   assert.match(rep, /Second clip got no captions/);
-  assert.match(rep, /Lumo 1\.7\.0/);
+  assert.match(rep, /DPtoolkit 1\.7\.0/);
   assert.match(rep, /After Effects: 25\.2 build 41/);
   assert.match(rep, /Making captions failed: whisper\.cpp stopped/);
   assert.doesNotMatch(rep, /DP-AB12/);
@@ -61,10 +61,10 @@ test("send posts a message and the report file to the webhook", { timeout: 20000
     assert.equal(got[0].url, "/api/webhooks/1/x");
     assert.match(got[0].type, /^multipart\/form-data; boundary=/);
     const json = JSON.parse(/name="payload_json"\r\nContent-Type: application\/json\r\n\r\n(.*)\r\n/.exec(got[0].body)[1]);
-    assert.match(json.content, /Problem report.*Lumo 1\.7\.0/);
+    assert.match(json.content, /Problem report.*DPtoolkit 1\.7\.0/);
     assert.match(json.content, /Generate did nothing/);
     assert.deepEqual(json.allowed_mentions, { parse: [] });
-    assert.match(got[0].body, /filename="lumo-report.txt"[\s\S]*LUMO PROBLEM REPORT/);
+    assert.match(got[0].body, /filename="lumo-report.txt"[\s\S]*DPTOOLKIT PROBLEM REPORT/);
     await assert.rejects(L.report.send({ text: "again" }), /Wait a minute/);
   } finally {
     if (prev === undefined) delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; else process.env.NODE_TLS_REJECT_UNAUTHORIZED = prev;

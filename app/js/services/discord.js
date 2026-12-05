@@ -90,10 +90,10 @@
       assets: {},
       instance: false
     };
-    if (CFG.largeImage) { a.assets.large_image = CFG.largeImage; a.assets.large_text = CFG.largeText || "Lumo " + L.version; }
+    if (CFG.largeImage) { a.assets.large_image = CFG.largeImage; a.assets.large_text = CFG.largeText || "DPtoolkit " + L.version; }
     if (CFG.smallImage) { a.assets.small_image = CFG.smallImage; a.assets.small_text = CFG.smallText || "After Effects"; }
     if (!Object.keys(a.assets).length) delete a.assets;
-    if (CFG.buttonUrl && /^https:\/\//.test(CFG.buttonUrl)) a.buttons = [{ label: (CFG.buttonLabel || "Get Lumo").slice(0, 32), url: CFG.buttonUrl }];
+    if (CFG.buttonUrl && /^https:\/\//.test(CFG.buttonUrl)) a.buttons = [{ label: (CFG.buttonLabel || "Get DPtoolkit").slice(0, 32), url: CFG.buttonUrl }];
     return a;
   }
   /** Send the activity (Discord allows ~5 updates per 20 s, so updates are spaced out). */
@@ -116,8 +116,8 @@
   function introduce() {
     if (L.store.get("discord.introduced")) return;
     L.store.set("discord.introduced", true);
-    setTimeout(() => L.ui && L.ui.toast("Your Discord profile now shows that you’re using Lumo — never your project names. Turn it off any time in Settings › Appearance.", {
-      type: "info", title: "Lumo on Discord", duration: 10000, action: { label: "Turn off", fn: () => L.store.set("discord.enabled", false) }
+    setTimeout(() => L.ui && L.ui.toast("Your Discord profile now shows that you’re using DPtoolkit — never your project names. Turn it off any time in Settings › Appearance.", {
+      type: "info", title: "DPtoolkit on Discord", duration: 10000, action: { label: "Turn off", fn: () => L.store.set("discord.enabled", false) }
     }), 1500);
   }
 

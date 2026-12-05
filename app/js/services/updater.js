@@ -63,7 +63,7 @@
       try { rel = await getJSON(`${L.config.githubApi || "https://api.github.com"}/repos/${r}/releases/latest`); }
       catch (e) {
         if (e.status === 404) throw new Error(`No published release found in ${r} yet.`);
-        if (e.status === 403) throw new Error("GitHub rate limit reached. Lumo will try again later.");
+        if (e.status === 403) throw new Error("GitHub rate limit reached. DPtoolkit will try again later.");
         throw new Error("Couldn’t reach GitHub: " + e.message);
       }
       const assets = rel.assets || [];

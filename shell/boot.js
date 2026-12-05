@@ -104,7 +104,7 @@
     if (!root) return;
     root.style.display = "flex";
     root.innerHTML =
-      '<div class="lb-card"><div class="lb-title">Lumo couldn’t start</div>' +
+      '<div class="lb-card"><div class="lb-title">DPtoolkit couldn’t start</div>' +
       '<div class="lb-msg"></div>' +
       '<div class="lb-actions">' +
       (window.LUMO_BOOT.source !== "builtin" ? '<button id="lb-rollback">Use previous version</button>' : "") +
@@ -144,12 +144,12 @@
   }
 
   if (!info) {
-    showFallback("No valid Lumo payload was found. Please run the installer again.");
+    showFallback("No valid DPtoolkit payload was found. Please run the installer again.");
     return;
   }
   loadCSS(info.styles);
   loadScripts(info.scripts || []);
   setTimeout(function () {
-    if (!healthy) showFallback("Lumo " + window.LUMO_BOOT.version + " did not finish starting.");
+    if (!healthy) showFallback("DPtoolkit " + window.LUMO_BOOT.version + " did not finish starting.");
   }, 20000);
 })();

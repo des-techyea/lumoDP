@@ -102,7 +102,7 @@
 
   /* ------------------------------------------------------------ activity
      The panel is "active" while you use it (pointer or keys in the last few seconds). When you go
-     back to working in After Effects, Lumo stops every decorative animation and polls less often,
+     back to working in After Effects, DPtoolkit stops every decorative animation and polls less often,
      so it costs (almost) nothing in the background. */
   const IDLE_AFTER = 6000;
   let lastUse = Date.now(), isActive = true, idleTimer = 0;

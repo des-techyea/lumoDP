@@ -53,8 +53,8 @@ test("one line only when asked; long words still go somewhere", () => {
 
 test("correcting a word keeps the real timestamps (also for Word Highlight)", () => {
   const old = [{ text: "welkom", start: 1, end: 1.3 }, { text: "terug", start: 1.36, end: 1.7 }, { text: "bij", start: 1.8, end: 1.9 }, { text: "lumo", start: 2, end: 2.4 }];
-  const fixed = C.alignEdit(old, "Welkom terug bij Lumo!");
-  assert.deepEqual(fixed.map((w) => [w.text, w.start, w.end]), [["Welkom", 1, 1.3], ["terug", 1.36, 1.7], ["bij", 1.8, 1.9], ["Lumo!", 2, 2.4]]);
+  const fixed = C.alignEdit(old, "Welkom terug bij DPtoolkit!");
+  assert.deepEqual(fixed.map((w) => [w.text, w.start, w.end]), [["Welkom", 1, 1.3], ["terug", 1.36, 1.7], ["bij", 1.8, 1.9], ["DPtoolkit!", 2, 2.4]]);
   const typo = C.alignEdit(old, "welkom terug bij Luumo");
   assert.deepEqual([typo[3].text, typo[3].start, typo[3].end], ["Luumo", 2, 2.4], "a misheard word takes the time of the word it replaces");
   const more = C.alignEdit(old, "welkom allemaal terug bij lumo");

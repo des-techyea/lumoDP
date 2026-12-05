@@ -115,11 +115,11 @@
   async function activate(rawKey) {
     if (!enabled) return { state: "disabled" };
     const key = normalizeKey(rawKey);
-    if (!key) throw Object.assign(new Error("That isn’t a complete Lumo key. Keys look like DP-XXXX-XXXX-XXXX-XXXX."), { code: "invalid_key" });
+    if (!key) throw Object.assign(new Error("That isn’t a complete DPtoolkit key. Keys look like DP-XXXX-XXXX-XXXX-XXXX."), { code: "invalid_key" });
     const r = await post("/v1/activate", { key, device: deviceHash(), deviceName: deviceName(), appVersion: L.version });
     if (r.status === 200 && r.data.token) {
       const p = verifyToken(r.data.token);
-      if (!p || p.dev !== deviceHash()) throw new Error("The license server’s answer couldn’t be verified. Please update Lumo, or contact us.");
+      if (!p || p.dev !== deviceHash()) throw new Error("The license server’s answer couldn’t be verified. Please update DPtoolkit, or contact us.");
       write({ version: 1, token: r.data.token, keyHint: keyHint(key), activatedAt: clock(), lastCheck: clock(), maxSeen: clock() });
       L.log.info("license: activated", keyHint(key));
       const st = evaluate();
@@ -181,11 +181,11 @@
   }
   function supportLine() { return CFG.support ? ` Need help? ${CFG.support}` : ""; }
   const NOTICES = {
-    expired: "Lumo couldn’t reach the license server for a while. Connect to the internet and click Try again — your key isn’t needed.",
-    clock: "Your Mac’s date and time look wrong, so Lumo can’t check its license offline. Fix the clock or connect to the internet, then click Try again.",
+    expired: "DPtoolkit couldn’t reach the license server for a while. Connect to the internet and click Try again — your key isn’t needed.",
+    clock: "Your Mac’s date and time look wrong, so DPtoolkit can’t check its license offline. Fix the clock or connect to the internet, then click Try again.",
     invalid: "The saved activation is damaged. Enter your key to activate again.",
     wrong_device: "This activation belongs to a different Mac. Enter your key to activate this Mac.",
-    trial_ended: "Your Lumo trial has ended. Enter a lifetime key to keep using Lumo."
+    trial_ended: "Your DPtoolkit trial has ended. Enter a lifetime key to keep using DPtoolkit."
   };
 
   /** Shows the activation screen over everything. Resolves once Lumo is active again. */
@@ -206,7 +206,7 @@
       upd.querySelector(".lbl").textContent = "Install update " + info.version;
       upd.onclick = async () => {
         upd.disabled = true; upd.querySelector(".lbl").textContent = "Installing…";
-        try { await L.updater.install(info); upd.querySelector(".lbl").textContent = "Restarting Lumo…"; setTimeout(() => location.reload(), 400); }
+        try { await L.updater.install(info); upd.querySelector(".lbl").textContent = "Restarting DPtoolkit…"; setTimeout(() => location.reload(), 400); }
         catch (e) { err.textContent = e.message; upd.disabled = false; upd.querySelector(".lbl").textContent = "Install update " + info.version; }
       };
     });
@@ -214,9 +214,9 @@
     const help = h("div", { class: "lg-help" },
       "Your key is in the email from Payhip after your purchase, and in your Payhip library. It looks like DP-XXXX-XXXX-XXXX-XXXX." + supportLine());
     help.hidden = true;
-    const card = h("div", { class: "lg-card", role: "dialog", "aria-modal": "true", "aria-label": "Activate Lumo" },
+    const card = h("div", { class: "lg-card", role: "dialog", "aria-modal": "true", "aria-label": "Activate DPtoolkit" },
       h("div", { class: "lg-logo" }, ico("logo", 22)),
-      h("div", { class: "lg-title" }, "Activate Lumo"),
+      h("div", { class: "lg-title" }, "Activate DPtoolkit"),
       h("div", { class: "lg-sub" }, "Enter the license key from your purchase. You only need to do this once on this Mac."),
       notice,
       h("div", { class: "lg-field" }, ico("key", 15), input),
@@ -264,8 +264,8 @@
       card.classList.add("done");
       const now = evaluate();
       const trialEnd = now.trial ? new Date(now.offlineUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null;
-      L.ui.clear(card).append(h("div", { class: "lg-check" }, ico("check", 28)), h("div", { class: "lg-title" }, trialEnd ? "Your trial has started" : "Lumo is activated"),
-        h("div", { class: "lg-sub" }, trialEnd ? "Enjoy Lumo until " + trialEnd + "." : "Thanks for supporting D & P. Enjoy!"));
+      L.ui.clear(card).append(h("div", { class: "lg-check" }, ico("check", 28)), h("div", { class: "lg-title" }, trialEnd ? "Your trial has started" : "DPtoolkit is activated"),
+        h("div", { class: "lg-sub" }, trialEnd ? "Enjoy DPtoolkit until " + trialEnd + "." : "Thanks for supporting D & P. Enjoy!"));
       setTimeout(() => {
         gate.classList.add("out");
         setTimeout(() => { offUpd(); if (gate) gate.remove(); gate = null; const r = gateResolve; gateResolve = null; if (r) r(evaluate()); }, 260);

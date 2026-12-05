@@ -125,7 +125,7 @@
     const note = h("div", { class: "hint", style: { marginTop: "6px" } });
     function syncNote() {
       note.textContent = R("smooth") === "twixtor"
-        ? "Twixtor does the retiming: Lumo keyframes Twixtor’s Speed %. The clip keeps its length on the timeline."
+        ? "Twixtor does the retiming: DPtoolkit keyframes Twixtor’s Speed %. The clip keeps its length on the timeline."
         : "Uses Time Remap. The frame under the playhead stays where it is; the clip gets shorter or longer to fit.";
     }
     function sync() {
@@ -181,7 +181,7 @@
       if (!info.hasAudio) throw new Error(`“${info.name}” has no audio.`);
       if (info.timeRemap) throw new Error("This layer is time-remapped, so its beats can’t be placed on the timeline. Use the original music layer.");
       if (!L.tools.find("ffmpeg")) {
-        if (!(await confirm("FFmpeg is needed", "Lumo reads the music with FFmpeg to find the beats. Install it now? (about 30 MB, verified download)", { ok: "Install FFmpeg" }))) return;
+        if (!(await confirm("FFmpeg is needed", "DPtoolkit reads the music with FFmpeg to find the beats. Install it now? (about 30 MB, verified download)", { ok: "Install FFmpeg" }))) return;
         await L.settings.installTool("ffmpeg");
       }
       L.bus.emit("op:start", "Listening for beats");

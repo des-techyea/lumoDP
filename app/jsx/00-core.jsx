@@ -101,7 +101,7 @@ LumoHost.selectedLayers = function (comp, required) {
 
 /** Wrap a mutation in exactly one undo group. */
 LumoHost.undo = function (label, fn) {
-  app.beginUndoGroup("Lumo: " + label);
+  app.beginUndoGroup("DPtoolkit: " + label);
   try { return fn(); }
   finally { app.endUndoGroup(); }
 };

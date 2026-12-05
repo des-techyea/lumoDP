@@ -25,7 +25,7 @@
     cache: path.join(DATA, "cache"),
     extension: B.extensionPath,
     payload: B.payloadPath,
-    downloads: path.join(os.homedir(), isMac ? "Movies" : "Videos", "Lumo Downloads")
+    downloads: path.join(os.homedir(), isMac ? "Movies" : "Videos", "DPtoolkit Downloads")
   };
 
   /* ------------------------------------------------------------ files */
@@ -110,12 +110,12 @@
     theme: "dark", accent: "#FF7A45", uiScale: 1, animations: true, compact: false, glass: true, lastTab: "edit",
     presets: { autoStretch: true, mode: "fit", conflict: "ask", snap: true, view: "grid", storage: "", sortBy: "manual", lastFolder: null },
     graphs: { preview: true, defaultCurve: [0.25, 0.1, 0.25, 1], favorites: [], lastCurve: null, category: "all" },
-    media: { quality: "best", folder: "", soundOnly: false, smooth: true, editCodec: "h264", projectFolder: "Lumo Imports", autoPlace: true },
+    media: { quality: "best", folder: "", soundOnly: false, smooth: true, editCodec: "h264", projectFolder: "DPtoolkit Imports", autoPlace: true },
     updates: { auto: true, intervalHours: 6, repo: "", snoozed: {}, lastCheck: 0 },
     edit: { solidColor: "#202126", badFrameSensitivity: 50 },
     tools: { ffmpeg: "", ffprobe: "", ytdlp: "" },
     holiday: { enabled: false, snow: true, snowman: true, prevAccent: null, introduced: false },
-    overlays: { folder: "", projectFolder: "Lumo Overlays", fit: "cover" },
+    overlays: { folder: "", projectFolder: "DPtoolkit Overlays", fit: "cover" },
     projects: { recent: [] },
     titles: { style: "pop", size: 96, color: "#FFFFFF", place: "center", duration: 3, text: "" },
     impact: { kind: "shake", strength: 50, duration: 0.5, jitter: 2, blur: true },
@@ -217,7 +217,7 @@
       const go = (u, redirects) => {
         if (cancelled) return reject(Object.assign(new Error("Cancelled"), { cancelled: true }));
         const lib = u.startsWith("https:") ? https : http;
-        const headers = Object.assign({ "User-Agent": `Lumo/${B.version} (After Effects extension)` }, opts.headers || {});
+        const headers = Object.assign({ "User-Agent": `DPtoolkit/${B.version} (After Effects extension)` }, opts.headers || {});
         req = lib.get(u, { headers, timeout: opts.timeout || 30000 }, (res) => {
           if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
             res.resume();
@@ -293,5 +293,5 @@
     paths, fsx, log: logger, bus, store, spawn, run, archive, httpGet, openPath, revealPath, openURL, dialogs, uid
   });
   fsx.ensureDir(DATA);
-  logger.info(`Lumo ${B.version} (${B.source}) starting; shell ${B.shell.shellVersion}; node ${process.version}; ${process.platform}/${process.arch}`);
+  logger.info(`DPtoolkit ${B.version} (${B.source}) starting; shell ${B.shell.shellVersion}; node ${process.version}; ${process.platform}/${process.arch}`);
 })();

@@ -121,7 +121,7 @@
         let placed = null;
         if (o.import !== false) {
           this.emit("import", null, "Importing into After Effects…");
-          placed = await L.host.call("importAndPlace", { path: final, folder: L.store.get("media.projectFolder") || "Lumo Imports", place: o.place !== false });
+          placed = await L.host.call("importAndPlace", { path: final, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports", place: o.place !== false });
         }
         this.emit("done", 1, "Done");
         return { file: final, placed, source: info };

@@ -209,7 +209,7 @@
     fsx.ensureDir(tmp);
     fsx.copyDir(path.join(root, "files"), path.join(tmp, "files"));
     fsx.copyDir(path.join(root, "previews"), path.join(tmp, "previews"));
-    fsx.writeJSON(path.join(tmp, "library.json"), Object.assign({}, data, { exported: new Date().toISOString(), app: "Lumo " + L.version }));
+    fsx.writeJSON(path.join(tmp, "library.json"), Object.assign({}, data, { exported: new Date().toISOString(), app: "DPtoolkit " + L.version }));
     try { await L.archive.zip(tmp, dest); } finally { fsx.rm(tmp); }
     return { file: dest, presets: data.items.length };
   }
@@ -222,7 +222,7 @@
       let base = tmp;
       if (!fsx.exists(path.join(base, "library.json"))) {
         const sub = fs.readdirSync(tmp).map((n) => path.join(tmp, n)).find((p) => fsx.exists(path.join(p, "library.json")));
-        if (!sub) throw new Error("This file isn’t a Lumo preset library.");
+        if (!sub) throw new Error("This file isn’t a DPtoolkit preset library.");
         base = sub;
       }
       const lib = fsx.readJSON(path.join(base, "library.json"), null);
@@ -260,8 +260,8 @@
   /** Move the whole library to another folder. */
   function relocate(newRoot) {
     if (!newRoot) return;
-    const target = path.join(newRoot, "Lumo Presets");
-    if (fsx.exists(path.join(target, "library.json"))) throw new Error("That folder already contains a Lumo library.");
+    const target = path.join(newRoot, "DPtoolkit Presets");
+    if (fsx.exists(path.join(target, "library.json"))) throw new Error("That folder already contains a DPtoolkit library.");
     // Overlays can be gigabytes: they stay where they are and Lumo keeps pointing at them.
     const ovOld = path.join(root, "Overlays");
     const pinOverlays = !L.store.get("overlays.folder") && fsx.exists(ovOld);

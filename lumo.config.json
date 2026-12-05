@@ -1,13 +1,13 @@
 {
-  "name": "Lumo",
-  "productName": "Lumo Toolkit",
+  "name": "DPtoolkit",
+  "productName": "DPtoolkit",
   "bundleId": "com.lumo.toolkit",
   "panelId": "com.lumo.toolkit.panel",
   "dataFolderName": "Lumo",
   "hostVersionRange": "[24.0,99.9]",
   "csxsVersion": "11.0",
   "updateRepo": "",
-  "shellVersion": "1.1.0",
+  "shellVersion": "1.2.0",
   "publicKeys": [
     "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAP1iaiquPkBu5fCv+U7R4pTVYpOP/SVVSQbFGl5B3PdQ=\n-----END PUBLIC KEY-----\n"
   ],
@@ -19,9 +19,9 @@
   "discord": {
     "clientId": "1578757307729322104",
     "largeImage": "lumo",
-    "largeText": "Lumo Toolkit",
+    "largeText": "DPtoolkit",
     "state": "All-in-one After Effects toolkit",
-    "buttonLabel": "Get Lumo",
+    "buttonLabel": "Get DPtoolkit",
     "buttonUrl": ""
   },
   "report": {

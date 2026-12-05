@@ -140,7 +140,7 @@
     previewHead.textContent = `${fin.length} caption${fin.length === 1 ? "" : "s"} · ${lang}`;
     resplitBtn.classList.toggle("attention", !!state.manual && !!state.dirtyLayout);
     replaceWrap.style.display = state.existing ? "" : "none";
-    replaceWrap.querySelector("span:last-child").textContent = `Replace the ${state.existing} caption${state.existing === 1 ? "" : "s"} Lumo made for this selection`;
+    replaceWrap.querySelector("span:last-child").textContent = `Replace the ${state.existing} caption${state.existing === 1 ? "" : "s"} DPtoolkit made for this selection`;
     fin.forEach((c, i) => listEl.appendChild(row(c, i, fin.length)));
   }
   function row(c, i, n) {
@@ -243,7 +243,7 @@
     root = el;
     setupEl = h("div", { class: "cap-setup" });
     prog = progress({ label: "" }); prog.style.display = "none";
-    infoEl = h("p", { class: "hint" }, "Select one or more layers with speech in your comp. Lumo listens to what you hear in the comp: only the trimmed parts, at their place in time.");
+    infoEl = h("p", { class: "hint" }, "Select one or more layers with speech in your comp. DPtoolkit listens to what you hear in the comp: only the trimmed parts, at their place in time.");
     const lang = select(Object.keys(CAP().LANGS).map((k) => ({ value: k, label: CAP().LANGS[k] })), S.get("captions.lang"), (v) => S.set("captions.lang", v), { tip: "Spoken language" });
     genBtn = button({ icon: "captions", label: "Generate Captions", kind: "primary", class: "cap-gen", requires: "layer", onClick: generate });
     cancelBtn = button({ label: "Cancel", kind: "ghost", class: "btn-sm", onClick: () => job && job.cancel() });
@@ -252,7 +252,7 @@
     previewHead = h("span", { class: "cap-count" });
     resplitBtn = button({ icon: "refresh", label: "Re-split", kind: "ghost", class: "btn-sm", tip: "Divide all text again with the current Max words, lines and size (keeps your corrections)", onClick: rebuild });
     listEl = h("div", { class: "cap-list" });
-    replaceWrap = checkbox("Replace", S.get("captions.replace"), (v) => S.set("captions.replace", v), { tip: "Only captions Lumo made for the same layers are replaced. Your own text layers stay." });
+    replaceWrap = checkbox("Replace", S.get("captions.replace"), (v) => S.set("captions.replace", v), { tip: "Only captions DPtoolkit made for the same layers are replaced. Your own text layers stay." });
     previewSec = section("Preview", { icon: "list", actions: resplitBtn },
       h("div", { class: "row", style: { marginBottom: "6px" } }, previewHead),
       listEl,

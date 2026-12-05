@@ -99,7 +99,7 @@ copyDir(PAYLOAD, path.join(EXT, "payload"));
 log(`extension folder ${cfg.bundleId} (shell ${SHELL_VERSION})`);
 
 // ---------------------------------------------------------------- installer package
-const PKG_NAME = `Lumo-${VERSION}-mac`;
+const PKG_NAME = `DPtoolkit-${VERSION}-mac`;
 const PKG = path.join(DIST, PKG_NAME);
 mkdir(PKG);
 copyDir(EXT, path.join(PKG, cfg.bundleId));
@@ -126,7 +126,7 @@ const um = {
 };
 const umText = JSON.stringify(um, null, 2);
 fs.writeFileSync(path.join(REL, "update-manifest.json"), umText);
-fs.writeFileSync(path.join(DIST, "release-notes.md"), notes || `Lumo ${VERSION}`);
+fs.writeFileSync(path.join(DIST, "release-notes.md"), notes || `DPtoolkit ${VERSION}`);
 
 let keyPem = process.env.LUMO_SIGNING_KEY || "";
 if (!keyPem && process.env.LUMO_SIGNING_KEY_FILE) keyPem = fs.readFileSync(process.env.LUMO_SIGNING_KEY_FILE, "utf8");

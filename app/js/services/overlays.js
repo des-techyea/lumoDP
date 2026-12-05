@@ -1,5 +1,5 @@
 /* Lumo — overlays: videos and images (light leaks, film grain, dust, transitions) that live in a real
-   folder on disk. Lumo scans the folder, guesses the right blend mode from folder and file names,
+   folder on disk. DPtoolkit scans the folder, guesses the right blend mode from folder and file names,
    makes preview thumbnails and adds an overlay above the selected layer at the playhead.
 
    Folder:   <preset library>/Overlays (or a custom folder from Settings › Presets)
@@ -333,7 +333,7 @@
     return L.host.call("overlayAdd", {
       path: it.abs, blend,
       fit: L.store.get("overlays.fit") || "cover",
-      folder: L.store.get("overlays.projectFolder") || "Lumo Overlays"
+      folder: L.store.get("overlays.projectFolder") || "DPtoolkit Overlays"
     }, { label: "Adding " + it.name });
   }
 

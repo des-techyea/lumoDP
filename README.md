@@ -1,6 +1,6 @@
-# Lumo — all-in-one toolkit for After Effects
+# DPtoolkit — all-in-one toolkit for After Effects
 
-Lumo is a dockable After Effects panel (AE 2024, 2025, 2026 · macOS · native on Apple Silicon) that combines:
+DPtoolkit is a dockable After Effects panel (AE 2024, 2025, 2026 · macOS · native on Apple Silicon) that combines:
 
 | Tab | What it does |
 | --- | --- |
@@ -11,7 +11,7 @@ Lumo is a dockable After Effects panel (AE 2024, 2025, 2026 · macOS · native o
 | **Settings** | Themes, accent colour, scale, defaults, dependencies, logs, signed automatic updates with rollback. |
 
 ## Install
-Download `Lumo-<version>-mac.zip`, unzip it and double-click **Install Lumo.command** (details in [docs/INSTALL.md](docs/INSTALL.md)). After that, updates install from inside the panel.
+Download `DPtoolkit-<version>-mac.zip`, unzip it and double-click **Install DPtoolkit.command** (details in [docs/INSTALL.md](docs/INSTALL.md)). After that, updates install from inside the panel.
 
 ## Repository layout
 ```

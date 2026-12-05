@@ -116,7 +116,7 @@
     }
     var path = null;
     try { if (src.file) path = src.file.fsName; } catch (e3) {}
-    if (!path) { out.skipped.push({ name: label, reason: "has no file Lumo can read" }); return; }
+    if (!path) { out.skipped.push({ name: label, reason: "has no file DPtoolkit can read" }); return; }
     var act = [];
     for (var i = 0; i < active.length; i++) act.push([r5(active[i][0]), r5(active[i][1])]);
     out.pieces.push({ path: path, name: label, map: m, active: act, srcDuration: src.duration });
@@ -220,7 +220,7 @@
   /** Word Highlight: one animator, a range selector based on words, its offset jumps (hold keys) to the word being spoken. */
   function addHighlight(l, cap, color) {
     var an = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
-    try { an.name = "Lumo Highlight"; } catch (e) {}
+    try { an.name = "DPtoolkit Highlight"; } catch (e) {}
     setColor(an.property("ADBE Text Animator Properties").addProperty("ADBE Text Fill Color"), color);
     var sel = an.property("ADBE Text Selectors").addProperty("ADBE Text Selector");
     var adv = sel.property("ADBE Text Range Advanced");
