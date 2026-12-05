@@ -144,7 +144,7 @@
     previewHead.textContent = `${fin.length} caption${fin.length === 1 ? "" : "s"} · ${lang}`;
     resplitBtn.classList.toggle("attention", !!state.manual && !!state.dirtyLayout);
     replaceWrap.style.display = state.existing ? "" : "none";
-    replaceWrap.querySelector("span:last-child").textContent = `Replace the ${state.existing} caption${state.existing === 1 ? "" : "s"} DPtoolkit made for this selection`;
+    replaceWrap.lastElementChild.textContent = `Replace the ${state.existing} caption${state.existing === 1 ? "" : "s"} DPtoolkit made for this selection`;
     fin.forEach((c, i) => listEl.appendChild(row(c, i, fin.length)));
   }
   function row(c, i, n) {

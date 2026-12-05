@@ -226,9 +226,119 @@
       h("div", { class: "row", style: { marginTop: "10px" } }, fit, h("span", { class: "hint grow" }, "Makes a new comp; the original stays untouched.")));
   }
 
+  /* ------------------------------------------------------------ Sound FX generator */
+  const SFX_REVERB = { whoosh: 0.15, swoosh: 0.1, riser: 0.2, reverse: 0.35, swipe: 0.05, pop: 0, click: 0, typing: 0.05, ding: 0.25 };
+  function sfxSection() {
+    const C = () => L.sfxCore;
+    const SND = C().SOUNDS;
+    const type = () => S.get("sfx.type") in SND ? S.get("sfx.type") : "whoosh";
+    const params = (t = type()) => {
+      const all = S.get("sfx.params") || {}, d = SND[t];
+      return Object.assign({ length: d.len, pitch: 0, tone: 0, reverb: SFX_REVERB[t] || 0 }, all[t] || {});
+    };
+    const setParam = (k, v) => { const all = Object.assign({}, S.get("sfx.params") || {}); all[type()] = Object.assign(params(), { [k]: v }); S.set("sfx.params", all); };
+    let current = null, renderTimer = 0, raf = 0;
+    const opts = () => Object.assign({ type: type(), seed: S.get("sfx.seed") || 1 }, params());
+    const build = () => { current = C().render(opts()); draw(); return current; };
+
+    // waveform with the hit marked; click it to listen
+    const canvas = h("canvas", { class: "sfx-wave" });
+    const draw = (pos) => {
+      if (!current) return;
+      const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth || 260, hh = canvas.clientHeight || 56;
+      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(hh * dpr); }
+      const g = canvas.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, hh);
+      const cs = getComputedStyle(document.body), accent = cs.getPropertyValue("--accent").trim() || "#ff7a45";
+      const pk = C().peaks(current, Math.max(20, Math.round(w)));
+      g.fillStyle = accent;
+      g.globalAlpha = 0.85;
+      for (let x = 0; x < pk.length / 2; x++) { const lo = pk[x * 2], hi = pk[x * 2 + 1]; const y0 = hh / 2 - hi * hh / 2 * 0.95, y1 = hh / 2 - lo * hh / 2 * 0.95; g.fillRect(x, y0, 1, Math.max(1, y1 - y0)); }
+      g.globalAlpha = 1;
+      const sx = current.sync / current.duration * w;
+      g.strokeStyle = cs.getPropertyValue("--text").trim() || "#fff"; g.globalAlpha = 0.55; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(sx + 0.5, 0); g.lineTo(sx + 0.5, hh); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      if (pos != null) { g.fillStyle = "#fff"; g.fillRect(Math.round(pos * w), 0, 2, hh); }
+    };
+    const play = () => {
+      if (!current) build();
+      const pl = L.sfx.preview(current);
+      cancelAnimationFrame(raf);
+      const tick = () => { const p = L.sfx.position(); draw(p); if (p != null && p < 1) raf = requestAnimationFrame(tick); else draw(); };
+      raf = requestAnimationFrame(tick);
+      pl.ended.then(() => { cancelAnimationFrame(raf); draw(); });
+    };
+    canvas.addEventListener("click", () => L.ui.action(null, "Playing", async () => play()));
+    const playBtn = button({ icon: "play", kind: "ghost", class: "btn-sm sfx-play", tip: "Listen (or click the waveform)", onClick: play });
+    const info = h("div", { class: "hint sfx-info" });
+    const syncText = () => {
+      const s = SND[type()].syncLabel;
+      info.textContent = `${current ? current.duration.toFixed(2) + " s" : ""} · dashed line = the ${s === "start" ? "start" : s}`;
+      lineLbl.textContent = s === "end" ? "End on the playhead" : s === "start" ? "Start at the playhead" : "Loudest point on the playhead";
+    };
+    const refresh = (andPlay) => { clearTimeout(renderTimer); renderTimer = setTimeout(() => { build(); syncText(); if (andPlay) play(); }, andPlay ? 0 : 90); };
+
+    // sound types, in two groups
+    const typeBtns = [];
+    const group = (g) => h("div", { class: "seg mo-seg sfx-types" }, ...Object.keys(SND).filter((k) => SND[k].group === g).map((k) => {
+      const b = h("button", { class: "seg-btn" + (k === type() ? " on" : ""), type: "button" }, h("span", null, SND[k].label));
+      b.addEventListener("click", () => { S.set("sfx.type", k); typeBtns.forEach(([kk, bb]) => bb.classList.toggle("on", kk === k)); renderControls(); refresh(true); });
+      typeBtns.push([k, b]);
+      return b;
+    }));
+    const groups = h("div", { class: "sfx-groups" }, h("div", { class: "sfx-glabel" }, "Transitions"), group("transition"), h("div", { class: "sfx-glabel" }, "UI & Text"), group("ui"));
+    groups.querySelectorAll(".seg").forEach((s) => L.ui.watchRows && L.ui.watchRows(s));
+
+    // controls for the chosen type
+    const controls = h("div", { class: "sfx-controls" });
+    const renderControls = () => {
+      L.ui.clear(controls);
+      const d = SND[type()], p = params();
+      const sl = (label, key, min, max, step, fmt) => slider({ label, min, max, step, value: p[key], format: fmt, onInput: (v) => { setParam(key, v); refresh(false); }, onChange: (v) => setParam(key, v) });
+      controls.append(
+        sl("Length", "length", d.min, d.max, d.max > 3 ? 0.1 : 0.01, (v) => v.toFixed(d.max > 3 ? 1 : 2) + " s"),
+        sl("Pitch", "pitch", -12, 12, 1, (v) => (v > 0 ? "+" : "") + v + " st"),
+        sl("Tone", "tone", -1, 1, 0.05, (v) => v < -0.15 ? "Dark" : v > 0.15 ? "Bright" : "Neutral"),
+        sl("Space", "reverb", 0, 1, 0.05, (v) => v ? Math.round(v * 100) + "%" : "Dry"));
+    };
+    const lineUp = checkbox("Loudest point on the playhead", S.get("sfx.lineUp") !== false, (v) => S.set("sfx.lineUp", v), { tip: "Places the sound so its hit lines up with the playhead — e.g. a riser ends exactly on your cut" });
+    const lineLbl = lineUp.lastElementChild;
+    const reroll = button({ icon: "refresh", label: "New variation", class: "btn-sm", tip: "Same settings, a slightly different sound", onClick: () => { S.set("sfx.seed", ((S.get("sfx.seed") || 1) * 1103515245 + 12345) % 2147483647); refresh(true); } });
+    const add = button({ icon: "plus", label: "Add to comp", kind: "primary", requires: "comp", tip: "Saves the sound as a WAV and puts it in your comp at the playhead", onClick: async () => {
+      if (!current) build();
+      const o = Object.assign(opts(), { lineUp: S.get("sfx.lineUp") !== false });
+      const r = await L.sfx.addToComp(current, o);
+      toast(r.placed ? `Added “${r.item}”.` : `Imported “${r.item}”.`, { type: "success", detail: o.lineUp && current.sync ? `Starts ${current.sync.toFixed(2)} s before the playhead, so the hit lands on it.` : null });
+    } });
+    const save = button({ icon: "download", label: "Save WAV", class: "btn-sm", onClick: () => {
+      if (!current) build();
+      const f = L.sfx.save(current, opts());
+      toast(`Saved “${L.node.path.basename(f)}”.`, { type: "success", action: { label: "Show in Finder", fn: () => L.revealPath(f) } });
+    } });
+    const more = button({ icon: "more", kind: "ghost", class: "btn-sm", tip: "More", onClick: () => L.ui.menu(more, [
+      { label: "Open sounds folder", icon: "reveal", fn: () => { L.fsx.ensureDir(L.sfx.folder()); L.openPath(L.sfx.folder()); } },
+      { label: "Change folder…", icon: "folder", fn: () => { const d = L.dialogs.openFolder("Where should sounds be saved?", L.sfx.folder()); if (d) { S.set("sfx.folder", d); toast("Sounds will be saved in " + d, { type: "success" }); } } },
+      { label: "Reset this sound", icon: "refresh", fn: () => { const all = Object.assign({}, S.get("sfx.params") || {}); delete all[type()]; S.set("sfx.params", all); renderControls(); refresh(true); } }
+    ]) });
+    renderControls();
+    const sec = section("Sound FX", { icon: "music", collapsible: "sfx" },
+      h("p", { class: "hint" }, "Original sounds, made right here — free to use anywhere."),
+      groups,
+      h("div", { class: "sfx-wave-row" }, playBtn, canvas),
+      info,
+      controls,
+      h("div", { class: "row", style: { marginTop: "6px" } }, lineUp),
+      h("div", { class: "row sfx-actions" }, add, save, reroll, more));
+    // draw once it's visible (sizes known), and redraw when the panel is resized
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!current) { build(); syncText(); } else draw(); }).observe(canvas);
+    else setTimeout(() => { build(); syncText(); }, 0);
+    return sec;
+  }
+
   L.tabs.motion = {
     mount(el) {
-      el.append(titlesSection(), impactSection(), speedSection(), beatSection(), reframeSection());
+      el.append(titlesSection(), impactSection(), speedSection(), beatSection(), reframeSection(), sfxSection());
       L.applyRequirements && L.applyRequirements();
     }
   };

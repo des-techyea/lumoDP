@@ -925,6 +925,17 @@ body.glass .rp-text, .rp-text { border-radius: 12px; }
    the bars keep the full blur. */
 body.glass .main .section, body.glass .main .apply-bar { backdrop-filter: blur(8px) saturate(210%) brightness(1.06); -webkit-backdrop-filter: blur(8px) saturate(210%) brightness(1.06); }
 
+/* ============================================================ Sound FX (Motion tab) */
+.sfx-groups { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.sfx-glabel { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); font-weight: 650; margin-top: 2px; }
+.sfx-wave-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.sfx-wave { flex: 1; min-width: 0; height: 56px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); cursor: pointer; display: block; }
+body.glass .sfx-wave { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .1); }
+.sfx-play { width: 34px; height: 34px; border-radius: 50%; flex: none; padding: 0; }
+.sfx-info { margin: 4px 0 6px; font-size: 11px; }
+.sfx-controls { display: flex; flex-direction: column; gap: 6px; }
+.sfx-actions { margin-top: 8px; gap: 6px; }
+
 /* ------------------------------------------------------------ narrow panels
    Rows of buttons and options wrap onto a new line instead of sticking out of their pane. */
 .view .row, .settings .row, .dialog .row { flex-wrap: wrap; }
@@ -945,3 +956,5 @@ body.light.fx-lite.glass .topbar, body.light.fx-lite.glass .statusbar { backgrou
 body.light.fx-lite.glass .settings, body.light.fx-lite.glass .dialog, body.light.fx-lite.glass .menu, body.light.fx-lite.glass .toast { background-color: rgba(246, 247, 250, .97); }
 body.fx-lite .lg-hot::before, body.fx-lite .lg-hot::after { opacity: 0 !important; }
 body.fx-lite .xmas-lights i { animation: none; }
+.sfx-controls .slider-lbl { width: 50px; flex: none; }
+.sfx-controls .slider-val { width: 58px; }

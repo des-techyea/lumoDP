@@ -31,7 +31,7 @@
       if (!comp || a.place === false) return { imported: true, placed: false, item: item.name };
       var refs = H.selectedLayers(comp, false);
       var L = comp.layers.add(item);
-      L.startTime = comp.time;
+      L.startTime = comp.time - (a.offset > 0 ? a.offset : 0); // e.g. a riser: its end lands on the playhead
       if (refs.length) L.moveBefore(H.sortByIndex(refs)[0]);
       for (var i = 1; i <= comp.numLayers; i++) comp.layer(i).selected = false;
       L.selected = true;

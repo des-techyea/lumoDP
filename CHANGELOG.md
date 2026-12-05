@@ -4,6 +4,16 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-05
+
+## [Unreleased]
+### Added
+- **Sound FX generator** (Motion tab › Sound FX): make your own sound effects right in the panel — **Whoosh, Swoosh, Riser, Reverse** for transitions and **Swipe, Pop, Click, Typing, Ding** for UI and text. Shape each one with **Length, Pitch, Tone** (dark ↔ bright) and **Space** (reverb), listen by clicking the waveform, and roll a **New variation** of the same sound. Every sound is synthesised from scratch on your Mac, so it is original and free to use anywhere.
+- **Add to comp** saves a 48 kHz / 24-bit WAV (in Movies › DPtoolkit Sounds) and puts it in your comp so its hit lands on the playhead: a riser or reverse ends exactly on your cut, a whoosh peaks on it, a pop starts on it. The dashed line on the waveform shows the hit. **Save WAV** just saves the file.
+
+### Fixed
+- Captions: the text of the “Replace … captions” option replaced the check mark inside its box.
+
 ## [1.8.1] - 2026-12-05
 
 ## [Unreleased]

@@ -310,5 +310,5 @@
 
   function mount() { document.body.appendChild(layer); document.body.appendChild(toasts); document.body.appendChild(tip); }
 
-  L.ui = { h, append, ico, clear, esc, action, button, toast, dialog, confirm, prompt, menu, closeMenu, toggle, checkbox, segmented, select, slider, progress, section, empty, formatBytes, formatTime, mount };
+  L.ui = { h, append, ico, clear, esc, action, button, toast, dialog, confirm, prompt, menu, closeMenu, toggle, checkbox, segmented, select, slider, progress, section, empty, formatBytes, formatTime, mount, watchRows };
 })();
