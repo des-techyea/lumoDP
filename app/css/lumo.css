@@ -794,8 +794,9 @@ body.glass .proj-drop { border-radius: 16px; border-color: rgba(255, 255, 255, .
 
 /* ============================================================ update banner (under the tabs, on every tab) */
 #app { grid-template-rows: auto auto 1fr auto; }
-.update-slot:empty { display: none; }
-.update-slot { padding: 8px 8px 0; position: relative; z-index: 4; }
+/* the slot always stays in the grid (an empty slot is 0 px high); display:none would shift the rows and collapse the main area */
+.update-slot { position: relative; z-index: 4; min-height: 0; }
+.update-slot:not(:empty) { padding: 8px 8px 0; }
 .update-banner { border-radius: var(--r-lg); padding: 10px 10px 10px 12px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .20), rgba(var(--accent-rgb), .05) 60%), var(--surface); border: 1px solid var(--accent-line); box-shadow: 0 8px 24px -14px rgba(var(--accent-rgb), .8); animation: rise 360ms var(--ease); }
 .update-banner .ub-row { display: flex; align-items: center; gap: 10px; }
 .update-banner .ub-ico { width: 30px; height: 30px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-fg); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }

@@ -2,6 +2,13 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-05
+### Fixed
+- In 1.3.1 the panel could be empty, with the status bar right under the tabs, when no update was available. Everything shows again.
+
+### Changed
+- Settings › Updates no longer shows where updates come from. Updates keep working automatically; there is nothing to set up.
+
 ## [1.3.1] - 2026-12-05
 ### Improved
 - **Updates in one click**: when a new version is out, a “New update” banner appears right under the tabs, on every tab — no need to open Settings. Click **Update now** and Lumo downloads, checks and installs it, then restarts the panel by itself. The × hides it until tomorrow.

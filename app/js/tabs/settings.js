@@ -162,18 +162,16 @@
       } }), { stack: true }));
   }
 
-  let updStatus, prevBtn, repoInput;
+  let updStatus, prevBtn;
   function updates() {
     updStatus = h("div", { class: "hint" });
     const renderStatus = (st) => {
-      const m = { idle: "", checking: "Checking…", uptodate: "You’re up to date.", available: `Version ${st.info && st.info.version} is available.`, downloading: "Downloading update…", verifying: "Verifying…", staging: "Preparing…", ready: "Update ready — restart After Effects.", error: "Couldn’t check: " + (st.error || ""), unconfigured: "Set your GitHub repository to enable updates." };
+      const m = { idle: "", checking: "Checking…", uptodate: "You’re up to date.", available: `Version ${st.info && st.info.version} is available.`, downloading: "Downloading update…", verifying: "Verifying…", staging: "Preparing…", ready: "Update ready — restart After Effects.", error: "Couldn’t check: " + (st.error || ""), unconfigured: "Automatic updates aren’t available in this build." };
       updStatus.textContent = m[st.status] || "";
       updStatus.style.color = st.status === "error" ? "var(--err)" : st.status === "available" || st.status === "ready" ? "var(--accent)" : "";
     };
     L.bus.on("update:state", renderStatus);
     renderStatus(L.updater.state);
-    repoInput = h("input", { class: "input mono", placeholder: "owner/repository", value: S.get("updates.repo") || L.config.updateRepo || "", spellcheck: "false" });
-    repoInput.addEventListener("change", () => { S.set("updates.repo", repoInput.value.trim()); toast(L.updater.repo() ? "Update source saved." : "Enter the repository as owner/name.", { type: L.updater.repo() ? "success" : "error" }); });
     const prev = L.updater.previousVersion();
     prevBtn = button({ icon: "reset", label: prev ? `Restore ${prev.label}` : "No previous version", class: "btn-sm", disabled: !prev, onClick: async () => {
       const p = L.updater.previousVersion();
@@ -194,7 +192,6 @@
       } })), {}),
       updStatus,
       row("Automatic update checks", "On start and every few hours while After Effects runs", sw("updates.auto")),
-      row("Update source", "GitHub repository that publishes signed Lumo releases", repoInput, { stack: true }),
       row("Changelog", null, button({ icon: "clock", label: "View", class: "btn-sm", onClick: showChangelog })),
       row("Previous version", "Roll back if something isn’t right", prevBtn, { stack: true }));
   }
