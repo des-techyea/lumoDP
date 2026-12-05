@@ -100,7 +100,7 @@
         o.title ? h("div", { class: "toast-title" }, o.title) : null,
         h("div", { class: "toast-msg" }, message),
         o.detail ? h("div", { class: "toast-detail" }, o.detail) : null,
-        o.action ? h("button", { class: "toast-action", onClick: () => { o.action.fn(); dismiss(); } }, o.action.label) : null),
+        o.action ? h("button", { class: "toast-action", onClick: () => { dismiss(); action(null, o.action.label, async () => o.action.fn()); } }, o.action.label) : null),
       h("button", { class: "toast-x", "aria-label": "Dismiss", onClick: () => dismiss() }, ico("close", 12)));
     toasts.appendChild(t);
     requestAnimationFrame(() => t.classList.add("in"));
@@ -216,6 +216,37 @@
     el.set = (v) => { value = !!v; el.classList.toggle("on", value); };
     return el;
   }
+  // layout changes happen in the next frame, never inside the observer callback (that would loop)
+  let rowQueue = new Set(), rowRaf = 0;
+  const rowObserver = window.ResizeObserver ? new ResizeObserver((entries) => {
+    for (const en of entries) rowQueue.add(en.target);
+    if (!rowRaf) rowRaf = requestAnimationFrame(flushRows);
+  }) : null;
+  function flushRows() {
+    rowRaf = 0;
+    const list = Array.from(rowQueue); rowQueue = new Set();
+    for (const en of list.map((target) => ({ target }))) {
+      if (!en.target.isConnected) continue;
+      const el = en.target, kids = el.children;
+      if (el.classList.contains("mo-seg") || el.classList.contains("cap-looks")) balance(el);
+      const multi = kids.length > 1 && kids[kids.length - 1].offsetTop - kids[0].offsetTop > 4;
+      if (multi !== el.classList.contains("multi")) el.classList.toggle("multi", multi);
+    }
+  }
+  /** Full-width option grids: as many columns as fit, then even rows (6 options → 3 + 3, never 4 + 2). */
+  function balance(el) {
+    const kids = Array.from(el.children), n = kids.length;
+    if (!n) return;
+    let need = 0;
+    for (const k of kids) { const s = k.querySelector("span") || k; need = Math.max(need, s.scrollWidth + 22); }
+    const width = el.clientWidth - 4;
+    let cols = Math.max(1, Math.min(n, Math.floor((width + 2) / (need + 2))));
+    const rows = Math.ceil(n / cols);
+    cols = Math.ceil(n / rows);
+    const v = `repeat(${cols}, minmax(0, 1fr))`;
+    if (el.style.gridTemplateColumns !== v) el.style.gridTemplateColumns = v;
+  }
+  function watchRows(el) { if (rowObserver) rowObserver.observe(el); }
   function segmented(options, value, onChange, o = {}) {
     const el = h("div", { class: "seg " + (o.class || ""), role: "tablist" });
     const btns = options.map((op) => {
@@ -224,6 +255,9 @@
       el.appendChild(b);
       return b;
     });
+    // When the options don't fit on one line they wrap; a pill shape can't hold two rows (the
+    // corners cut into the first and last option), so a wrapped control becomes a rounded box.
+    watchRows(el);
     el.set = (v) => { value = v; btns.forEach((b, i) => b.classList.toggle("on", options[i].value === v)); };
     return el;
   }

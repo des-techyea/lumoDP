@@ -189,7 +189,7 @@ option { background: var(--surface-2); color: var(--text); }
 .check-box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--line-3); display: inline-flex; align-items: center; justify-content: center; color: transparent; transition: all 160ms var(--ease); background: var(--bg-2); }
 .check.on .check-box { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .check:hover .check-box { border-color: var(--accent-line); }
-.seg { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 2px; gap: 2px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 2px; gap: 2px; }
 .seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 24px; min-width: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--text-3); cursor: pointer; font-weight: 550; font-size: 11.5px; transition: background var(--t), color var(--t); }
 .seg-btn:hover { color: var(--text); }
 .seg-btn.on { background: var(--surface-3); color: var(--text); box-shadow: 0 0 0 1px var(--line-2) inset; }
@@ -678,6 +678,12 @@ body.glass .btn, body.glass .chip, body.glass .seg, body.glass .url-box, body.gl
 body.glass .btn.icon-only { border-radius: 50%; }
 body.glass .tile, body.glass .tool, body.glass .folder-tile, body.glass .gcard, body.glass .preset, body.glass .path-row, body.glass .note, body.glass .graph-box { border-radius: 16px; }
 body.glass .seg-btn { border-radius: 999px; }
+/* a control that wraps onto two or more rows is a rounded box, not a pill */
+body.glass .seg.multi, body.glass .seg.cap-looks { border-radius: 15px; }
+body.glass .seg.multi .seg-btn, body.glass .seg.cap-looks .seg-btn { border-radius: 11px; }
+.seg.multi { display: flex; }
+.seg.multi .seg-btn { flex: 1 1 auto; }
+.seg.mo-seg.multi, .seg.cap-looks.multi { display: grid; }
 body.glass .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
 body.glass .btn-ghost:hover { background: rgba(255, 255, 255, .10); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
 body.light.glass .btn-ghost:hover { background: rgba(255, 255, 255, .7); }
@@ -823,8 +829,9 @@ body.glass .update-banner::before { content: ""; position: absolute; inset: 0; z
 body.reduce-motion .update-banner { animation: none; }
 
 /* ============================================================ Motion tab */
-.mo-seg { display: flex; flex-wrap: wrap; width: 100%; }
-.mo-seg .seg-btn { flex: 1 1 auto; }
+.mo-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); width: 100%; }
+.mo-seg .seg-btn { min-width: 0; padding: 0 6px; }
+.mo-seg .seg-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mo-grid { display: flex; flex-direction: column; gap: 8px; }
 .mo-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mo-field.full { width: 100%; }
@@ -917,3 +924,24 @@ body.glass .rp-text, .rp-text { border-radius: 12px; }
    big one there, at a fraction of the work each time something inside them repaints. Menus, dialogs and
    the bars keep the full blur. */
 body.glass .main .section, body.glass .main .apply-bar { backdrop-filter: blur(8px) saturate(210%) brightness(1.06); -webkit-backdrop-filter: blur(8px) saturate(210%) brightness(1.06); }
+
+/* ------------------------------------------------------------ narrow panels
+   Rows of buttons and options wrap onto a new line instead of sticking out of their pane. */
+.view .row, .settings .row, .dialog .row { flex-wrap: wrap; }
+.view .row > .grow:not(.btn), .settings .row > .grow:not(.btn) { min-width: 0; }
+/* a button never gets narrower than its label: the next button moves to a new line instead */
+.btn { flex-shrink: 0; max-width: 100%; }
+.btn > .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anchor-wrap .hint { min-width: 0; }
+@media (max-width: 260px) { .anchor-wrap { flex-wrap: wrap; } }
+
+/* ------------------------------------------------------------ light effects (Settings › Appearance › Effects quality)
+   Same colours, rims and shapes; no live blur behind anything and no pointer light. */
+body.fx-lite *, body.fx-lite *::before, body.fx-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.fx-lite.glass .topbar, body.fx-lite.glass .statusbar { background: rgba(16, 17, 21, .92); }
+body.fx-lite.glass .settings { background: rgba(12, 13, 17, .97); }
+body.fx-lite.glass .dialog, body.fx-lite.glass .menu, body.fx-lite.glass .toast, body.fx-lite.glass .tooltip { background-color: rgb(24, 25, 30); }
+body.light.fx-lite.glass .topbar, body.light.fx-lite.glass .statusbar { background: rgba(244, 245, 248, .94); }
+body.light.fx-lite.glass .settings, body.light.fx-lite.glass .dialog, body.light.fx-lite.glass .menu, body.light.fx-lite.glass .toast { background-color: rgba(246, 247, 250, .97); }
+body.fx-lite .lg-hot::before, body.fx-lite .lg-hot::after { opacity: 0 !important; }
+body.fx-lite .xmas-lights i { animation: none; }

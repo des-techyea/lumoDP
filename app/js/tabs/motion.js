@@ -134,9 +134,12 @@
     }
     sync();
     buildSmooth();
+    let detecting = false;
     const detect = async () => {
-      if (twixtor || !L.status.connected) return;
-      try { twixtor = (await L.host.call("twixtorInfo", {}, { quiet: true })).effects; } catch (e) { twixtor = []; }
+      if (twixtor || detecting || !L.status.connected) return; // one look is enough
+      detecting = true;
+      try { twixtor = (await L.host.call("twixtorInfo", {}, { quiet: true })).effects || []; } catch (e) { twixtor = []; }
+      finally { detecting = false; }
       buildSmooth();
     };
     L.bus.on("status", (s) => { if (s.connected && twixtor === null) detect(); });

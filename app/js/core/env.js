@@ -107,7 +107,7 @@
 
   /* ------------------------------------------------------------ preferences */
   const DEFAULTS = {
-    theme: "dark", accent: "#FF7A45", uiScale: 1, animations: true, compact: false, glass: true, lastTab: "edit",
+    theme: "dark", accent: "#FF7A45", uiScale: 1, animations: true, compact: false, glass: true, effects: "auto", effectsAutoLite: false, lastTab: "edit",
     presets: { autoStretch: true, mode: "fit", conflict: "ask", snap: true, view: "grid", storage: "", sortBy: "manual", lastFolder: null },
     graphs: { preview: true, defaultCurve: [0.25, 0.1, 0.25, 1], favorites: [], lastCurve: null, category: "all" },
     media: { quality: "best", folder: "", soundOnly: false, smooth: true, editCodec: "h264", projectFolder: "DPtoolkit Imports", autoPlace: true },

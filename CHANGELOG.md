@@ -4,6 +4,20 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-05
+
+## [Unreleased]
+### Fixed
+- **Option buttons that wrap onto two rows** (for example the title styles Pop · Slide · Fade · Type · Bounce · Subtitles in a narrow panel) were drawn inside a pill shape: the corners cut into the first and last option and the edge ran through “Pop”. They now become a neat rounded box, with the options spread evenly over the rows (3 + 3 instead of 4 + 2). The same fix applies to every option row in DPtoolkit, including the caption styles.
+- In very narrow panels, rows of buttons (Graphs › Apply to keyframes, Motion › Motion blur, Edit › Anchor point) stuck out of their pane. They now move to a new line; buttons never get narrower than their label.
+- A harmless browser notice (“ResizeObserver loop…”) could show up as a “Something went wrong” message. It is no longer shown.
+- Buttons inside messages (like **Report**) now report their own errors properly.
+- Motion: the Twixtor check could run several times at once right after connecting; it now runs once.
+- Captions: the speech-engine box is no longer rebuilt every time you open the tab when nothing changed.
+
+### Added
+- **Settings › Appearance › Effects quality**: Auto, Full or Light (fastest). Auto watches how smoothly the panel redraws while you use it; if this Mac keeps dropping frames, DPtoolkit switches to light effects by itself (no live blur, no pointer light, still snow) and tells you once. Light uses about half the CPU while you move over the panel.
+
 ## [1.8.0] - 2026-12-05
 
 ## [Unreleased]

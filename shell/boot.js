@@ -121,6 +121,7 @@
   }
 
   window.addEventListener("error", function (e) {
+    if (/ResizeObserver loop/.test(String(e.message || ""))) return;
     if (!healthy) bootErrors.push((e.message || "Error") + (e.filename ? " (" + path.basename(e.filename) + ":" + e.lineno + ")" : ""));
   });
 

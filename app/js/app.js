@@ -292,7 +292,9 @@
     lastErrToast = Date.now();
     toast(String(msg).slice(0, 300), { type: "error", title: "Something went wrong", detail: where || undefined });
   }
-  window.addEventListener("error", (e) => reportError(e.message || "Error", e.filename ? e.filename.split("/").slice(-2).join("/") + ":" + e.lineno : ""));
+  // "ResizeObserver loop …" is a harmless browser notice, not an error in DPtoolkit: never show it.
+  const benign = (m) => /ResizeObserver loop/.test(String(m || ""));
+  window.addEventListener("error", (e) => benign(e.message) || reportError(e.message || "Error", e.filename ? e.filename.split("/").slice(-2).join("/") + ":" + e.lineno : ""));
   window.addEventListener("unhandledrejection", (e) => { const r = e.reason; if (r && r.cancelled) return; reportError(r && r.message ? r.message : String(r)); });
 
   /* ------------------------------------------------------------ start */

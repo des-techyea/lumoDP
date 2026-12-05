@@ -32,7 +32,7 @@
   const PANE = ".section, .apply-bar, .tabs, .dialog, .menu, .toast, .update-card";
   let hot = [], pending = null, raf = 0;
 
-  const active = () => document.body.classList.contains("glass") && !document.body.classList.contains("reduce-motion");
+  const active = () => document.body.classList.contains("glass") && !document.body.classList.contains("reduce-motion") && !document.body.classList.contains("fx-lite");
   function zoomOf(el) {
     if (!el.closest("#app")) return 1;
     const app = document.getElementById("app");
@@ -124,6 +124,44 @@
   used();
   L.activity = { active: () => isActive && !document.hidden, lastUse: () => lastUse };
 
-  if (document.body) applyMotion();
-  else document.addEventListener("DOMContentLoaded", applyMotion);
+  /* ------------------------------------------------------------ effects quality
+     Live blur is the most expensive thing the panel draws. "Auto" watches how smoothly the panel
+     redraws while you use it — only then, in short samples — and if this Mac keeps dropping frames,
+     it switches to the light effects (no live blur, no pointer light) and says so once. */
+  function lite() {
+    const m = S.get("effects");
+    return m === "light" || (m !== "full" && !!S.get("effectsAutoLite"));
+  }
+  function applyEffects() { if (document.body) document.body.classList.toggle("fx-lite", lite()); if (lite()) clearHot(); }
+  L.bus.on("pref:effects", applyEffects);
+  L.bus.on("pref:effectsAutoLite", applyEffects);
+  L.bus.on("prefs", (p) => { if (p && p.key === "*") applyEffects(); });
+  let sampling = false, lastSample = 0, badWindows = 0, goodWindows = 0;
+  function sample() {
+    if (sampling || lite() || S.get("effects") !== "auto" || !document.body.classList.contains("glass") || document.hidden) return;
+    if (performance.now() - lastSample < 8000) return;
+    sampling = true; lastSample = performance.now();
+    const gaps = [];
+    let prev = 0;
+    const tick = (t) => {
+      if (prev) gaps.push(t - prev);
+      prev = t;
+      if (t - lastSample < 1500 && !document.hidden) { requestAnimationFrame(tick); return; }
+      sampling = false;
+      if (gaps.length < 20) return; // nothing was moving: no verdict
+      const slow = gaps.filter((g) => g > 34).length / gaps.length;
+      if (slow > 0.35) badWindows++; else { goodWindows++; badWindows = Math.max(0, badWindows - 1); }
+      if (badWindows >= 3) {
+        S.set("effectsAutoLite", true);
+        L.log.info("effects: switched to light (slow redraws)");
+        setTimeout(() => L.ui && L.ui.toast("Your panel was redrawing slowly, so DPtoolkit switched to lighter effects. You can change this in Settings › Appearance › Effects quality.", { type: "info", title: "Faster effects on", duration: 9000 }), 300);
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+  for (const ev of ["mousemove", "wheel", "mousedown"]) document.addEventListener(ev, () => { if (isActive) sample(); }, { passive: true });
+  L.effects = { lite, apply: applyEffects };
+
+  if (document.body) { applyMotion(); applyEffects(); }
+  else document.addEventListener("DOMContentLoaded", () => { applyMotion(); applyEffects(); });
 })();

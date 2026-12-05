@@ -28,7 +28,7 @@
     while (flakes.length < target) flakes.push(makeFlake(window.innerWidth, window.innerHeight, true));
     flakes.length = target;
   }
-  const awake = () => !document.hidden && (!L.activity || L.activity.active());
+  const awake = () => !document.hidden && (!L.activity || L.activity.active()) && !document.body.classList.contains("fx-lite");
   let drawn = false;
   function draw(dt) {
     const w = window.innerWidth, h = window.innerHeight;
@@ -268,6 +268,8 @@
     L.bus.on("pref:animations", apply);
     L.bus.on("motion", apply);
     L.bus.on("activity", wakeSnow);
+    L.bus.on("pref:effects", () => wakeSnow(true));
+    L.bus.on("pref:effectsAutoLite", () => wakeSnow(true));
   }
 
   L.holiday = { init, setEnabled, apply, hop, XMAS_ACCENT };

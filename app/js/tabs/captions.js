@@ -22,10 +22,14 @@
   let fontsLoaded = false;
 
   /* ------------------------------------------------------------ setup */
-  function renderSetup() {
+  let setupKey = "";
+  function renderSetup(force) {
     if (!setupEl) return;
-    L.ui.clear(setupEl);
     const st = CAP().status();
+    const key = JSON.stringify(st);
+    if (!force && key === setupKey && setupEl.childNodes.length) return;
+    setupKey = key;
+    L.ui.clear(setupEl);
     const sec = setupEl.closest(".section");
     if (sec) sec.classList.toggle("cap-ready", st.ready);
     const line = (ok, title, detail, ...actions) => h("div", { class: "cap-setup-row" + (ok ? " ok" : "") },
@@ -55,7 +59,7 @@
       has ? null : button({ icon: "download", label: "Download", kind: st.whisper ? "primary" : "", class: "btn-sm", onClick: () => downloadModel(st.model) })));
 
     // 3. FFmpeg (reads the audio)
-    if (!st.ffmpeg) setupEl.appendChild(line(false, "FFmpeg", "Reads the audio of your clips.", button({ icon: "download", label: "Install", class: "btn-sm", onClick: async () => { await L.settings.installTool("ffmpeg"); renderSetup(); } })));
+    if (!st.ffmpeg) setupEl.appendChild(line(false, "FFmpeg", "Reads the audio of your clips.", button({ icon: "download", label: "Install", class: "btn-sm", onClick: async () => { await L.settings.installTool("ffmpeg"); renderSetup(true); } })));
     setupEl.appendChild(h("p", { class: "hint", style: { marginTop: "6px" } }, "Runs on this Mac. Your audio is never uploaded."));
   }
   function setupProgress(title, onCancel) {
@@ -72,7 +76,7 @@
     p.set(null);
     try { await j.promise; toast("whisper.cpp is installed.", { type: "success" }); }
     catch (e) { if (!e.cancelled) throw e; }
-    finally { setupJob = null; renderSetup(); }
+    finally { setupJob = null; renderSetup(true); }
   }
   async function downloadModel(id) {
     if (setupJob) return;
@@ -81,7 +85,7 @@
     const p = setupProgress("Downloading the speech model…", () => j.cancel());
     try { await j.promise; toast("Speech model ready.", { type: "success" }); }
     catch (e) { if (!e.cancelled && !/Cancelled/.test(e.message)) throw e; }
-    finally { setupJob = null; renderSetup(); }
+    finally { setupJob = null; renderSetup(true); }
   }
   function copy(text) {
     const c = L.node.cp.spawn("/usr/bin/pbcopy");
