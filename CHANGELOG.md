@@ -4,6 +4,12 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-05
+
+## [Unreleased]
+### Fixed
+- Release checks: tests with time limits now allow for slower build machines (no change to DPtoolkit itself; same fixes as 1.9.2).
+
 ## [1.9.2] - 2026-12-05
 
 ## [Unreleased]
