@@ -2,6 +2,10 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-05
+### Improved
+- New updates now show up while the panel is open: Lumo looks every 10 minutes, and again when you come back to the panel (at most every 3 minutes). No need to close and reopen the panel or to check in Settings.
+
 ## [1.4.1] - 2026-12-05
 ### Fixed
 - **Lag**: the colour backdrop behind the Liquid Glass moved slowly all the time, which made every glass pane re-blur on every frame. In After Effects that used about a whole CPU core, even while you weren’t touching the panel. The backdrop now stays still: the panel uses about 3 % CPU at rest instead of over 100 %, and After Effects has that power back.

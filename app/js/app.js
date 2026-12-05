@@ -202,6 +202,8 @@
   let updateCard = null, updateSlot = null;
   function showUpdateCard(info, mode) {
     if (!verBtn || !updateSlot) return; // panel not built yet (e.g. activation screen) — that screen offers the update itself
+    // the same update is already on screen (regular checks find it again): leave it as it is
+    if (updateCard && updateCard.isConnected && updateCard.dataset.version === String(info.version) && updateCard.dataset.mode === String(mode || "")) return;
     if (updateCard) updateCard.remove();
     const title = h("div", { class: "ub-title" }, mode === "ready" ? "Update ready" : "New update");
     const ver = h("span", { class: "ub-ver" }, "Lumo " + info.version);
@@ -249,6 +251,8 @@
         h("div", { class: "ub-text" }, h("div", { class: "ub-head" }, title, ver), sub),
         actions),
       prog, notesBox);
+    card.dataset.version = String(info.version);
+    card.dataset.mode = String(mode || "");
     updateSlot.appendChild(card);
     updateCard = card;
     verBtn.classList.add("has-update");
@@ -308,6 +312,17 @@
     L.updater.startSchedule();
     // also look on every start (the schedule skips it when the last check was recent, and a found update would not show again)
     if (L.store.get("updates.auto") && Date.now() - (+L.store.get("updates.lastCheck") || 0) <= 30 * 60 * 1000) setTimeout(() => L.updater.check(), 4000);
+    // keep looking while the panel is open: every 10 minutes, and when you come back to the panel
+    // (at most every 3 minutes), so a new release shows up without reopening the panel
+    let lastLook = Date.now();
+    const look = (minGap) => {
+      if (!L.store.get("updates.auto") || document.hidden || Date.now() - lastLook < minGap) return;
+      lastLook = Date.now();
+      L.updater.check();
+    };
+    setInterval(() => look(9 * 60 * 1000), 10 * 60 * 1000);
+    window.addEventListener("focus", () => look(3 * 60 * 1000));
+    document.addEventListener("visibilitychange", () => look(3 * 60 * 1000));
     L.bus.on("pref:updates.auto", () => L.updater.startSchedule());
   }
 
