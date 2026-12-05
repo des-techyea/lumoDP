@@ -2,6 +2,20 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-05
+### Added
+- **Overlays** in Presets: put videos or images (light leaks, film grain, dust, transitions) into the overlay folder and add them with one click — above the selected layer, at the playhead, scaled to the composition and already set to the right blend mode. The blend mode is picked from the folder or file name (Light Leaks → Screen, Dust → Add, Film Grain → Overlay, Transitions → Normal; “Soft Light”, “Add”, “[Screen]” … in a name win) and can be changed per overlay or per folder. Preview thumbnails, drag & drop from Finder and an “Open Folder” button.
+- **Import project files**: drop an .aep, .aepx or .aet on the Import tab. It comes in as one folder named after the file, and Lumo lists missing footage, effects that aren’t installed and missing fonts.
+- ☃️ **Snowman** in the Christmas theme: he stands in the snow at the bottom of the panel, waves now and then and hops when you click him. Switch him off in Settings › Appearance.
+
+### Improved
+- **Liquid Glass**: glass panes now have a light rim that is brightest at the top-left, a soft inner glow and a light that follows the pointer. The tab indicator glides to the new tab like a drop of liquid, and buttons give way when pressed and spring back.
+- **Reduce motion**: when “Animations” is off or macOS “Reduce motion” is on, nothing moves — no springs, no sliding indicator, no snow, no waving.
+- Performance: the colour backdrop behind the glass only moves while the pointer is over the panel, and buttons no longer each get their own graphics layer.
+
+### Fixed
+- Menus (for example the “+” menu and right-click menus) could appear in the top-left corner instead of next to the button.
+
 ## [1.2.2] - 2026-12-04
 ### Added
 - Trial keys: a key that works for a limited time (30 minutes by default) from its first activation. Lumo shows when the trial ends and locks right when it’s over. Each Mac can use one trial.

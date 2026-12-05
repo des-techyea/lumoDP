@@ -15,8 +15,9 @@ Lumo checks for updates by itself. When one is available, click "Install Update"
 and restart After Effects (or click "Reload panel now"). You don't need to run this installer again.
 
 Your data
-Presets, graphs and settings live in ~/Library/Application Support/{{DATA_FOLDER}} and are kept
-across updates and reinstalls.
+Presets, overlays, graphs and settings live in ~/Library/Application Support/{{DATA_FOLDER}} and are kept
+across updates and reinstalls. Overlays (light leaks, grain, dust, transitions) go into
+~/Library/Application Support/{{DATA_FOLDER}}/presets/Overlays — Presets › Overlays › Open Folder opens it.
 
 Optional tools
 Media import and bad-frame detection use FFmpeg and yt-dlp. Lumo installs them for you with one click

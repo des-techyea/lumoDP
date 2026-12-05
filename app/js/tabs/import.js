@@ -1,8 +1,8 @@
-/* Lumo — Import tab: import media from a link straight into the timeline. */
+/* Lumo — Import tab: import media from a link straight into the timeline, and After Effects project files. */
 (function () {
   "use strict";
   const L = window.Lumo;
-  const { h, ico, button, toast, checkbox, select, progress, section, formatBytes, formatTime } = L.ui;
+  const { h, ico, button, toast, dialog, checkbox, select, progress, section, formatBytes, formatTime } = L.ui;
   const { path } = L.node;
 
   let urlInput, urlBox, platformIco, statusEl, importBtn, cancelBtn, progEl, stagesEl, progCard, depNote, recentEl, pathText;
@@ -129,6 +129,110 @@
       h("div", { style: { marginTop: "6px" } }, button({ icon: "download", label: "Install now", class: "btn-sm", onClick: async () => { for (const m of miss) await L.settings.installTool(m === "ytdlp" ? "ytdlp" : "ffmpeg"); renderDeps(); } }))));
   }
 
+  /* ------------------------------------------------------------ project files (.aep) */
+  const PROJECT_EXT = /\.(aep|aepx|aet)$/i;
+  function missingReportText(r) {
+    const out = [`Imported “${r.folder}”`];
+    if (r.missingFootageCount) { out.push("", `Missing footage (${r.missingFootageCount}):`); for (const m of r.missingFootage) out.push(`- ${m.name}${m.path ? "  (" + m.path + ")" : ""}`); }
+    if (r.missingEffects.length) { out.push("", `Effects not installed (${r.missingEffects.length}):`); for (const m of r.missingEffects) out.push(`- ${m.name} [${m.matchName}] — ${m.uses}× in ${m.comps.join(", ")}`); }
+    if (r.missingFonts.length) { out.push("", `Fonts not installed (${r.missingFonts.length}):`); for (const f of r.missingFonts) out.push(`- ${f}`); }
+    return out.join("\n");
+  }
+  function showProjectReport(r) {
+    const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+    const summary = `${n(r.stats.comps, "composition")}, ${n(r.stats.footage, "footage item")}`;
+    const issues = r.missingFootageCount + r.missingEffects.length + r.missingFonts.length;
+    if (!issues) {
+      toast(`“${r.folder}” is now a folder in your Project panel (${summary}).`, { type: "success", title: "Project imported",
+        detail: (r.fontsChecked ? "No missing footage, effects or fonts." : "No missing footage or effects.") + (r.effectsChecked ? "" : " (Effects couldn’t be checked.)") });
+      return;
+    }
+    const list = (items, render) => h("ul", { class: "miss-list" }, items.map(render));
+    const body = h("div", null,
+      h("p", null, `“${r.folder}” is now a folder in your Project panel (${summary}), but some things are missing:`),
+      r.missingFootageCount ? [
+        h("div", { class: "miss-head" }, ico("warning", 13), `Missing footage (${r.missingFootageCount})`),
+        list(r.missingFootage, (m) => h("li", null, m.name, m.path ? h("span", { class: "p", tip: m.path }, m.path) : null)),
+        h("p", { class: "hint" }, "In After Effects, right-click a missing item in the Project panel › Replace Footage › File… Relinking one file usually finds the others in the same folder.")
+      ] : null,
+      r.missingEffects.length ? [
+        h("div", { class: "miss-head" }, ico("warning", 13), `Effects not installed (${r.missingEffects.length})`),
+        list(r.missingEffects, (m) => h("li", null, m.name, h("span", { class: "p" }, `${m.uses}× · ${m.comps.join(", ")}${m.comps.length >= 5 ? "…" : ""}`))),
+        h("p", { class: "hint" }, "These layers render without the effects until the plug-ins are installed. After installing, restart After Effects and import the project again.")
+      ] : null,
+      r.missingFonts.length ? [
+        h("div", { class: "miss-head" }, ico("warning", 13), `Fonts not installed (${r.missingFonts.length})`),
+        list(r.missingFonts, (f) => h("li", null, f)),
+        h("p", { class: "hint" }, "After Effects shows these texts with a substitute font until the fonts are installed.")
+      ] : null,
+      !r.effectsChecked ? h("p", { class: "hint" }, "Effects couldn’t be checked in this After Effects version.") : null);
+    dialog({ title: "Project imported — some items are missing", icon: "warning", class: "wide", body, actions: [
+      { label: "Copy list", value: "copy" }, { label: "OK", primary: true, value: true }] }).then(async (v) => {
+      if (v !== "copy") return;
+      const text = missingReportText(r);
+      try { await navigator.clipboard.writeText(text); } catch (e) { if (L.isMac) { const c = L.node.cp.spawn("/usr/bin/pbcopy"); c.stdin.end(text); } }
+      toast("List copied.", { type: "success", duration: 1500 });
+    });
+  }
+  async function importProjects(files) {
+    const list = files.filter((f) => PROJECT_EXT.test(f));
+    if (!list.length) throw new Error("Choose an After Effects project file (.aep, .aepx or .aet).");
+    if (!L.status.connected) throw new Error("After Effects isn’t connected.");
+    for (const f of list) {
+      const r = await L.host.call("importProject", { path: f }, { label: "Importing " + path.basename(f) });
+      const recent = (L.store.get("projects.recent") || []).filter((x) => x !== f);
+      recent.unshift(f);
+      L.store.set("projects.recent", recent.slice(0, 5));
+      showProjectReport(r);
+    }
+    renderRecentProjects();
+  }
+  function chooseProject() {
+    const files = L.dialogs.openFiles({ multiple: true, title: "Import After Effects project", types: ["aep", "aepx", "aet"] });
+    if (files.length) return importProjects(files);
+  }
+  let recentProjEl = null;
+  function renderRecentProjects() {
+    if (!recentProjEl) return;
+    const list = (L.store.get("projects.recent") || []).filter((f) => L.fsx.exists(f));
+    L.ui.clear(recentProjEl);
+    for (const f of list) {
+      recentProjEl.appendChild(h("div", { class: "recent-row" }, ico("projectFile", 14),
+        h("div", { class: "grow", style: { minWidth: 0 } }, h("div", { class: "name" }, path.basename(f)), h("div", { class: "meta", tip: f }, path.dirname(f))),
+        button({ icon: "plus", kind: "ghost", class: "btn-sm", tip: "Import again", requires: "host", onClick: () => importProjects([f]) }),
+        button({ icon: "reveal", kind: "ghost", class: "btn-sm", tip: "Show in Finder", onClick: () => L.revealPath(f) })));
+    }
+  }
+  function droppedFiles(e) {
+    const out = [];
+    for (const f of Array.from(e.dataTransfer.files || [])) if (f.path) out.push(f.path);
+    if (!out.length) {
+      const uris = (e.dataTransfer.getData("text/uri-list") || "").split(/\r?\n/).filter((u) => u.startsWith("file://"));
+      for (const u of uris) out.push(decodeURIComponent(u.replace(/^file:\/\//, "")));
+    }
+    return out;
+  }
+  function projectSection(root) {
+    const drop = h("div", { class: "proj-drop" }, ico("projectFile", 20),
+      h("div", { class: "grow", style: { minWidth: 0 } }, h("div", { style: { fontWeight: 600, color: "var(--text)" } }, "Drop an .aep file here"),
+        h("div", { class: "hint" }, "Templates come in as one folder named after the file. Missing footage, effects and fonts are listed.")),
+      button({ icon: "upload", label: "Choose…", class: "btn-sm", requires: "host", onClick: chooseProject }));
+    const isFiles = (e) => Array.from(e.dataTransfer.types || []).includes("Files");
+    root.addEventListener("dragover", (e) => { if (isFiles(e)) { e.preventDefault(); drop.classList.add("over"); } });
+    root.addEventListener("dragleave", (e) => { if (!root.contains(e.relatedTarget)) drop.classList.remove("over"); });
+    root.addEventListener("drop", (e) => {
+      drop.classList.remove("over");
+      if (!isFiles(e)) return;
+      e.preventDefault();
+      const files = droppedFiles(e);
+      if (!files.some((f) => PROJECT_EXT.test(f))) { toast("Drop an After Effects project (.aep, .aepx or .aet). Media from links goes in the box above.", { type: "info" }); return; }
+      L.ui.action(null, "Importing project", () => importProjects(files));
+    });
+    recentProjEl = h("div", { style: { marginTop: "8px" } });
+    renderRecentProjects();
+    return section("Import a project file", { icon: "projectFile" }, drop, recentProjEl);
+  }
+
   function mount(el) {
     urlInput = h("input", { type: "url", placeholder: "Paste a video or audio link", spellcheck: "false", autocomplete: "off" });
     urlInput.addEventListener("input", updateDetect);
@@ -174,11 +278,11 @@
     el.append(
       section("Import from a link", { icon: "link" }, urlBox, statusEl, h("div", { style: { height: "12px" } }), options, h("div", { style: { height: "12px" } }), importBtn,
         h("div", { class: "hint", style: { marginTop: "10px", display: "flex", gap: "6px" } }, ico("shield", 13), "Only import media you own or have permission to use. Private, sign-in-only and DRM-protected content is not retrieved.")),
-      progCard, depNote, recentSec);
+      progCard, depNote, projectSection(el), recentSec);
     updateDetect();
     renderDeps();
     renderRecent();
   }
 
-  L.tabs.import = { mount, focus: () => urlInput && urlInput.focus(), onShow: () => { if (depNote) renderDeps(); } };
+  L.tabs.import = { mount, focus: () => urlInput && urlInput.focus(), importProjects, showProjectReport, onShow: () => { if (depNote) renderDeps(); renderRecentProjects(); } };
 })();

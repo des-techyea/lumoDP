@@ -25,6 +25,7 @@
     b.classList.toggle("compact", !!s.get("compact"));
     b.classList.toggle("no-anim", !s.get("animations"));
     b.classList.toggle("glass", !!s.get("glass"));
+    if (L.motion) L.motion.apply();
     const [r, g, bl] = hexToRgb(s.get("accent"));
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255;
     const root = document.documentElement.style;
@@ -74,13 +75,36 @@
     window.addEventListener("resize", moveIndicator);
   }
 
-  function moveIndicator() {
+  /* The indicator glides like a drop of liquid: the leading edge runs ahead, the trailing edge
+     follows, it thins slightly on the way and settles with a soft spring. No motion when reduced. */
+  let indX = null, indW = null, indAnim = null;
+  function moveIndicator(animate) {
     const b = tabBtns[current];
     if (!b) return;
     const pr = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
     const z = parseFloat(document.getElementById("app").style.zoom) || 1;
-    ind.style.width = r.width / z + "px";
-    ind.style.transform = `translateX(${(r.left - pr.left) / z - 2}px)`;
+    const x = (r.left - pr.left) / z - 2, w = r.width / z;
+    let from = indX == null ? null : { x: indX, w: indW };
+    if (indAnim && indAnim.playState === "running") {
+      try {
+        const cs = getComputedStyle(ind), m = new DOMMatrixReadOnly(cs.transform === "none" ? undefined : cs.transform);
+        from = { x: m.m41, w: parseFloat(cs.width) || from.w };
+      } catch (e) {}
+      indAnim.cancel();
+    }
+    indAnim = null;
+    indX = x; indW = w;
+    ind.style.width = w + "px";
+    ind.style.transform = `translateX(${x}px)`;
+    const reduced = L.motion ? L.motion.reduced() : !L.store.get("animations");
+    if (animate !== true || !from || reduced || !ind.animate || (Math.abs(from.x - x) < 0.5 && Math.abs(from.w - w) < 0.5)) return;
+    const l0 = from.x, r0 = from.x + from.w, l1 = x, r1 = x + w, right = l1 > l0;
+    const midL = l0 + (l1 - l0) * (right ? 0.22 : 0.86), midR = r0 + (r1 - r0) * (right ? 0.86 : 0.22);
+    indAnim = ind.animate([
+      { transform: `translateX(${l0}px) scaleY(1)`, width: from.w + "px", easing: "cubic-bezier(.45, 0, .7, .6)" },
+      { offset: 0.38, transform: `translateX(${midL}px) scaleY(.86)`, width: Math.max(w, midR - midL) + "px", easing: "cubic-bezier(.2, 1.35, .4, 1)" },
+      { transform: `translateX(${l1}px) scaleY(1)`, width: w + "px" }
+    ], { duration: 620 });
   }
 
   const mounted = {};
@@ -90,9 +114,10 @@
       try { L.tabs[id].mount(views[id]); } catch (e) { L.log.error("tab mount failed", id, e); views[id].appendChild(L.ui.empty("warning", "This section failed to load", e.message)); }
       mounted[id] = true;
     }
+    const changed = current !== null && current !== id;
     current = id;
     for (const t of TABS) { views[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].setAttribute("aria-selected", String(t.id === id)); }
-    moveIndicator();
+    moveIndicator(changed);
     L.store.set("lastTab", id);
     if (L.tabs[id] && L.tabs[id].onShow) L.tabs[id].onShow();
   }

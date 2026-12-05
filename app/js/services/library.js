@@ -262,12 +262,23 @@
     if (!newRoot) return;
     const target = path.join(newRoot, "Lumo Presets");
     if (fsx.exists(path.join(target, "library.json"))) throw new Error("That folder already contains a Lumo library.");
-    fsx.copyDir(root, target);
+    // Overlays can be gigabytes: they stay where they are and Lumo keeps pointing at them.
+    const ovOld = path.join(root, "Overlays");
+    const pinOverlays = !L.store.get("overlays.folder") && fsx.exists(ovOld);
+    if (pinOverlays) L.store.set("overlays.folder", ovOld);
+    fsx.ensureDir(target);
+    for (const e of fs.readdirSync(root, { withFileTypes: true })) {
+      if (pinOverlays && e.name === "Overlays") continue;
+      const a = path.join(root, e.name), b = path.join(target, e.name);
+      if (e.isDirectory()) fsx.copyDir(a, b); else if (e.isFile()) fs.copyFileSync(a, b);
+    }
     const old = root;
     L.store.set("presets.storage", target);
     L.store.flush();
     load();
-    if (path.resolve(old) !== path.resolve(L.paths.presets)) fsx.rm(old);
+    const ovCustom = L.store.get("overlays.folder");
+    const ovInside = !!ovCustom && (path.resolve(ovCustom) + path.sep).startsWith(path.resolve(old) + path.sep);
+    if (!pinOverlays && !ovInside && path.resolve(old) !== path.resolve(L.paths.presets)) fsx.rm(old);
     else fsx.rm(path.join(old, "files")), fsx.rm(path.join(old, "previews")), fsx.rm(path.join(old, "library.json"));
     save(true);
     return target;

@@ -180,7 +180,9 @@
     const mr = m.getBoundingClientRect();
     if (x + mr.width > window.innerWidth - 6) x = window.innerWidth - mr.width - 6;
     if (y + mr.height > window.innerHeight - 6) y = Math.max(6, y - mr.height - (anchor.getBoundingClientRect ? anchor.getBoundingClientRect().height + 8 : 0));
-    m.style.transform = `translate(${Math.max(6, x)}px, ${y}px)`;
+    // left/top (not transform): the pop-in animation animates transform and would otherwise move the menu to the corner
+    m.style.left = Math.round(Math.max(6, x)) + "px";
+    m.style.top = Math.round(y) + "px";
     requestAnimationFrame(() => m.classList.add("in"));
     openMenu = m;
     setTimeout(() => document.addEventListener("mousedown", outside, true), 0);

@@ -114,7 +114,9 @@
     updates: { auto: true, intervalHours: 6, repo: "", snoozed: {}, lastCheck: 0 },
     edit: { solidColor: "#202126", badFrameSensitivity: 50 },
     tools: { ffmpeg: "", ffprobe: "", ytdlp: "" },
-    holiday: { enabled: false, snow: true, prevAccent: null, introduced: false }
+    holiday: { enabled: false, snow: true, snowman: true, prevAccent: null, introduced: false },
+    overlays: { folder: "", projectFolder: "Lumo Overlays", fit: "cover" },
+    projects: { recent: [] }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);

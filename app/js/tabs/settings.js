@@ -76,7 +76,8 @@
         L.bus.on("pref:holiday.enabled", (v) => t.set(v));
         return t;
       })()),
-      row("Snowfall \u2744\ufe0f", "Gentle snow while the Christmas theme is on", sw("holiday.snow")));
+      row("Snowfall \u2744\ufe0f", "Gentle snow while the Christmas theme is on", sw("holiday.snow")),
+      row("Snowman \u2603\ufe0f", "A little snowman in the bottom corner while the Christmas theme is on. He waves now and then and hops when you click him.", sw("holiday.snowman")));
   }
 
   function presets() {
@@ -86,12 +87,20 @@
       toast("Library moved to " + t, { type: "success" });
       L.tabs.presets && L.tabs.presets.render && L.tabs.presets.render();
     }, "Choose a folder for your preset library");
+    const ovPath = pathRow(() => L.overlays.root(), (d) => { S.set("overlays.folder", d); toast("Overlay folder changed. Your files stay where they are.", { type: "success" }); }, "Choose your overlay folder");
+    const ovDefault = button({ label: "Default", kind: "ghost", class: "btn-sm", tip: "Use the Overlays folder inside the preset library", onClick: () => { S.set("overlays.folder", ""); ovPath.refresh(); } });
+    ovPath.appendChild(ovDefault);
+    const ovProj = h("input", { class: "input", value: S.get("overlays.projectFolder"), style: { width: "150px" } });
+    ovProj.addEventListener("change", () => S.set("overlays.projectFolder", ovProj.value.trim() || "Lumo Overlays"));
     return section("Presets", { icon: "presets" },
       row("Auto Stretch", "Fit preset animation to each selected clip’s duration", sw("presets.autoStretch")),
       row("Default application mode", null, sel("presets.mode", [{ value: "fit", label: "Fit to clip" }, { value: "start", label: "Start of clip" }, { value: "end", label: "End of clip" }, { value: "cti", label: "Current time" }, { value: "original", label: "Original timing" }])),
       row("Existing animation", "When a preset animates properties that already have keyframes", sel("presets.conflict", [{ value: "ask", label: "Ask me" }, { value: "merge", label: "Keep both" }, { value: "replace", label: "Replace existing" }, { value: "skip", label: "Skip layer" }])),
       row("Snap keyframes to frames", "Retimed keyframes land on whole frames when possible", sw("presets.snap")),
       row("Preset storage location", "Kept outside the extension, so updates never touch it", storage, { stack: true }),
+      row("Overlay folder", "Videos and images for Presets › Overlays. Any folder works — for example one on an external drive. Blend modes are picked from folder and file names.", ovPath, { stack: true }),
+      row("Overlay scaling", "How overlays fit the composition", sel("overlays.fit", [{ value: "cover", label: "Fill comp" }, { value: "contain", label: "Fit inside comp" }, { value: "stretch", label: "Stretch to comp" }])),
+      row("Project panel folder for overlays", null, ovProj),
       row("Preset library", null, h("div", { class: "row" },
         button({ icon: "download", label: "Export", class: "btn-sm", onClick: async () => { const d = L.dialogs.saveFile({ title: "Export preset library", name: "Lumo Presets.lumolib", types: ["lumolib"] }); if (d) { const r = await L.library.exportLibrary(/\.lumolib$/i.test(d) ? d : d + ".lumolib"); toast(`Exported ${r.presets} presets.`, { type: "success" }); } } }),
         button({ icon: "upload", label: "Import", class: "btn-sm", onClick: async () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import library", types: ["lumolib", "zip"] })[0]; if (f) { const r = await L.library.importLibrary(f, "merge"); toast(`Imported ${r.added} presets.`, { type: "success" }); } } }))));

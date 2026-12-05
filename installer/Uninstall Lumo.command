@@ -19,11 +19,11 @@ if [ -d "$DATA" ]; then
   # program files (updates, tools, caches) always go
   rm -rf "$DATA/versions" "$DATA/staging" "$DATA/cache" "$DATA/bin" "$DATA/state"
   echo
-  read -r -p "Also delete your presets, graphs and settings? This can't be undone. [y/N] " ans
+  read -r -p "Also delete your presets, overlays, graphs and settings? This can't be undone. [y/N] " ans
   if [ "$ans" = "y" ] || [ "$ans" = "Y" ]; then
     rm -rf "$DATA" && echo "  Removed all Lumo data."
   else
-    echo "  Kept your presets, graphs and settings in: $DATA"
+    echo "  Kept your presets, overlays, graphs and settings in: $DATA"
   fi
 fi
 echo

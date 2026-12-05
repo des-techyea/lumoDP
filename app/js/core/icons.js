@@ -69,6 +69,7 @@
     warning: '<path d="M10 3.2 2.8 16h14.4Z"/><path d="M10 8v3.8"/><circle cx="10" cy="13.9" r=".9" class="fill"/>',
     info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5"/><circle cx="10" cy="6.4" r=".9" class="fill"/>',
     music: '<path d="M7.5 15V4.5l9-1.8V13"/><circle cx="5.5" cy="15" r="2"/><circle cx="14.5" cy="13" r="2"/>',
+    projectFile: '<path d="M5 2.8h6.6L15.5 6.7v9.1a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 15.8V4.2A1.4 1.4 0 0 1 5.4 2.8Z"/><path d="M11.4 2.9V7h4"/><rect x="6.8" y="9.6" width="6.4" height="4.8" rx="1"/><path d="M6.8 11.6h6.4" class="thin"/>',
     film: '<rect x="3" y="3" width="14" height="14" rx="2.2"/><path d="M6.5 3v14M13.5 3v14M3 7h3.5M3 13h3.5M13.5 7H17M13.5 13H17"/>',
     external: '<path d="M11 3.5h5.5V9M16.5 3.5 9 11"/><path d="M14 12v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
     reveal: '<path d="M2.8 6.2a2 2 0 0 1 2-2h3l1.8 1.9h5.6a2 2 0 0 1 2 2v6.7a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z"/><path d="m8 11.5 2 2 2-2M10 13.5V8.5"/>',
