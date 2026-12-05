@@ -293,6 +293,7 @@
     build();
     show(L.store.get("lastTab") || "edit");
     try { L.holiday.init(); } catch (e) { L.log.error("holiday theme", e); }
+    try { if (L.discord) L.discord.init(); } catch (e) { L.log.error("discord", e); }
     L.boot.ready();
     bootEvents();
     try { await L.host.ready(); }

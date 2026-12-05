@@ -77,7 +77,25 @@
         return t;
       })()),
       row("Snowfall \u2744\ufe0f", "Gentle snow while the Christmas theme is on", sw("holiday.snow")),
+      ...discordRows(),
       row("Snowman \u2603\ufe0f", "A little snowman in the bottom corner while the Christmas theme is on. He waves now and then and hops when you click him.", sw("holiday.snowman")));
+  }
+
+  /* Discord Rich Presence (only when this build has a Discord application ID) */
+  function discordRows() {
+    if (!L.discord || !L.discord.configured) return [];
+    const status = h("div", { class: "set-desc" });
+    const paint = (st) => {
+      const t = { connected: "Connected — your profile shows Lumo.", waiting: "Discord isn’t open. Lumo connects as soon as it is.", connecting: "Connecting…", off: "Off." }[st.status] || "";
+      status.textContent = t;
+      status.style.color = st.status === "connected" ? "var(--ok)" : "";
+    };
+    L.bus.on("discord:state", paint);
+    paint(L.discord.state);
+    const main = row("Show on Discord", null, sw("discord.enabled"));
+    main.querySelector(".set-text").appendChild(h("div", { class: "set-desc" }, "Your Discord profile shows “Playing Lumo” while the panel is open. Project and comp names are never shared."));
+    main.querySelector(".set-text").appendChild(status);
+    return [main, row("Show what I’m doing", "For example “Adding motion in After Effects”, based on the tab you use", sw("discord.showTool"))];
   }
 
   function presets() {

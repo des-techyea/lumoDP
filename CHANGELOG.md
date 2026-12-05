@@ -2,6 +2,10 @@
 
 All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-05
+### Added
+- **Lumo on Discord**: while the panel is open, your Discord profile shows “Playing Lumo” with what you’re doing (for example “Adding motion in After Effects”) and how long you’ve been at it. Project and comp names are never shared. Turn it off, or hide what you’re doing, in Settings › Appearance. Works with the Discord desktop app on the same Mac; nothing is sent over the internet by Lumo.
+
 ## [1.4.2] - 2026-12-05
 ### Improved
 - New updates now show up while the panel is open: Lumo looks every 10 minutes, and again when you come back to the panel (at most every 3 minutes). No need to close and reopen the panel or to check in Settings.

@@ -15,5 +15,13 @@
     "api": "https://lumo-licenses.destanmalenstein.workers.dev",
     "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZfRmw3TbSAhEJyhYlBVONbov4h2wxsM+DZFq2MbZMsA=\n-----END PUBLIC KEY-----\n",
     "support": ""
+  },
+  "discord": {
+    "clientId": "1578757307729322104",
+    "largeImage": "lumo",
+    "largeText": "Lumo Toolkit",
+    "state": "All-in-one After Effects toolkit",
+    "buttonLabel": "Get Lumo",
+    "buttonUrl": ""
   }
 }

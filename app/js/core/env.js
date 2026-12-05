@@ -122,7 +122,8 @@
     ramp: { pattern: "velocity", fast: 250, slow: 25, ramp: 0.5, hold: 0.6, curve: "b-inout", smooth: "pixel" },
     beats: { mode: "beats", sensitivity: 50, target: "layer", clear: true },
     reframe: { fit: "cover" },
-    render: { output: "", render: "", folder: "" }
+    render: { output: "", render: "", folder: "" },
+    discord: { enabled: true, showTool: true, introduced: false }
   };
   function merge(base, over) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
