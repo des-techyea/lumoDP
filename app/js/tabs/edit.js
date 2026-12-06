@@ -25,8 +25,11 @@
   }
 
   async function newLayer(kind, extra) {
-    const r = await call("newLayer", Object.assign({ kind, color: hexToUnit(L.store.get("edit.solidColor")) }, extra || {}), "Creating " + kind);
-    toast(`Added “${r.name}”`, { type: "success", duration: 1800 });
+    // solids are white now; the old grey default (#202126) saved by earlier versions counts as "not chosen"
+    const saved = String(L.store.get("edit.solidColor") || "").toLowerCase();
+    const color = !saved || saved === "#202126" ? "#ffffff" : saved;
+    const r = await call("newLayer", Object.assign({ kind, color: hexToUnit(color) }, extra || {}), "Creating " + kind);
+    toast(r.linked ? `Added “${r.name}” — ${r.linked === 1 ? "the clip is" : r.linked + " clips are"} linked to it` : `Added “${r.name}”`, { type: "success", duration: 2200 });
   }
 
   async function imageFromClipboard() {
@@ -71,8 +74,8 @@
     const grid = h("div", { class: "tile-grid" },
       tile("text", "Text", "New text layer at the playhead (above the selection)", () => newLayer("text")),
       tile("adjustment", "Adjust", "New adjustment layer matching the selected clips", () => newLayer("adjustment")),
-      tile("solid", "Solid", "New solid (colour in Settings › Edit)", () => newLayer("solid")),
-      tile("null", "Null", "New null object", () => newLayer("null")),
+      tile("solid", "Solid", "New white solid with a Fill effect — change the colour in Effect Controls", () => newLayer("solid")),
+      tile("null", "Null", "New null object. With clips selected, it sits on them and they are linked (parented) to it", () => newLayer("null")),
       tile("shape", "Shape", "New shape layer with a rectangle — right-click for more", () => newLayer("shape", { shape: "rect" })),
       tile("camera", "Camera", "New camera", () => newLayer("camera")),
       tile("light", "Light", "New point light — right-click for other types", () => newLayer("light", { lightType: "point" })),

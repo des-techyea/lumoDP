@@ -26,6 +26,48 @@
     return layer;
   }
 
+  /** Fill effect with the given colour (its colour is the first colour control of the effect). */
+  function addFill(layer, color) {
+    try {
+      var fx = layer.property("ADBE Effect Parade").addProperty("ADBE Fill");
+      for (var i = 1; i <= fx.numProperties; i++) {
+        var p = fx.property(i);
+        if (p.propertyValueType === PropertyValueType.COLOR) { try { p.setValue([color[0], color[1], color[2], 1]); } catch (e1) { p.setValue([color[0], color[1], color[2]]); } break; }
+      }
+    } catch (e) {}
+  }
+
+  /** New null on the selected clip(s): placed where the clip is, and the clip(s) parented to it.
+      A clip that already had a parent keeps it, through the null (null -> old parent). Returns how many got linked. */
+  function linkToNull(comp, nul, refs) {
+    var first = refs[0], par = null, n = 0, i;
+    try { par = first.parent; } catch (e) {}
+    var three = false, sum = [0, 0, 0], cnt = 0;
+    for (i = 0; i < refs.length; i++) {
+      var r = refs[i];
+      var rp = null;
+      try { rp = r.parent; } catch (e1) {}
+      if (rp !== par) continue; // average only clips in the same space
+      try { if (r.threeDLayer) three = true; } catch (e2) {}
+      try {
+        var v = r.transform.position.valueAtTime(comp.time, false);
+        sum[0] += v[0]; sum[1] += v[1]; sum[2] += v.length > 2 ? v[2] : 0; cnt++;
+      } catch (e3) {}
+    }
+    try { if (three) nul.threeDLayer = true; } catch (e4) {}
+    if (par) { try { nul.parent = par; } catch (e5) {} }
+    if (cnt) {
+      var pos = three ? [sum[0] / cnt, sum[1] / cnt, sum[2] / cnt] : [sum[0] / cnt, sum[1] / cnt];
+      try { nul.transform.position.setValue(pos); } catch (e6) {}
+    }
+    try { nul.name = uniqueName(comp, (refs.length === 1 ? first.name : "Clips") + " Null"); } catch (e7) {}
+    for (i = 0; i < refs.length; i++) {
+      if (refs[i] === nul) continue;
+      try { refs[i].parent = nul; n++; } catch (e8) {} // a locked layer can't be re-parented: skipped
+    }
+    return n;
+  }
+
   function layerInfo(l) { return { index: l.index, name: l.name, type: H.layerType(l) }; }
 
   function uniqueName(comp, base) {
@@ -62,7 +104,9 @@
           L.label = 5;
           break;
         case "solid":
-          L = c.layers.addSolid(col, uniqueName(c, a.name || "Solid"), c.width, c.height, c.pixelAspect, c.duration);
+          // a white solid with a Fill effect on it: change the colour any time in Effect Controls
+          L = c.layers.addSolid([1, 1, 1], uniqueName(c, a.name || "Solid"), c.width, c.height, c.pixelAspect, c.duration);
+          addFill(L, a.color || [1, 1, 1]);
           break;
         case "null":
           L = c.layers.addNull(c.duration);
@@ -104,7 +148,10 @@
       }
       // Cameras and lights should not be trimmed to a clip \u2014 keep full duration but still stack them on top.
       placeNew(c, L, refs, { matchTiming: kind !== "camera" && kind !== "light" });
-      return layerInfo(L);
+      var linked = kind === "null" && refs.length ? linkToNull(c, L, refs) : 0;
+      var info = layerInfo(L);
+      info.linked = linked;
+      return info;
     });
   };
 

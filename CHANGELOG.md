@@ -4,6 +4,13 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-06
+
+## [Unreleased]
+### Changed
+- **Solid** (Edit › New layer) is now **white** instead of dark grey, and always comes with a **Fill** effect — change its colour any time in Effect Controls.
+- **Null** with a clip selected: the null is placed right on the clip, gets the clip’s length, and the clip is **linked (parented) to it** straight away. Works with several clips too (the null goes in their middle); a clip that already had a parent keeps it, through the null.
+
 ## [1.10.0] - 2026-12-06
 
 ## [Unreleased]
