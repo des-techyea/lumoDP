@@ -94,7 +94,7 @@ const manifest = fs.readFileSync(path.join(ROOT, "shell/CSXS/manifest.xml"), "ut
   .replace(/<!--.*?-->\n/, "");
 if (/\{\{/.test(manifest)) throw new Error("Unfilled token in manifest.xml");
 fs.writeFileSync(path.join(EXT, "CSXS/manifest.xml"), manifest);
-fs.writeFileSync(path.join(EXT, "shell.json"), JSON.stringify({ name: cfg.name, bundleId: cfg.bundleId, dataFolderName: cfg.dataFolderName, shellVersion: SHELL_VERSION }, null, 2));
+fs.writeFileSync(path.join(EXT, "shell.json"), JSON.stringify({ name: cfg.name, bundleId: cfg.bundleId, dataFolderName: cfg.dataFolderName, shellVersion: SHELL_VERSION, minPayloadVersion: cfg.minPayloadVersion || "0.0.0" }, null, 2));
 copyDir(PAYLOAD, path.join(EXT, "payload"));
 log(`extension folder ${cfg.bundleId} (shell ${SHELL_VERSION})`);
 

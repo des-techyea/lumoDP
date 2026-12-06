@@ -221,10 +221,18 @@
     for (const v of list) if (!keep.has(v)) fsx.rm(path.join(L.paths.versions, v));
   }
 
+  // versions before the licence check are never offered again (see shell: minPayloadVersion)
+  const FLOOR = (L.boot.shell && L.boot.shell.minPayloadVersion) || "1.2.0"; // 1.2.0 = first version with the licence check
+  const allowedVersion = (v) => !!v && BS.compare(v, FLOOR) >= 0;
   function previousVersion() {
+    const p = previousCandidate();
+    return p && allowedVersion(p.version) ? p : null;
+  }
+  function previousCandidate() {
     const st = L.boot.readState();
-    if (st.previous && st.previous !== st.active) return st.previous === "builtin" ? { id: "builtin", label: "Installed version (" + (fsx.readJSON(path.join(L.boot.builtinPath, "payload.json"), {}).version || "built-in") + ")" } : { id: st.previous, label: "Version " + st.previous };
-    if (L.boot.source !== "builtin") return { id: "builtin", label: "Installed version (" + (fsx.readJSON(path.join(L.boot.builtinPath, "payload.json"), {}).version || "built-in") + ")" };
+    const bv = fsx.readJSON(path.join(L.boot.builtinPath, "payload.json"), {}).version;
+    if (st.previous && st.previous !== st.active) return st.previous === "builtin" ? { id: "builtin", version: bv, label: "Installed version (" + (bv || "built-in") + ")" } : { id: st.previous, version: st.previous, label: "Version " + st.previous };
+    if (L.boot.source !== "builtin") return { id: "builtin", version: bv, label: "Installed version (" + (bv || "built-in") + ")" };
     return null;
   }
   function restorePrevious() {

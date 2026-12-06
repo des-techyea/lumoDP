@@ -4,6 +4,13 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-06
+
+## [Unreleased]
+### Changed
+- **No way back to versions without the licence check.** Versions before 1.2.0 (the first with licence keys) are never started again: not via Settings › Restore previous version, not via “Use previous version” after a failed start, and not as an automatic fallback — DPtoolkit starts the newest allowed version on this Mac instead. If only such an old version is left, it shows “no longer supported” and asks to install the newest DPtoolkit. Restoring between licensed versions (1.2.0 and newer) works as before.
+- Comes with a small update of the panel’s start-up part (shell 1.3.0), installed automatically with this update.
+
 ## [1.9.3] - 2026-12-05
 
 ## [Unreleased]

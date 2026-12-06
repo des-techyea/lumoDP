@@ -70,6 +70,32 @@
   var info = readJSON(path.join(dir, "payload.json"), null);
   if (!info) { dir = BUILTIN_DIR; info = builtinInfo; }
 
+  /* Versions before the licence check (older than minPayloadVersion) are never started again — not by
+     "Use previous version", not by "Restore previous version", not as a fallback after a failed start.
+     The newest allowed version on this Mac is used instead. */
+  var FLOOR = SHELL.minPayloadVersion || "0.0.0";
+  function vcmp(a, b) {
+    var x = String(a).split("."), y = String(b).split(".");
+    for (var k = 0; k < 3; k++) { var d = (parseInt(x[k], 10) || 0) - (parseInt(y[k], 10) || 0); if (d) return d < 0 ? -1 : 1; }
+    return 0;
+  }
+  function allowed(v) { return !!v && vcmp(v, FLOOR) >= 0; }
+  var tooOld = false;
+  if (info && !allowed(info.version)) {
+    var best = null, list = [];
+    try { list = fs.readdirSync(VERSIONS); } catch (e) {}
+    var failed = (decision.state && decision.state.failed) || [];
+    // newest allowed version that hasn't failed to start; if every allowed one failed, the newest anyway
+    for (var pass = 0; pass < 2 && !best; pass++)
+      for (var j = 0; j < list.length; j++)
+        if (hasVersion(list[j]) && allowed(list[j]) && (pass || failed.indexOf(list[j]) < 0) && (!best || vcmp(list[j], best) > 0)) best = list[j];
+    if (best) {
+      dir = versionDir(best); info = readJSON(path.join(dir, "payload.json"), null);
+      try { var fixed = readJSON(STATE_FILE, {}); fixed.active = best; fixed.previous = null; fixed.pending = null; fixed.attempts = 0; writeJSONAtomic(STATE_FILE, fixed); } catch (e2) {}
+    } else if (builtinInfo && allowed(builtinInfo.version)) { dir = BUILTIN_DIR; info = builtinInfo; }
+    else tooOld = true;
+  }
+
   var healthy = false;
   var bootErrors = [];
 
@@ -107,7 +133,7 @@
       '<div class="lb-card"><div class="lb-title">DPtoolkit couldn’t start</div>' +
       '<div class="lb-msg"></div>' +
       '<div class="lb-actions">' +
-      (window.LUMO_BOOT.source !== "builtin" ? '<button id="lb-rollback">Use previous version</button>' : "") +
+      (window.LUMO_BOOT.source !== "builtin" && !tooOld ? '<button id="lb-rollback">Use previous version</button>' : "") +
       '<button id="lb-reload">Reload panel</button></div></div>';
     root.querySelector(".lb-msg").textContent = message + (bootErrors.length ? "\n\n" + bootErrors.join("\n") : "");
     var rb = document.getElementById("lb-rollback");
@@ -146,6 +172,10 @@
 
   if (!info) {
     showFallback("No valid DPtoolkit payload was found. Please run the installer again.");
+    return;
+  }
+  if (tooOld) {
+    showFallback("This version of DPtoolkit (" + info.version + ") is no longer supported. Please install the newest version of DPtoolkit.");
     return;
   }
   loadCSS(info.styles);
