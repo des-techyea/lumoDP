@@ -4,6 +4,10 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-09
+### Changed
+- "Report a problem" now sends to the new Discord channel.
+
 ## [1.10.1] - 2026-12-06
 
 ## [Unreleased]
