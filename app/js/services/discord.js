@@ -1,4 +1,4 @@
-/* Lumo — Discord Rich Presence: shows "Playing Lumo · Editing in After Effects" on the user's Discord profile.
+/* DPtoolkit — Discord Rich Presence: shows "Playing DPtoolkit · Editing in After Effects" on the user's Discord profile.
    Talks to the Discord desktop app on the same Mac through its local IPC socket (no internet, no tokens).
    Needs a Discord application ID in lumo.config.json (discord.clientId); without it, this does nothing.
    Users can switch it off in Settings › Appearance. Project and comp names are never shared. */
@@ -112,7 +112,7 @@
     try { sock.write(encode(OP.FRAME, { cmd: "SET_ACTIVITY", args: { pid: process.pid }, nonce: String(++nonce) })); } catch (e) {}
   }
 
-  /** The first time Lumo shows up on Discord, say so and offer to switch it off. */
+  /** The first time DPtoolkit shows up on Discord, say so and offer to switch it off. */
   function introduce() {
     if (L.store.get("discord.introduced")) return;
     L.store.set("discord.introduced", true);

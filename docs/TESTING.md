@@ -1,4 +1,4 @@
-# Testing report — Lumo 1.0.0
+# Testing report — DPtoolkit 1.0.0
 
 **Important:** this build was developed in a Linux environment without After Effects or macOS. Everything below marked *automated* was really executed; everything marked *needs AE* has **not** been run inside After Effects yet and must be checked with the checklist at the end before you rely on it.
 
@@ -35,7 +35,7 @@
 
 ## Manual checklist (≈ 20 minutes)
 
-Run `npm run dev:link` on your Mac (or install the ZIP), open AE, **Window › Extensions › Lumo Toolkit**. Open DevTools at `http://localhost:8092` (dev-link only) to see logs; also **Settings › Advanced › Error logs**.
+Run `npm run dev:link` on your Mac (or install the ZIP), open AE, **Window › Extensions › DPtoolkit**. Open DevTools at `http://localhost:8092` (dev-link only) to see logs; also **Settings › Advanced › Error logs**.
 
 1. **Panel**: status bar shows a green dot and "No layers selected"; select layers → count updates. Resize/dock the panel; switch tabs.
 2. **Edit › New layer**: with a clip selected, click each tile → new layer appears above it, trimmed to it. Right-click Shape/Light for variants. Copy a screenshot (⌃⇧⌘4) → Clipboard.

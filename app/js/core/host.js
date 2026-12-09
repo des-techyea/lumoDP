@@ -1,4 +1,4 @@
-/* Lumo — bridge to the After Effects host engine (ExtendScript). */
+/* DPtoolkit — bridge to the After Effects host engine (ExtendScript). */
 (function () {
   "use strict";
   const L = window.Lumo;

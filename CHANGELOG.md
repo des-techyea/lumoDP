@@ -1,43 +1,54 @@
 # Changelog
 
-All notable changes to Lumo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and Lumo uses [Semantic Versioning](https://semver.org/).
+All notable changes to DPtoolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and DPtoolkit uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.11.0] - 2026-12-09
+
+### Changed
+- New **DP** logo in the panel, on the activation screen and as the panel icon.
+- Exported preset libraries now end in `.dplib`. Old `.lumolib` files can still be imported.
+
+## [1.10.3] - 2026-12-09
+
+### Fixed
+- **Report a problem** can send directly again: click **Send to DPtoolkit**.
 
 ## [1.10.2] - 2026-12-09
-### Changed
-- "Report a problem" now sends to the new Discord channel.
 
-## [1.10.1] - 2026-12-06
-
-## [Unreleased]
 ### Changed
-- **Solid** (Edit › New layer) is now **white** instead of dark grey, and always comes with a **Fill** effect — change its colour any time in Effect Controls.
-- **Null** with a clip selected: the null is placed right on the clip, gets the clip’s length, and the clip is **linked (parented) to it** straight away. Works with several clips too (the null goes in their middle); a clip that already had a parent keeps it, through the null.
+- **Report a problem** no longer sends directly. Click **Make the report** and send us the file on Discord.
+
+## [1.10.1] - 2026-12-09
+
+### Changed
+- **Solid** is now white and comes with a **Fill** effect. **Null** with clips selected sits on them and links them to it.
+
+### Fixed
+- **Report a problem** said “not activated” for every Mac. It now shows the real licence state (activated, trial, or why not).
+- Update notes were empty in the update card and on the release page. They show the changes again.
+- Developers: building now works when the project folder’s path contains spaces (no change to DPtoolkit itself).
 
 ## [1.10.0] - 2026-12-06
 
-## [Unreleased]
 ### Changed
 - **No way back to versions without the licence check.** Versions before 1.2.0 (the first with licence keys) are never started again: not via Settings › Restore previous version, not via “Use previous version” after a failed start, and not as an automatic fallback — DPtoolkit starts the newest allowed version on this Mac instead. If only such an old version is left, it shows “no longer supported” and asks to install the newest DPtoolkit. Restoring between licensed versions (1.2.0 and newer) works as before.
 - Comes with a small update of the panel’s start-up part (shell 1.3.0), installed automatically with this update.
 
 ## [1.9.3] - 2026-12-05
 
-## [Unreleased]
 ### Fixed
 - Release checks: tests with time limits now allow for slower build machines (no change to DPtoolkit itself; same fixes as 1.9.2).
 
 ## [1.9.2] - 2026-12-05
 
-## [Unreleased]
 ### Fixed
 - **The big freeze (found with a lag report):** checking whether Twixtor is installed blocked After Effects and the panel for up to **104 seconds**. After Effects rebuilds its full list of installed effects every time that list is read, and the check read it twice for every single effect — with many plug-ins that is millions of steps. It now reads the list once (a fraction of a second), remembers the answer, and only checks at all when you open “Smooth slow motion” in Motion › Speed ramp — never automatically in the background.
 - The same slow list reading in the missing-effects check of **Import › After Effects project** is fixed too.
 
 ## [1.9.1] - 2026-12-05
 
-## [Unreleased]
 ### Fixed
 - **Lag after switching tabs (e.g. another tab → Edit):** the curve preview of the Graphs tab kept running forever once you had opened Graphs — on every tab, also while you worked in After Effects — and forced the panel to re-measure everything about 60 times a second. On the long Edit tab that is the most work of all. The preview now only runs while you can see it, and moves its dots without any re-measuring.
 - **Snow running twice:** with the Christmas theme the snow was drawn by two loops at once from the start (double the work). Now there is exactly one.
@@ -49,7 +60,6 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [1.9.0] - 2026-12-05
 
-## [Unreleased]
 ### Added
 - **Sound FX generator** (Motion tab › Sound FX): make your own sound effects right in the panel — **Whoosh, Swoosh, Riser, Reverse** for transitions and **Swipe, Pop, Click, Typing, Ding** for UI and text. Shape each one with **Length, Pitch, Tone** (dark ↔ bright) and **Space** (reverb), listen by clicking the waveform, and roll a **New variation** of the same sound. Every sound is synthesised from scratch on your Mac, so it is original and free to use anywhere.
 - **Add to comp** saves a 48 kHz / 24-bit WAV (in Movies › DPtoolkit Sounds) and puts it in your comp so its hit lands on the playhead: a riser or reverse ends exactly on your cut, a whoosh peaks on it, a pop starts on it. The dashed line on the waveform shows the hit. **Save WAV** just saves the file.
@@ -59,7 +69,6 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [1.8.1] - 2026-12-05
 
-## [Unreleased]
 ### Fixed
 - **Option buttons that wrap onto two rows** (for example the title styles Pop · Slide · Fade · Type · Bounce · Subtitles in a narrow panel) were drawn inside a pill shape: the corners cut into the first and last option and the edge ran through “Pop”. They now become a neat rounded box, with the options spread evenly over the rows (3 + 3 instead of 4 + 2). The same fix applies to every option row in DPtoolkit, including the caption styles.
 - In very narrow panels, rows of buttons (Graphs › Apply to keyframes, Motion › Motion blur, Edit › Anchor point) stuck out of their pane. They now move to a new line; buttons never get narrower than their label.
@@ -73,13 +82,11 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [1.8.0] - 2026-12-05
 
-## [Unreleased]
 ### Changed
 - **Lumo is now called DPtoolkit.** The new name shows in the panel, in Window › Extensions (after restarting After Effects), in Undo (“Undo DPtoolkit: …”), in messages and in new folders (DPtoolkit Imports, DPtoolkit Overlays, DPtoolkit Downloads). Your settings, presets, overlays, graphs and activation stay exactly as they are, and updates keep coming as before.
 
 ## [1.7.2] - 2026-12-05
 
-## [Unreleased]
 ### Fixed
 - **Lag while working in After Effects**: with the Christmas theme on, the panel kept drawing snow and twinkling 40 lights all the time, even while you were working in the timeline — that could cost a whole CPU core. Now everything decorative rests as soon as you stop using the panel (after a few seconds, or when the pointer leaves it) and comes back the moment you return. At rest the panel uses (almost) no CPU.
 - Lumo asks After Effects for the selection less often while you work outside the panel (every 3 seconds instead of every second), and waits longer when After Effects is busy rendering or previewing, so it never interrupts it.
@@ -88,13 +95,11 @@ All notable changes to Lumo are documented here. The format follows [Keep a Chan
 
 ## [1.7.1] - 2026-12-05
 
-## [Unreleased]
 ### Changed
 - **Report a problem** can now send reports straight to the Lumo team with **Send to Lumo**.
 
 ## [1.7.0] - 2026-12-05
 
-## [Unreleased]
 ### Added
 - **Auto Captions** (new Captions tab): select one or more layers with speech, choose Auto Detect or Dutch, English, French, Spanish or German, and click **Generate Captions**. Lumo listens to the audio as it sounds in your comp — only the trimmed parts, with layer offsets, stretch, Time Remap and precomps taken into account — so the captions land at the right moments, also when the comp doesn’t start at 0:00. Correct the text in the preview, split a caption (button or Return) or merge two, then **Add to Timeline**: editable text layers, and one Undo removes them again.
 - Four caption styles: **Clean** (white with a soft shadow), **TikTok** (bold white with a black outline), **Word Highlight** (the word you hear lights up, using the real word timings, also after you correct a word) and **Pop** (each caption pops in). Choose font, size, colours, outline, position, max words and 1 or 2 lines.

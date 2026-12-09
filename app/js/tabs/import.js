@@ -1,4 +1,4 @@
-/* Lumo — Import tab: import media from a link straight into the timeline, and After Effects project files. */
+/* DPtoolkit — Import tab: import media from a link straight into the timeline, and After Effects project files. */
 (function () {
   "use strict";
   const L = window.Lumo;

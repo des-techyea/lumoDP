@@ -1,4 +1,4 @@
-/* Lumo — maths for the Motion tab: beat detection, speed ramps and shake/impact keyframes.
+/* DPtoolkit — maths for the Motion tab: beat detection, speed ramps and shake/impact keyframes.
    Everything here is pure and testable; the After Effects side only writes the keys it is given. */
 (function (root) {
   "use strict";

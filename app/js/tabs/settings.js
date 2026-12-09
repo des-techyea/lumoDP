@@ -1,4 +1,4 @@
-/* Lumo — Settings panel. */
+/* DPtoolkit — Settings panel. */
 (function () {
   "use strict";
   const L = window.Lumo;
@@ -121,8 +121,8 @@
       row("Overlay scaling", "How overlays fit the composition", sel("overlays.fit", [{ value: "cover", label: "Fill comp" }, { value: "contain", label: "Fit inside comp" }, { value: "stretch", label: "Stretch to comp" }])),
       row("Project panel folder for overlays", null, ovProj),
       row("Preset library", null, h("div", { class: "row" },
-        button({ icon: "download", label: "Export", class: "btn-sm", onClick: async () => { const d = L.dialogs.saveFile({ title: "Export preset library", name: "DPtoolkit Presets.lumolib", types: ["lumolib"] }); if (d) { const r = await L.library.exportLibrary(/\.lumolib$/i.test(d) ? d : d + ".lumolib"); toast(`Exported ${r.presets} presets.`, { type: "success" }); } } }),
-        button({ icon: "upload", label: "Import", class: "btn-sm", onClick: async () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import library", types: ["lumolib", "zip"] })[0]; if (f) { const r = await L.library.importLibrary(f, "merge"); toast(`Imported ${r.added} presets.`, { type: "success" }); } } }))));
+        button({ icon: "download", label: "Export", class: "btn-sm", onClick: async () => { const d = L.dialogs.saveFile({ title: "Export preset library", name: "DPtoolkit Presets.dplib", types: ["dplib"] }); if (d) { const r = await L.library.exportLibrary(/\.(dplib|lumolib)$/i.test(d) ? d : d + ".dplib"); toast(`Exported ${r.presets} presets.`, { type: "success" }); } } }),
+        button({ icon: "upload", label: "Import", class: "btn-sm", onClick: async () => { const f = L.dialogs.openFiles({ multiple: false, title: "Import library", types: ["dplib", "lumolib", "zip"] })[0]; if (f) { const r = await L.library.importLibrary(f, "merge"); toast(`Imported ${r.added} presets.`, { type: "success" }); } } }))));
   }
 
   function graphs() {

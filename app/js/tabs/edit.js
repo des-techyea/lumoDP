@@ -1,4 +1,4 @@
-/* Lumo — Edit tab: new layers, layer management, anchor point, bad frame detection. */
+/* DPtoolkit — Edit tab: new layers, layer management, anchor point, bad frame detection. */
 (function () {
   "use strict";
   const L = window.Lumo;

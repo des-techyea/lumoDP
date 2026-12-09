@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 overlays (light leaks, grain, dust, transitions) and project (.aep) import.
+ * DPtoolkit host engine \u2014 overlays (light leaks, grain, dust, transitions) and project (.aep) import.
  * ExtendScript (ES3): no Array.prototype.indexOf/map/forEach, no JSON, no String.trim.
  */
 (function () {

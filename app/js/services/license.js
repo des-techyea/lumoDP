@@ -1,10 +1,10 @@
-/* Lumo — license activation: lifetime DP- keys, one Mac at a time, server-signed activation stored
+/* DPtoolkit — license activation: lifetime DP- keys, one Mac at a time, server-signed activation stored
  * in ~/Library/Application Support/Lumo/license (outside the extension, so updates never touch it).
  *
  * Offline rules (the server decides the numbers; defaults shown):
  *  • Every activation is an Ed25519-signed token from the license server, bound to this Mac's hardware.
- *  • Lumo re-checks it in the background whenever the panel opens and every 6 hours while it's open.
- *  • If the server can't be reached, Lumo keeps working until 30 days after the last successful check.
+ *  • DPtoolkit re-checks it in the background whenever the panel opens and every 6 hours while it's open.
+ *  • If the server can't be reached, DPtoolkit keeps working until 30 days after the last successful check.
  *  • A reset or revocation takes effect at the next successful check; a Mac that stays offline keeps
  *    working until its 30 days run out, then asks to go online.
  * Licensing is switched off entirely until lumo.config.json has license.api and license.publicKey. */
@@ -188,7 +188,7 @@
     trial_ended: "Your DPtoolkit trial has ended. Enter a lifetime key to keep using DPtoolkit."
   };
 
-  /** Shows the activation screen over everything. Resolves once Lumo is active again. */
+  /** Shows the activation screen over everything. Resolves once DPtoolkit is active again. */
   function showGate(opts = {}) {
     if (gate) { if (opts.message) setNotice(opts.message); return new Promise((res) => { const prev = gateResolve; gateResolve = (v) => { if (prev) prev(v); res(v); }; }); }
     const { h, ico } = L.ui;
@@ -197,7 +197,7 @@
     const err = h("div", { class: "lg-error", role: "alert" });
     const notice = h("div", { class: "lg-notice" });
     const retry = h("button", { class: "btn lg-retry", type: "button" }, h("span", { class: "lbl" }, "Try again"));
-    // updates stay reachable while Lumo is locked, so a fix can always be installed from here
+    // updates stay reachable while DPtoolkit is locked, so a fix can always be installed from here
     const upd = h("button", { class: "btn lg-retry", type: "button" }, h("span", { class: "lbl" }, "Install update"));
     upd.hidden = true;
     const offUpd = L.bus.on("update:available", (info) => {
@@ -215,7 +215,7 @@
       "Your key is in the email from Payhip after your purchase, and in your Payhip library. It looks like DP-XXXX-XXXX-XXXX-XXXX." + supportLine());
     help.hidden = true;
     const card = h("div", { class: "lg-card", role: "dialog", "aria-modal": "true", "aria-label": "Activate DPtoolkit" },
-      h("div", { class: "lg-logo" }, ico("logo", 22)),
+      h("div", { class: "lg-logo" }, ico("logo", 46)),
       h("div", { class: "lg-title" }, "Activate DPtoolkit"),
       h("div", { class: "lg-sub" }, "Enter the license key from your purchase. You only need to do this once on this Mac."),
       notice,
@@ -283,13 +283,13 @@
   function schedule() {
     clearInterval(timer);
     const trial = !!evaluate().trial;
-    // trials are watched every 20 seconds so Lumo locks right when the trial ends
+    // trials are watched every 20 seconds so DPtoolkit locks right when the trial ends
     timer = setInterval(() => { const st = evaluate(); if (st.state === "active" && st.needsRefresh) refresh(); else if (st.state !== "active" && st.state !== "disabled" && !gate) ensure(); }, trial ? 20 * 1000 : 15 * 60 * 1000);
     if (timer && timer.unref) timer.unref();
   }
   L.bus.on("license:ended", (r) => { if (!gate) showGate({ message: r.message }); });
 
-  /** Called once at start-up. Resolves when Lumo may be used. */
+  /** Called once at start-up. Resolves when DPtoolkit may be used. */
   async function ensure() {
     if (!enabled) return { state: "disabled" };
     let st = evaluate();

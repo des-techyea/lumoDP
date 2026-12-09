@@ -1,4 +1,4 @@
-/* Lumo — Report a problem. Collects what's needed to see what went wrong (versions, comp settings,
+/* DPtoolkit — Report a problem. Collects what's needed to see what went wrong (versions, comp settings,
    DPtoolkit settings, the panel's recent log) — never the licence key and nothing from the user's files —
    and sends it to the DPtoolkit team's Discord channel (webhook in lumo.config.json → report.webhook),
    or saves it as a text file the user can send themselves. */
@@ -44,7 +44,7 @@
     try { for (const n of ["ffmpeg", "ffprobe", "ytdlp"]) { const v = await L.tools.version(n); tools.push(`${n}: ${v ? v.version || "found" : "not installed"}`); } } catch (e) {}
     try { const c = L.captions && L.captions.status(); if (c) tools.push(`whisper.cpp: ${c.whisper ? "installed" : "not installed"}, model ${c.model}${c.models[c.model] ? "" : " (not downloaded)"}`); } catch (e) {}
     let licence = "not used";
-    try { if (L.license && L.license.enabled) { const i = L.license.info && L.license.info(); licence = i && (i.active || i.valid || i.status === "active") ? "activated" : "not activated"; } } catch (e) {}
+    try { if (L.license && L.license.enabled) { const i = L.license.info && L.license.info(); licence = i.state === "active" ? (i.trial ? "trial" : "activated") : `not activated (${i.state})`; } } catch (e) {}
     const cpu = (os.cpus() || [])[0];
     const lines = [
       "DPTOOLKIT PROBLEM REPORT",
@@ -92,7 +92,7 @@
       const json = JSON.stringify({ username: "DPtoolkit Reports", content, allowed_mentions: { parse: [] } });
       const body = Buffer.concat([
         Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n${json}\r\n`),
-        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="files[0]"; filename="lumo-report.txt"\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n`),
+        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="files[0]"; filename="dptoolkit-report.txt"\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n`),
         Buffer.from(report, "utf8"),
         Buffer.from(`\r\n--${boundary}--\r\n`)
       ]);

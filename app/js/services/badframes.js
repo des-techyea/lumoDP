@@ -1,4 +1,4 @@
-/* Lumo — bad frame detection with real frame analysis (FFmpeg: per-frame checksum, luma/chroma stats,
+/* DPtoolkit — bad frame detection with real frame analysis (FFmpeg: per-frame checksum, luma/chroma stats,
    scene-difference score and decoder errors). Results are reported; footage is never modified. */
 (function () {
   "use strict";

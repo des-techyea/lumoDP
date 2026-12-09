@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 graph (temporal easing) application and reading.
+ * DPtoolkit host engine \u2014 graph (temporal easing) application and reading.
  *
  * A normalized curve cubic-bezier(x1, y1, x2, y2) on a segment between keys k and k+1 maps to
  * After Effects temporal ease exactly:

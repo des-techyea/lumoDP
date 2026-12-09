@@ -7,8 +7,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { release } from "./changelog.mjs";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(import.meta.dirname, "..");
 const pkgFile = path.join(ROOT, "package.json"), cfgFile = path.join(ROOT, "lumo.config.json"), clFile = path.join(ROOT, "CHANGELOG.md");
 const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
 const arg = process.argv[2];
@@ -23,12 +24,9 @@ const bump = (v, kind) => {
 const prev = pkg.version;
 const next = bump(prev, arg);
 
-let cl = fs.readFileSync(clFile, "utf8");
-const m = cl.match(/## \[Unreleased\]\s*\n([\s\S]*?)(?=\n## |\s*$)/);
-const body = m ? m[1].trim() : "";
-if (!body) { console.error("CHANGELOG.md has no entries under ## [Unreleased]. Describe the changes first."); process.exit(1); }
-const date = new Date().toISOString().slice(0, 10);
-cl = cl.replace(/## \[Unreleased\]\s*\n[\s\S]*?(?=\n## |\s*$)/, `## [Unreleased]\n\n## [${next}] - ${date}\n\n${body}\n`);
+let cl;
+try { cl = release(fs.readFileSync(clFile, "utf8"), next, new Date().toISOString().slice(0, 10)); }
+catch (e) { console.error(e.message); process.exit(1); }
 fs.writeFileSync(clFile, cl);
 
 pkg.version = next;

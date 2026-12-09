@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(import.meta.dirname, "..");
 const dirs = [path.join(root, "app/jsx"), path.join(root, "shell")];
 const rules = [
   [/\b(let|const)\s+[A-Za-z_$]/, "let/const are not ES3"],

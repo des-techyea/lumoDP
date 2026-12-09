@@ -1,6 +1,6 @@
 # One-time GitHub setup
 
-After this, every release is: *describe the change → bump → tag → push*. GitHub Actions tests, builds, signs and publishes; every installed copy of Lumo then shows **Update available**.
+After this, every release is: *describe the change → bump → tag → push*. GitHub Actions tests, builds, signs and publishes; every installed copy of DPtoolkit then shows **Update available**.
 
 ## 1. Create the repository
 1. On github.com click **New repository**, name it e.g. `lumo-toolkit`.
@@ -11,7 +11,7 @@ After this, every release is: *describe the change → bump → tag → push*. G
    cd lumo
    git init -b main
    git add .
-   git commit -m "Lumo 1.0.0"
+   git commit -m "DPtoolkit 1.0.0"
    git remote add origin https://github.com/<you>/lumo-toolkit.git
    git push -u origin main
    ```
@@ -31,7 +31,7 @@ Then store `lumo-signing-key.pem` somewhere safe and offline (a password manager
 **Settings › Actions › General › Workflow permissions** → select **Read and write permissions** → Save.
 (The workflow also declares `contents: write`, which is all it needs.)
 
-## 4. Point Lumo at the repository
+## 4. Point DPtoolkit at the repository
 - **4a — public source repo:** nothing to do. The release workflow bakes `GITHUB_REPOSITORY` into each build. For the copy you install from this delivery (built locally, no repo known yet), open **Settings › Updates › Update source** in the panel and enter `<you>/lumo-toolkit` once.
 - **4b — private source + public release repo:** create the public repo `lumo-releases` (with a README so it isn't empty). In the *private* repo add:
   - Variable `RELEASE_REPO` = `<you>/lumo-releases` (Settings › Secrets and variables › Actions › Variables)

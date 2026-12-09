@@ -1,5 +1,5 @@
 /*
- * Lumo host engine - Motion tab: titles, shake/zoom punch/flash, speed ramps, beat markers, reframe.
+ * DPtoolkit host engine - Motion tab: titles, shake/zoom punch/flash, speed ramps, beat markers, reframe.
  * The panel computes every keyframe; this file only writes them. ExtendScript (ES3), ASCII only.
  */
 (function () {

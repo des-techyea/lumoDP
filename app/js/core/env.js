@@ -1,4 +1,4 @@
-/* Lumo — environment: Node access, paths, files, logging, preferences, events, processes, HTTP. */
+/* DPtoolkit — environment: Node access, paths, files, logging, preferences, events, processes, HTTP. */
 (function () {
   "use strict";
   const B = window.LUMO_BOOT;

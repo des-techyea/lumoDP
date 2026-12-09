@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 preset application with automatic stretching.
+ * DPtoolkit host engine \u2014 preset application with automatic stretching.
  *
  * How it works (per selected layer, all inside ONE undo group):
  *  1. If the layer already has keyframes, the preset is first applied to a temporary duplicate

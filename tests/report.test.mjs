@@ -64,10 +64,22 @@ test("send posts a message and the report file to the webhook", { timeout: 20000
     assert.match(json.content, /Problem report.*DPtoolkit 1\.7\.0/);
     assert.match(json.content, /Generate did nothing/);
     assert.deepEqual(json.allowed_mentions, { parse: [] });
-    assert.match(got[0].body, /filename="lumo-report.txt"[\s\S]*DPTOOLKIT PROBLEM REPORT/);
+    assert.match(got[0].body, /filename="dptoolkit-report.txt"[\s\S]*DPTOOLKIT PROBLEM REPORT/);
     await assert.rejects(L.report.send({ text: "again" }), /Wait a minute/);
   } finally {
     if (prev === undefined) delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; else process.env.NODE_TLS_REJECT_UNAUTHORIZED = prev;
     server.close();
+  }
+});
+
+test("the report shows the real licence state", async () => {
+  const L = panel({});
+  for (const [info, line] of [
+    [{ state: "active", trial: false }, "Licence: activated"],
+    [{ state: "active", trial: true }, "Licence: trial"],
+    [{ state: "expired", trial: false }, "Licence: not activated (expired)"]
+  ]) {
+    L.license = { enabled: true, info: () => info };
+    assert.ok((await L.report.build({ text: "x" })).split("\n").includes(line), line);
   }
 });

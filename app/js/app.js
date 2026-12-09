@@ -1,4 +1,4 @@
-/* Lumo — application shell: navigation, theming, status bar, selection polling, update notifications. */
+/* DPtoolkit — application shell: navigation, theming, status bar, selection polling, update notifications. */
 (function () {
   "use strict";
   const L = window.Lumo;
@@ -55,7 +55,7 @@
       tabBtns[t.id] = b;
     }
     const settingsBtn = button({ icon: "settings", kind: "ghost", tip: "Settings", onClick: () => L.settings.open() });
-    const top = h("header", { class: "topbar" }, h("div", { class: "brand", tip: "DPtoolkit" }, ico("logo", 16)), tabs, settingsBtn);
+    const top = h("header", { class: "topbar" }, h("div", { class: "brand", tip: "DPtoolkit" }, ico("logo", 26)), tabs, settingsBtn);
     const main = h("main", { class: "main" });
     for (const t of TABS) { views[t.id] = h("div", { class: "view", id: "view-" + t.id, role: "tabpanel" }); main.appendChild(views[t.id]); }
     statusDot = h("span", { class: "sb-dot" });

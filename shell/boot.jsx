@@ -1,4 +1,4 @@
-/* Lumo shell host script. Loaded by After Effects when the panel opens.
+/* DPtoolkit shell host script. Loaded by After Effects when the panel opens.
    The real host engine lives in the versioned payload and is loaded by the panel with LumoBoot.load(). */
 var LumoBoot = LumoBoot || {};
 LumoBoot.load = function (files) {

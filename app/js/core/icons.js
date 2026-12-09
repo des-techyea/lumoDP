@@ -1,4 +1,4 @@
-/* Lumo — original icon set. 20×20 grid, 1.5 px strokes, round joins. */
+/* DPtoolkit — original icon set. 20×20 grid, 1.5 px strokes, round joins. */
 (function () {
   "use strict";
   const P = {
@@ -103,7 +103,7 @@
     globe: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 3 4.5 3 7s-1 4.8-3 7c-2-2.2-3-4.5-3-7s1-4.8 3-7Z"/>',
     sun: '<circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M17.5 10h-1.8M4.3 10H2.5M15.3 4.7 14 6M6 14l-1.3 1.3M15.3 15.3 14 14M6 6 4.7 4.7"/>',
     moon: '<path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z"/>',
-    logo: '<path d="M4 15.5C7 15.5 8 4.5 16 4.5" stroke-width="2.2"/><circle cx="4" cy="15.5" r="2" class="fill"/><circle cx="16" cy="4.5" r="2" class="fill"/>'
+    logo: '<path fill="#fff" stroke="none" fill-rule="evenodd" d="M4.1 7.9H7.8C9.1 7.9 9.9 8.7 9.9 10S9.1 12.1 7.8 12.1H4.1ZM5.8 9.2V10.8H7.6C8.1 10.8 8.35 10.5 8.35 10S8.1 9.2 7.6 9.2ZM10.3 7.9H14.2C15.3 7.9 15.9 8.5 15.9 9.5S15.3 11.1 14.2 11.1H11.9V12.1H10.3ZM11.9 9.2V10H14C14.3 10 14.45 9.85 14.45 9.6S14.3 9.2 14 9.2Z"/>'
   };
 
   function icon(name, size) {

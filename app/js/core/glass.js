@@ -1,4 +1,4 @@
-/* Lumo — Liquid Glass interactions and motion preferences.
+/* DPtoolkit — Liquid Glass interactions and motion preferences.
    - L.motion: one place that decides whether anything may move (the "Animations" setting and
      macOS "Reduce motion" both switch movement off).
    - A soft light that follows the pointer across glass controls and panes, brighter while pressed.

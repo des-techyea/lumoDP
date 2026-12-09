@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 media import, timeline placement and bad-frame markers.
+ * DPtoolkit host engine \u2014 media import, timeline placement and bad-frame markers.
  */
 (function () {
   var H = LumoHost, U = H.util, F = H.fns;
@@ -13,7 +13,7 @@
   }
 
   /**
-   * a = { path, folder: "Lumo Imports", place: true, name }
+   * a = { path, folder: "DPtoolkit Imports", place: true, name }
    * Imports a file into the Project panel and, when a composition is active, places it at the CTI
    * directly above the selected layer (or at the top).
    */

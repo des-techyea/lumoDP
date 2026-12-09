@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lumo update helper — replaces the extension shell folder AFTER After Effects has quit.
+# DPtoolkit update helper — replaces the extension shell folder AFTER After Effects has quit.
 # It never closes After Effects and never touches projects. Usage:
 #   lumo-update-helper.sh <staged-shell-dir> <installed-extension-dir> <backup-dir> <log-file>
 STAGED="$1"; DEST="$2"; BACKUP="$3"; LOG="$4"

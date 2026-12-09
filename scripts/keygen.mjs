@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(import.meta.dirname, "..");
 const out = path.resolve(process.argv[2] || os.homedir(), "lumo-signing-key.pem");
 if (fs.existsSync(out)) { console.error(`${out} already exists — refusing to overwrite.`); process.exit(1); }
 if (out.startsWith(ROOT + path.sep)) { console.error("Write the private key outside the repository."); process.exit(1); }

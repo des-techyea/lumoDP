@@ -117,7 +117,7 @@ test("clear errors for refused and missing files; cancel cleans up", { skip: !HA
 
 test("bad frames: finds the planted black, frozen, duplicate and corrupt frames only", { skip: !HAS_FFMPEG }, async () => {
   const { L } = panel();
-  const r = await L.badframes.analyze(path.join(path.dirname(new URL(import.meta.url).pathname), "fixtures/bad.mp4"), { sensitivity: 50 }).promise;
+  const r = await L.badframes.analyze(path.join(import.meta.dirname, "fixtures/bad.mp4"), { sensitivity: 50 }).promise;
   const got = plain(r.results.map((x) => `${x.type}@${x.n}`));
   assert.deepEqual(got, ["black@30", "frozen@66", "corrupt@96", "duplicate@113", "duplicate@114"]);
   assert.equal(r.results.find((x) => x.type === "black").frames, 6);

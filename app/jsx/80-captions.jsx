@@ -1,5 +1,5 @@
 /*
- * Lumo host engine - Auto Captions.
+ * DPtoolkit host engine - Auto Captions.
  * captionsSources: describes how the selected layers sound in the comp (which file, which part, how
  *   comp time maps to source time through trims, offsets, stretch, Time Remap and precomps).
  *   The panel decodes and transcribes; this file never touches audio.
@@ -155,7 +155,7 @@
     }
     return out;
   }
-  /** How many captions Lumo made earlier for this selection (key from captionsSources). */
+  /** How many captions DPtoolkit made earlier for this selection (key from captionsSources). */
   F.captionsCount = function (a) {
     var comp = H.comp(false);
     return { count: comp ? tagged(comp, a.key || "").length : 0 };

@@ -1,4 +1,4 @@
-/* Lumo — Auto Captions service: whisper.cpp setup (program + model), comp audio, transcription.
+/* DPtoolkit — Auto Captions service: whisper.cpp setup (program + model), comp audio, transcription.
    Everything runs on this Mac. Audio never leaves it. */
 (function () {
   "use strict";

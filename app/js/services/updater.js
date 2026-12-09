@@ -1,5 +1,5 @@
 /*
- * Lumo — secure automatic updates from GitHub Releases.
+ * DPtoolkit — secure automatic updates from GitHub Releases.
  *
  *  check   : GET /repos/{repo}/releases/latest → download update-manifest.json + .sig
  *            → verify Ed25519 signature with the public key(s) built into this version

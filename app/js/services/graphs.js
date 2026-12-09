@@ -1,4 +1,4 @@
-/* Lumo — bezier maths + graph library (built-in and custom easing curves). */
+/* DPtoolkit — bezier maths + graph library (built-in and custom easing curves). */
 (function (root) {
   "use strict";
 

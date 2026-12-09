@@ -1,4 +1,4 @@
-/* Lumo — Graphs tab: interactive bezier editor + graph preset library applied to real AE keyframes. */
+/* DPtoolkit — Graphs tab: interactive bezier editor + graph preset library applied to real AE keyframes. */
 (function () {
   "use strict";
   const L = window.Lumo;

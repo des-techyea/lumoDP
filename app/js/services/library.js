@@ -1,4 +1,4 @@
-/* Lumo — preset library: persistent folders/categories, presets, favorites, previews, import/export. */
+/* DPtoolkit — preset library: persistent folders/categories, presets, favorites, previews, import/export. */
 (function () {
   "use strict";
   const L = window.Lumo;
@@ -262,7 +262,7 @@
     if (!newRoot) return;
     const target = path.join(newRoot, "DPtoolkit Presets");
     if (fsx.exists(path.join(target, "library.json"))) throw new Error("That folder already contains a DPtoolkit library.");
-    // Overlays can be gigabytes: they stay where they are and Lumo keeps pointing at them.
+    // Overlays can be gigabytes: they stay where they are and DPtoolkit keeps pointing at them.
     const ovOld = path.join(root, "Overlays");
     const pinOverlays = !L.store.get("overlays.folder") && fsx.exists(ovOld);
     if (pinOverlays) L.store.set("overlays.folder", ovOld);

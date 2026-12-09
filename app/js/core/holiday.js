@@ -1,4 +1,4 @@
-/* Lumo — seasonal Christmas theme: snowfall, festive colours, twinkling lights, a little hat and a snowman.
+/* DPtoolkit — seasonal Christmas theme: snowfall, festive colours, twinkling lights, a little hat and a snowman.
    Fully reversible: turning it off restores the accent colour that was set before. */
 (function () {
   "use strict";

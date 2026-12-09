@@ -12,8 +12,9 @@ import path from "node:path";
 import crypto from "node:crypto";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
+import { section } from "./changelog.mjs";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(ROOT, "dist");
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "lumo.config.json"), "utf8"));
@@ -48,12 +49,6 @@ function zipDir(cwd, what, out) {
   rm(out);
   execFileSync("zip", ["-r", "-X", "-q", "-y", out, what], { cwd, stdio: "inherit" });
   return out;
-}
-function changelogSection(v) {
-  const text = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
-  const re = new RegExp(`^## \\[?${v.replace(/\./g, "\\.")}\\]?[^\\n]*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, "m");
-  const m = text.match(re);
-  return m ? m[1].trim() : "";
 }
 
 // ---------------------------------------------------------------- checks
@@ -118,7 +113,7 @@ const shellZip = zipDir(path.join(DIST, "extension"), cfg.bundleId, path.join(RE
 log("installer", path.relative(ROOT, installerZip));
 
 // ---------------------------------------------------------------- signed update manifest
-const notes = changelogSection(VERSION);
+const notes = section(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"), VERSION);
 const um = {
   schema: 1, name: cfg.name, bundleId: cfg.bundleId, version: VERSION, released: new Date().toISOString(), notes,
   payload: { asset: path.basename(payloadZip), sha256: sha256(payloadZip), size: fs.statSync(payloadZip).size },
@@ -143,5 +138,5 @@ if (keyPem) {
   log("update manifest NOT signed (no LUMO_SIGNING_KEY) — fine for local builds, not for releases");
 }
 
-console.log(`\nBuilt Lumo ${VERSION}${REPO ? ` (updates from ${REPO})` : " (no update repository configured)"}`);
+console.log(`\nBuilt DPtoolkit ${VERSION}${REPO ? ` (updates from ${REPO})` : " (no update repository configured)"}`);
 for (const f of fs.readdirSync(REL)) console.log("  dist/release/" + f, `${(fs.statSync(path.join(REL, f)).size / 1024).toFixed(0)} KB`);

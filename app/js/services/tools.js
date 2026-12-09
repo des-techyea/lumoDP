@@ -1,4 +1,4 @@
-/* Lumo — external tools (FFmpeg, FFprobe, yt-dlp): discovery, versions and one-click verified installs. */
+/* DPtoolkit — external tools (FFmpeg, FFprobe, yt-dlp): discovery, versions and one-click verified installs. */
 (function () {
   "use strict";
   const L = window.Lumo;

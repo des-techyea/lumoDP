@@ -1,4 +1,4 @@
-/* Lumo — overlays: videos and images (light leaks, film grain, dust, transitions) that live in a real
+/* DPtoolkit — overlays: videos and images (light leaks, film grain, dust, transitions) that live in a real
    folder on disk. DPtoolkit scans the folder, guesses the right blend mode from folder and file names,
    makes preview thumbnails and adds an overlay above the selected layer at the playhead.
 

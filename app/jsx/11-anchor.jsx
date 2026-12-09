@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 Anchor point controller.
+ * DPtoolkit host engine \u2014 Anchor point controller.
  * Moves the anchor to one of 9 positions of the layer's bounds without moving the layer.
  * The compensating position is computed by After Effects itself (toWorld/fromWorld through a
  * temporary expression), so scale, rotation, orientation, 3D and parenting are all honoured.

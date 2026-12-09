@@ -1,4 +1,4 @@
-/* Lumo — media import: link detection, retrieval (yt-dlp or direct HTTP), conversion, timeline placement. */
+/* DPtoolkit — media import: link detection, retrieval (yt-dlp or direct HTTP), conversion, timeline placement. */
 (function () {
   "use strict";
   const L = window.Lumo;

@@ -1,4 +1,4 @@
-/* Lumo — Auto Captions core: whisper.cpp output → words → caption blocks, plus the editing helpers
+/* DPtoolkit — Auto Captions core: whisper.cpp output → words → caption blocks, plus the editing helpers
    (keep real word timestamps when a caption is corrected, split, merge, re-split).
    Pure JavaScript, no DOM and no Node APIs, so it runs in the panel and in tests. */
 (function (root) {

@@ -1,5 +1,5 @@
 /*
- * Lumo host engine - workflow: precompose & trim, trim comp to selection, batch render, project organize.
+ * DPtoolkit host engine - workflow: precompose & trim, trim comp to selection, batch render, project organize.
  * ExtendScript (ES3), ASCII only. Project organize only moves items into folders; it never deletes anything.
  */
 (function () {

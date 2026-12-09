@@ -1,5 +1,5 @@
 /*
- * Lumo shell bootstrap.
+ * DPtoolkit shell bootstrap.
  * Chooses which payload version to run (built-in or an installed update), loads its styles
  * and scripts, and offers a safe fallback screen if the payload fails to start.
  * This file is intentionally small and stable: it is only replaced by a "shell update".

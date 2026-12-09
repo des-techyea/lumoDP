@@ -1,4 +1,4 @@
-/* Lumo — Presets tab: library browser, one-click apply with automatic stretching, overlays. */
+/* DPtoolkit — Presets tab: library browser, one-click apply with automatic stretching, overlays. */
 (function () {
   "use strict";
   const L = window.Lumo;
@@ -133,13 +133,13 @@
     render();
   }
   async function exportLib() {
-    const dest = L.dialogs.saveFile({ title: "Export preset library", name: `DPtoolkit Presets ${new Date().toISOString().slice(0, 10)}.lumolib`, types: ["lumolib"] });
+    const dest = L.dialogs.saveFile({ title: "Export preset library", name: `DPtoolkit Presets ${new Date().toISOString().slice(0, 10)}.dplib`, types: ["dplib"] });
     if (!dest) return;
-    const r = await lib().exportLibrary(/\.lumolib$/i.test(dest) ? dest : dest + ".lumolib");
+    const r = await lib().exportLibrary(/\.(dplib|lumolib)$/i.test(dest) ? dest : dest + ".dplib");
     toast(`Exported ${r.presets} presets.`, { type: "success", action: { label: "Show in Finder", fn: () => L.revealPath(r.file) } });
   }
   async function importLib() {
-    const f = L.dialogs.openFiles({ multiple: false, title: "Import a DPtoolkit preset library", types: ["lumolib", "zip"] })[0];
+    const f = L.dialogs.openFiles({ multiple: false, title: "Import a DPtoolkit preset library", types: ["dplib", "lumolib", "zip"] })[0];
     if (!f) return;
     const mode = await dialog({ title: "Import library", icon: "upload", body: "Add the presets to your library, or replace your whole library? (Replacing keeps a backup.)", actions: [
       { label: "Cancel", value: null }, { label: "Replace library", danger: true, value: "replace" }, { label: "Add to library", primary: true, value: "merge" }] });

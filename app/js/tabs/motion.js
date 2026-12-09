@@ -1,4 +1,4 @@
-/* Lumo — Motion tab: animated titles & subtitles, shake / zoom punch / flash, speed ramps,
+/* DPtoolkit — Motion tab: animated titles & subtitles, shake / zoom punch / flash, speed ramps,
    beat markers and one-click reframing to 9:16, 1:1, 4:5 and 16:9. */
 (function () {
   "use strict";

@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 Quick Edit toolkit (new layers + layer management).
+ * DPtoolkit host engine \u2014 Quick Edit toolkit (new layers + layer management).
  */
 (function () {
   var H = LumoHost, U = H.util, F = H.fns;

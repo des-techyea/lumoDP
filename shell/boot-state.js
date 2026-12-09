@@ -1,5 +1,5 @@
 /*
- * Lumo boot state machine (pure logic, no I/O) — shared by the panel shell and the unit tests.
+ * DPtoolkit boot state machine (pure logic, no I/O) — shared by the panel shell and the unit tests.
  *
  * The installed extension folder (the "shell") contains a built-in payload. Updates are
  * downloaded into the user data folder as versioned payloads. On every panel start the

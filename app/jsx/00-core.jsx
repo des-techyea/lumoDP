@@ -1,5 +1,5 @@
 /*
- * Lumo host engine \u2014 core.
+ * DPtoolkit host engine \u2014 core.
  * ExtendScript (ES3). No Array.prototype.indexOf/map/forEach, no JSON, no String.trim.
  * Every public function is registered in LumoHost.fns and called from the panel through
  * LumoHost.run(name, argsObjectLiteral), which always returns a JSON string:

@@ -1,4 +1,4 @@
-/* Lumo — UI kit: DOM helper, buttons, tooltips, toasts, dialogs, menus, progress, form controls. */
+/* DPtoolkit — UI kit: DOM helper, buttons, tooltips, toasts, dialogs, menus, progress, form controls. */
 (function () {
   "use strict";
   const L = window.Lumo;

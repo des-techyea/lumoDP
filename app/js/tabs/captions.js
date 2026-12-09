@@ -1,4 +1,4 @@
-/* Lumo — Captions tab: select audio layers → Generate → correct, split or merge in the preview → Add to Timeline. */
+/* DPtoolkit — Captions tab: select audio layers → Generate → correct, split or merge in the preview → Add to Timeline. */
 (function () {
   "use strict";
   const L = window.Lumo;
