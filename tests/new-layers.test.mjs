@@ -78,3 +78,17 @@ test("Null without a selection: nothing gets linked", () => {
   assert.equal(r.data.linked, 0);
   assert.equal(other.parent, null);
 });
+
+test("Adjust takes the length of the selected clip, also when the clip is reversed", () => {
+  for (const [inPoint, outPoint] of [[2, 8], [8, 2]]) {
+    const { env, comp } = setup();
+    const clip = comp.addLayer("Clip", { inPoint, outPoint });
+    clip.selected = true;
+    const r = env.call("newLayer", { kind: "adjustment" });
+    assert.equal(r.ok, true, r.error);
+    const l = comp.layers.find((x) => x.name === r.data.name);
+    assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
+    assert.equal(r.data.clips, 1);
+    assert.equal(r.data.length, 6);
+  }
+});
