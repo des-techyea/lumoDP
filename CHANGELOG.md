@@ -4,6 +4,13 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-10
+
+### Fixed
+- **Adjust** (also Solid, Null, Text, Shape) takes the length of the selected clip, including reversed clips. The message says where the length came from.
+- A saved **Twixtor** choice no longer disappears after reopening the panel.
+- **Captions:** deleting all text of a line and pressing Return no longer splits or merges the wrong line.
+
 ## [1.11.0] - 2026-12-09
 
 ### Changed
