@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-10
+
+### Added
+- **Apple-style animations:** a new tab glides in from the side of its tab and its sections follow one after another, sections fold open and closed smoothly, switches stretch like on iPhone, Settings slides in like a sheet, and messages open over a frosted background. Turn them off in Settings › Appearance › Animations (macOS "Reduce motion" is respected too).
+
 ## [1.11.2] - 2026-12-10
 
 ### Changed

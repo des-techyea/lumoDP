@@ -288,6 +288,27 @@
     };
     return el;
   }
+  /** Collapse or expand a section; the body's height glides with a soft spring (Apple-style), unless motion is reduced. */
+  function foldSection(el) {
+    const body = el.querySelector(":scope > .section-body");
+    const willClose = !el.classList.contains("collapsed");
+    if (!body || !body.animate || (L.motion && L.motion.reduced())) { el.classList.toggle("collapsed", willClose); return; }
+    if (body._fold) { body._fold.cancel(); body._fold = null; }
+    el.classList.remove("collapsed");
+    const h = body.scrollHeight;
+    const open = [{ height: "0px", opacity: 0, transform: "translateY(-4px)" }, { height: h + "px", opacity: 1, transform: "none" }];
+    body.style.overflow = "hidden";
+    const a = body.animate(willClose ? open.slice().reverse() : open, { duration: willClose ? 240 : 420, easing: willClose ? "cubic-bezier(.4, 0, .2, 1)" : "cubic-bezier(.22, 1.12, .36, 1)" });
+    body._fold = a;
+    if (willClose) el.classList.add("collapsing");
+    // the final state is committed by a timer as well, so it never hangs if the animation's end event is skipped
+    let done = false;
+    const finish = () => { if (done) return; done = true; clearTimeout(t); body.style.overflow = ""; if (body._fold === a) body._fold = null; el.classList.remove("collapsing"); el.classList.toggle("collapsed", willClose); };
+    const t = setTimeout(finish, (willClose ? 240 : 420) + 60);
+    a.onfinish = finish;
+    a.oncancel = () => { done = true; clearTimeout(t); body.style.overflow = ""; el.classList.remove("collapsing"); };
+  }
+
   function section(title, o = {}, ...children) {
     const head = h("div", { class: "section-head" }, h("div", { class: "section-title" }, o.icon ? ico(o.icon, 13) : null, title), o.actions ? h("div", { class: "section-actions" }, o.actions) : null);
     const body = h("div", { class: "section-body" }, children);
@@ -296,7 +317,7 @@
       const key = "ui.collapsed." + o.collapsible;
       if (L.store.get(key)) el.classList.add("collapsed");
       head.classList.add("clickable");
-      head.addEventListener("click", (e) => { if (e.target.closest(".section-actions")) return; el.classList.toggle("collapsed"); L.store.set(key, el.classList.contains("collapsed")); });
+      head.addEventListener("click", (e) => { if (e.target.closest(".section-actions")) return; foldSection(el); L.store.set(key, el.classList.contains("collapsed")); });
       head.insertBefore(ico("chevronDown", 12), head.firstChild).classList.add("chev");
     }
     el.body = body;

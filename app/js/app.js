@@ -110,6 +110,18 @@
     ], { duration: 620 });
   }
 
+  /* Apple-style page change: the page glides in from the side of its tab and settles with a soft
+     spring, then its first sections follow one after another. Only transform and opacity move. */
+  function arrive(view, dir) {
+    if (!view.animate || (L.motion && L.motion.reduced())) return;
+    const spring = "cubic-bezier(.22, 1.2, .36, 1)";
+    try { view.animate([{ transform: `translateX(${dir * 18}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 460, easing: spring }); } catch (e) {}
+    const kids = Array.prototype.slice.call(view.children, 0, 8);
+    kids.forEach((k, i) => {
+      try { k.animate([{ transform: "translateY(10px) scale(.985)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, delay: 40 + i * 38, easing: spring, fill: "backwards" }); } catch (e) {}
+    });
+  }
+
   const mounted = {};
   function show(id) {
     if (!views[id]) id = "edit";
@@ -118,9 +130,11 @@
       mounted[id] = true;
     }
     const changed = current !== null && current !== id;
+    const prev = current;
     current = id;
     for (const t of TABS) { views[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].classList.toggle("on", t.id === id); tabBtns[t.id].setAttribute("aria-selected", String(t.id === id)); }
     moveIndicator(changed);
+    if (changed) arrive(views[id], TABS.findIndex((t) => t.id === id) > TABS.findIndex((t) => t.id === prev) ? 1 : -1);
     if (changed && L.perfNote) { const t = performance.now(); requestAnimationFrame(() => setTimeout(() => { const d = performance.now() - t; if (d > 150) L.perfNote(`opening the ${id} tab`, d); }, 0)); }
     L.store.set("lastTab", id);
     if (L.tabs[id] && L.tabs[id].onShow) L.tabs[id].onShow();

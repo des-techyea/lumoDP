@@ -962,3 +962,22 @@ body.fx-lite .xmas-lights i { animation: none; }
 /* Panes that are scrolled out of view are not laid out, styled or painted until they come close
    (the Edit tab is long: this keeps switching to it and moving over it light). */
 .view > .section { content-visibility: auto; contain-intrinsic-size: auto 220px; }
+
+/* ============================================================ Apple-style motion
+   Springs that settle softly, iOS switches, a sheet-like settings page and a deeper frosted backdrop.
+   Everything here stops when "Animations" is off or macOS "Reduce motion" is on. */
+.section.collapsing .chev { transform: rotate(-90deg); }
+.switch { transition: background 260ms var(--ease), box-shadow 260ms var(--ease); }
+.switch .knob { transition: transform 460ms var(--spring-soft), width 260ms var(--spring-soft), box-shadow 200ms var(--ease); }
+.switch:active .knob { width: 19px; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.switch.on:active .knob { transform: translateX(9px); }
+.switch.on { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .14); }
+.settings { transition: transform 520ms var(--spring-soft); }
+.settings:not(.open) { transition-duration: 320ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.dialog-back { transition: background 260ms var(--ease), backdrop-filter 260ms var(--ease); }
+.dialog-back.in { backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); }
+.dialog { animation: dpSheet 520ms var(--spring-soft) both; }
+@keyframes dpSheet { from { opacity: 0; transform: scale(.92) translateY(10px); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.chev { transition: transform 380ms var(--spring-soft); }
+body.reduce-motion .switch .knob, body.reduce-motion .switch, body.reduce-motion .chev, body.reduce-motion .dialog-back { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .switch .knob, .settings, .chev, .dialog-back { transition: none !important; } .dialog { animation: none !important; } }
