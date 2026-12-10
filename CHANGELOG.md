@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-10
+
+### Fixed
+- Clicking a tab (like **Graphs**) while Settings is open now closes Settings and opens that tab.
+
 ## [1.12.0] - 2026-12-10
 
 ### Added

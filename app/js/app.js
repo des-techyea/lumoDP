@@ -50,7 +50,7 @@
     const tabs = h("nav", { class: "tabs", role: "tablist" }, ind);
     for (const t of TABS) {
       const b = h("button", { class: "tab", role: "tab", type: "button", tip: t.label, "aria-label": t.label }, ico(t.icon, 15), h("span", { class: "lbl" }, t.label));
-      b.addEventListener("click", () => show(t.id));
+      b.addEventListener("click", () => { if (L.settings) L.settings.close(); show(t.id); });
       tabs.appendChild(b);
       tabBtns[t.id] = b;
     }
