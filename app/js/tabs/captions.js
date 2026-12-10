@@ -239,7 +239,16 @@
         }
         S.set("captions.preset", nv);
       }, { tip: "Your own preset (.ffx) is put on every caption automatically, starting where each caption starts. Add presets in the Presets tab." });
-      L.ui.clear(wrap).append(h("label", null, "Animation preset"), sel);
+      const imp = button({ icon: "upload", label: "Import preset", class: "btn-sm", tip: "Add your own .ffx presets. They are saved in DPtoolkit (Presets tab) and the first one is chosen for the captions.", onClick: () => {
+        const files = L.dialogs.openFiles({ multiple: true, title: "Import animation presets (.ffx)", types: ["ffx"] });
+        if (!files.length) return;
+        if (!L.library.data) L.library.load();
+        let first = null, n = 0;
+        for (const f of files) { try { const it = L.library.importFile(f); if (!first) first = it; n++; } catch (e) { toast(e.message, { type: "warning" }); } }
+        if (first) { S.set("captions.preset", "lib:" + first.id); toast(`Imported ${n} preset${n === 1 ? "" : "s"}. “${first.name}” is now used for the captions.`, { type: "success" }); L.bus && L.bus.emit && L.bus.emit("library:changed"); }
+        draw();
+      } });
+      L.ui.clear(wrap).append(h("label", null, "Animation preset"), h("div", { class: "row" }, h("div", { class: "grow" }, sel), imp));
     };
     draw();
     wrap.addEventListener("mousedown", () => { if (!wrap.dataset.fresh) { wrap.dataset.fresh = "1"; draw(); setTimeout(() => { delete wrap.dataset.fresh; }, 2000); } }, true);

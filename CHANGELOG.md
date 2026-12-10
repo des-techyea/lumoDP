@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-10
+
+### Added
+- **Captions › Import preset:** add your own .ffx presets right next to Animation preset. They are saved in DPtoolkit and the first one is used for the captions.
+
 ## [1.14.0] - 2026-12-10
 
 ### Added
