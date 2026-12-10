@@ -29,7 +29,8 @@
     const saved = String(L.store.get("edit.solidColor") || "").toLowerCase();
     const color = !saved || saved === "#202126" ? "#ffffff" : saved;
     const r = await call("newLayer", Object.assign({ kind, color: hexToUnit(color) }, extra || {}), "Creating " + kind);
-    toast(r.linked ? `Added “${r.name}” — ${r.linked === 1 ? "the clip is" : r.linked + " clips are"} linked to it` : `Added “${r.name}”`, { type: "success", duration: 2200 });
+    const detail = !r.timed ? "" : r.clips ? `Length ${r.length.toFixed(2)} s, taken from the selected clip${r.clips === 1 ? "" : "s"}.` : "No clip was selected in the timeline, so it runs from the playhead to the end.";
+    toast(r.linked ? `Added “${r.name}” — ${r.linked === 1 ? "the clip is" : r.linked + " clips are"} linked to it` : `Added “${r.name}”`, { type: "success", duration: 3500, detail });
   }
 
   async function imageFromClipboard() {

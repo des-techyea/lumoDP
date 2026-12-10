@@ -163,10 +163,10 @@
     };
     ta.addEventListener("change", () => { if (commit()) renderPreview(); });
     ta.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); const pos = ta.selectionStart; commit(); splitAt(i, pos, true); }
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); const pos = ta.selectionStart; const empty = !ta.value.trim(); commit(); if (!empty) splitAt(i, pos, true); }
     });
-    const split = button({ icon: "split", kind: "ghost", class: "btn-sm", tip: "Split here (or press Return in the text)", onClick: () => { commit(); splitAt(i, caret, caret == null); } });
-    const merge = button({ icon: "merge", kind: "ghost", class: "btn-sm", tip: "Merge with the next caption", disabled: i >= n - 1, onClick: () => { commit(); state.caps = C().mergeNext(state.caps, i); state.manual = true; renderPreview(); } });
+    const split = button({ icon: "split", kind: "ghost", class: "btn-sm", tip: "Split here (or press Return in the text)", onClick: () => { const empty = !ta.value.trim(); commit(); if (!empty) splitAt(i, caret, caret == null); } });
+    const merge = button({ icon: "merge", kind: "ghost", class: "btn-sm", tip: "Merge with the next caption", disabled: i >= n - 1, onClick: () => { const empty = !ta.value.trim(); commit(); if (empty) return; state.caps = C().mergeNext(state.caps, i); state.manual = true; renderPreview(); } });
     const time = h("button", { class: "cap-tc", type: "button", tip: "Jump to this caption" }, tc(c.start));
     time.addEventListener("click", () => L.host.call("setTime", { time: c.start + 0.001 }, { quiet: true }).catch(() => {}));
     return h("div", { class: "cap-row" }, time, ta, h("div", { class: "cap-tools" }, split, merge));

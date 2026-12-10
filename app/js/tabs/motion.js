@@ -133,14 +133,15 @@
       show(fast, p !== "slowdown"); show(slow, p !== "speedup"); show(hold, p === "velocity");
     }
     sync();
+    // the remembered answer must be read before the list is built, or a saved Twixtor choice is lost
+    const cached = S.get("ramp.twixtorCache");
+    if (cached && Array.isArray(cached.list) && Date.now() - (cached.at || 0) < 14 * 864e5) twixtor = cached.list;
     buildSmooth();
     // Is Twixtor installed? Asking After Effects means reading its list of every effect, which can
     // take a moment with many plug-ins — so it is never asked automatically: only when you open the
     // "Smooth slow motion" choice, once, and the answer is remembered (per After Effects version).
     let detecting = false;
     const cacheKey = () => String(L.aeVersion || (L.status && L.status.ae) || "");
-    const cached = S.get("ramp.twixtorCache");
-    if (cached && Array.isArray(cached.list) && Date.now() - (cached.at || 0) < 14 * 864e5) twixtor = cached.list;
     const detect = async () => {
       if (twixtor || detecting || !L.status.connected) return;
       detecting = true;
