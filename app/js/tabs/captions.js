@@ -198,7 +198,52 @@
     const r = await L.host.call("captionsAdd", { key: state.source.key, replace, style, captions: caps }, { label: "Adding captions" });
     state.existing = r.added;
     renderPreview();
-    toast(`Added ${r.added} caption${r.added === 1 ? "" : "s"}${r.removed ? ` and removed ${r.removed} older ones` : ""}.`, { type: "success", detail: "Edit › Undo removes them again in one step." });
+    // your own animation preset: put on every new caption (they are still selected), starting at each caption's start
+    const pre = presetFile();
+    let preNote = "";
+    if (pre && r.added) {
+      try {
+        if (!L.fsx.exists(pre.file)) throw new Error(`The preset “${pre.name}” can’t be found any more. Choose it again under Animation preset.`);
+        await L.host.call("presetApply", { file: pre.file, mode: "start", autoStretch: false, conflict: "merge", snap: true }, { label: "Applying " + pre.name });
+        preNote = ` with “${pre.name}”`;
+      } catch (e) { toast("The captions were added, but the preset couldn’t be applied: " + e.message, { type: "warning", title: "Animation preset" }); }
+    }
+    toast(`Added ${r.added} caption${r.added === 1 ? "" : "s"}${preNote}${r.removed ? ` and removed ${r.removed} older ones` : ""}.`, { type: "success", detail: preNote ? "Edit › Undo twice removes the preset and then the captions." : "Edit › Undo removes them again in one step." });
+  }
+
+  /* ------------------------------------------------------------ your own animation preset */
+  // captions.preset: "" (none), "lib:<id>" (from the Presets library) or "file:<path>" (an .ffx anywhere)
+  function presetFile() {
+    const v = S.get("captions.preset") || "";
+    if (v.startsWith("file:")) { const f = v.slice(5); return { file: f, name: f.split("/").pop().replace(/\.ffx$/i, "") }; }
+    if (v.startsWith("lib:") && L.library) {
+      try { if (!L.library.data) L.library.load(); const it = L.library.byId(v.slice(4)); if (it) return { file: L.library.abs(it.file), name: it.name }; } catch (e) {}
+      return { file: "", name: "library preset" };
+    }
+    return null;
+  }
+  function presetPicker() {
+    const wrap = h("div", { class: "field" }, h("label", null, "Animation preset"));
+    const draw = () => {
+      let items = [];
+      try { if (L.library && !L.library.data) L.library.load(); items = ((L.library && L.library.data && L.library.data.items) || []).slice().sort((a, b) => a.name.localeCompare(b.name)); } catch (e) {}
+      const v = S.get("captions.preset") || "";
+      const opts = [{ value: "", label: "None (only the look above)" }].concat(items.map((it) => ({ value: "lib:" + it.id, label: it.name })));
+      if (v.startsWith("file:")) opts.push({ value: v, label: (presetFile() || {}).name + " (file)" });
+      opts.push({ value: "__choose", label: "Choose an .ffx file…" });
+      const sel = select(opts, v, (nv) => {
+        if (nv === "__choose") {
+          const f = L.dialogs.openFiles({ multiple: false, title: "Choose an animation preset", types: ["ffx"] })[0];
+          if (f) S.set("captions.preset", "file:" + f);
+          draw(); return;
+        }
+        S.set("captions.preset", nv);
+      }, { tip: "Your own preset (.ffx) is put on every caption automatically, starting where each caption starts. Add presets in the Presets tab." });
+      L.ui.clear(wrap).append(h("label", null, "Animation preset"), sel);
+    };
+    draw();
+    wrap.addEventListener("mousedown", () => { if (!wrap.dataset.fresh) { wrap.dataset.fresh = "1"; draw(); setTimeout(() => { delete wrap.dataset.fresh; }, 2000); } }, true);
+    return wrap;
   }
 
   /* ------------------------------------------------------------ style */
@@ -226,7 +271,7 @@
     const lines = segmented([{ value: 1, label: "1 line" }, { value: 2, label: "2 lines" }], S.get("captions.lines"), (v) => { S.set("captions.lines", v); layoutChanged(); });
     return h("div", { class: "cap-style" }, lookSeg,
       h("div", { class: "field" }, h("label", null, "Font"), fontIn, fontList),
-      size, outline, colors, pos, words, h("div", { class: "row" }, h("span", { class: "hint grow" }, "Lines per caption"), lines));
+      presetPicker(), size, outline, colors, pos, words, h("div", { class: "row" }, h("span", { class: "hint grow" }, "Lines per caption"), lines));
   }
   function layoutChanged() {
     if (!state) return;

@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-10
+
+### Added
+- **Captions › Animation preset:** pick one of your own presets (from the Presets tab or any .ffx file). It is put on every caption automatically, starting where each caption starts.
+
 ## [1.13.2] - 2026-12-10
 
 ### Fixed
