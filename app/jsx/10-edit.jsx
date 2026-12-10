@@ -5,18 +5,24 @@
   var H = LumoHost, U = H.util, F = H.fns;
 
   /* -------------------------------------------------------------- placement */
+  /** Timeline range covered by the clips. A reversed clip (negative stretch) has inPoint > outPoint. */
+  function spanOf(refs) {
+    var a = null, b = null;
+    for (var i = 0; i < refs.length; i++) {
+      var s = Math.min(refs[i].inPoint, refs[i].outPoint), e = Math.max(refs[i].inPoint, refs[i].outPoint);
+      if (a === null || s < a) a = s;
+      if (b === null || e > b) b = e;
+    }
+    return a === null ? null : { inP: a, outP: b };
+  }
+
   function placeNew(comp, layer, refs, opts) {
     opts = opts || {};
     if (refs.length) {
       var top = H.sortByIndex(refs)[0];
       layer.moveBefore(top);
-      if (opts.matchTiming !== false) {
-        var inP = top.inPoint, outP = top.outPoint;
-        for (var i = 0; i < refs.length; i++) {
-          if (refs[i].inPoint < inP) inP = refs[i].inPoint;
-          if (refs[i].outPoint > outP) outP = refs[i].outPoint;
-        }
-        try { layer.startTime = 0; layer.inPoint = inP; layer.outPoint = outP; } catch (e) {}
+      if (opts.span) {
+        try { layer.startTime = 0; layer.inPoint = opts.span.inP; layer.outPoint = opts.span.outP; } catch (e) {}
       }
     } else {
       try { layer.startTime = 0; layer.inPoint = comp.time; layer.outPoint = comp.duration; } catch (e2) {}
@@ -83,6 +89,8 @@
     var comp = H.comp();
     var refs = H.selectedLayers(comp, false);
     var kind = a.kind;
+    // read the clips' times before anything is added to the comp
+    var span = kind === "camera" || kind === "light" ? null : spanOf(refs);
     return H.undo("New " + kind, function () {
       var L, c = comp, center = [c.width / 2, c.height / 2];
       var col = a.color || [0.12, 0.12, 0.14];
@@ -147,10 +155,13 @@
           H.fail("BAD_KIND", "Unknown layer type: " + kind);
       }
       // Cameras and lights should not be trimmed to a clip \u2014 keep full duration but still stack them on top.
-      placeNew(c, L, refs, { matchTiming: kind !== "camera" && kind !== "light" });
+      placeNew(c, L, refs, { span: span });
       var linked = kind === "null" && refs.length ? linkToNull(c, L, refs) : 0;
       var info = layerInfo(L);
       info.linked = linked;
+      info.timed = kind !== "camera" && kind !== "light";
+      info.clips = refs.length;
+      info.length = L.outPoint - L.inPoint;
       return info;
     });
   };
