@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.14.3] - 2026-12-10
+
+### Fixed
+- **Captions** appeared a few frames after the words were spoken. They now come in just before the voice (0.12 s), and with the Apple look each word has finished arriving when it is heard.
+
 ## [1.14.2] - 2026-12-10
 
 ### Changed

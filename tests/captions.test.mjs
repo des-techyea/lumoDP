@@ -224,7 +224,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   const made = ae.comp.layers.filter((l) => l instanceof TextLayer && l.comment.startsWith("lumo-caption:"));
   assert.equal(made.length, 2);
   const first = made.find((l) => l.name.startsWith("Caption 1"));
-  assert.deepEqual([first.inPoint, first.outPoint], [1, 2.6]);
+  assert.deepEqual([first.inPoint, first.outPoint], [0.88, 2.6], "starts 0.12 s before the voice");
   const doc = first.property("ADBE Text Properties").property("ADBE Text Document").value;
   assert.equal(doc.text, "Hallo\rallemaal"); assert.equal(doc.fontSize, 60); assert.equal(doc.strokeWidth, 7); assert.equal(doc.font, "Arial-BoldMT");
   assert.deepEqual(Array.from(first.transform.position.value).slice(0, 2), [960, 1080 * 0.78]);
@@ -232,7 +232,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(sel.property("ADBE Text Range Advanced").property("ADBE Text Range Type2").value, 3, "based on words");
   assert.equal(sel.property("ADBE Text Range Advanced").property("ADBE Text Range Units").value, 2, "index");
   const off = sel.property("ADBE Text Index Offset");
-  assert.deepEqual(off.keys.map((k) => [k.t, k.v]), [[1, -1], [1.12, 0], [1.46, 1]], "nothing lit before the first word, then word by word");
+  assert.deepEqual(off.keys.map((k) => [k.t, k.v]), [[0.88, -1], [1.12, 0], [1.46, 1]], "nothing lit before the first word, then word by word");
   assert.ok(off.keys.every((k) => k.inI === M.KIT.HOLD && k.outI === M.KIT.HOLD));
   assert.ok(ae.comp.layers.indexOf(first) < ae.comp.layers.indexOf(audio), "above the audio layer");
   // generate again for the same selection, with Replace on: the old captions go, the own title stays
@@ -243,7 +243,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(ae.call("captionsCount", { key: src.key }).data.count, 1);
   assert.equal(ae.call("captionsCount", { key: "C7:Lother" }).data.count, 0);
   const pop = ae.comp.layers.find((l) => l.comment === "lumo-caption:" + src.key);
-  assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [3, 3.12, 3.22]);
+  assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [2.88, 3, 3.1]);
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions", "DPtoolkit: Add captions"], "each add is one undo step");
   // Apple: words come in one after another as they are spoken
   r = ae.call("captionsAdd", { key: "apple", style: Object.assign({}, style, { look: "apple", strokeWidth: 0 }), captions: [caps[0]] });
@@ -254,7 +254,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   const vals = start.keys.map((k) => k.v);
   assert.equal(vals[0], 0); assert.equal(vals[vals.length - 1], 100);
   assert.ok(vals.every((v, i) => !i || v >= vals[i - 1]), "words only ever come in");
-  assert.equal(start.keys[0].t, Math.max(caps[0].start, caps[0].words[0].start));
+  assert.ok(Math.abs(start.keys[0].t - Math.max(ap.inPoint, caps[0].words[0].start - 0.12)) < 1e-9, "the first word has arrived when it is heard");
 });
 
 test("Clean adds a soft shadow; captions snap to frames and never start past the comp end", () => {
@@ -265,7 +265,8 @@ test("Clean adds a soft shadow; captions snap to frames and never start past the
   assert.equal(r.ok, true, r.error);
   assert.equal(r.data.added, 1);
   const l = ae.comp.layers.find((x) => x.comment === "lumo-caption:k");
-  assert.ok(Math.abs(l.inPoint - 1.0) < 1e-9 && Math.abs(l.outPoint - 2.0) < 1e-9);
+  const fd = ae.comp.frameDuration, want = Math.round((1.013 - 0.12) / fd) * fd;
+  assert.ok(Math.abs(l.inPoint - want) < 1e-9 && Math.abs(l.outPoint - 2.0) < 1e-9, "snapped to frames, a little before the voice");
   assert.equal(l.property("ADBE Effect Parade").property(1).matchName, "ADBE Drop Shadow");
 });
 

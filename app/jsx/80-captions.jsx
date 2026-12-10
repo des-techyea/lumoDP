@@ -255,6 +255,8 @@
   }
   /** Apple: clean words that rise, sharpen and fade in one after another as they are spoken, then the caption fades away.
       One animator (opacity 0, a little lower, blurred) on the words not yet spoken; its Start moves word by word with a soft ease. */
+  var LEAD = 0.12; // seconds captions and Apple words start before they are heard
+
   function addApple(l, cap, size, t1) {
     var an = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
     try { an.name = "DPtoolkit Apple"; } catch (e) {}
@@ -269,7 +271,8 @@
     if (!n) list = [[cap.start, 0], [cap.start + 0.36, 100]];
     else {
       for (k = 0; k < n; k++) {
-        var t = Math.max(cap.start, ws[k].start), next = k + 1 < n ? Math.max(t, ws[k + 1].start) : t1;
+        // each word finishes arriving as it is spoken, not after
+        var t = Math.max(cap.start, ws[k].start - LEAD), next = k + 1 < n ? Math.max(t, ws[k + 1].start - LEAD) : t1;
         var d = Math.max(fd, Math.min(0.32, next - t));
         list.push([t, k / n * 100]);
         list.push([t + d, (k + 1) / n * 100]);
@@ -307,13 +310,15 @@
         refs = keep;
       }
       var top = refs.length ? H.sortByIndex(refs)[0] : null;
-      var made = [];
+      var made = [], prevEnd = 0;
       for (i = 0; i < caps.length; i++) {
         var c = caps[i];
-        var t0 = Math.round(c.start / fd) * fd, t1 = Math.round(c.end / fd) * fd;
+        // show each caption a little before the voice (speech timings run late, and the eye needs a moment), never over the one before
+        var t0 = Math.round(Math.max(prevEnd, c.start - LEAD) / fd) * fd, t1 = Math.round(c.end / fd) * fd;
         if (t1 > comp.duration) t1 = comp.duration;
         if (t0 >= comp.duration) continue;
         if (t1 - t0 < fd) t1 = t0 + fd;
+        prevEnd = t1;
         var l = comp.layers.addText(c.text);
         var tp = l.property("ADBE Text Properties").property("ADBE Text Document");
         tp.setValue(styleDoc(tp.value, s, c.text));
