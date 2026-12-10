@@ -981,3 +981,6 @@ body.fx-lite .xmas-lights i { animation: none; }
 .chev { transition: transform 380ms var(--spring-soft); }
 body.reduce-motion .switch .knob, body.reduce-motion .switch, body.reduce-motion .chev, body.reduce-motion .dialog-back { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .switch .knob, .settings, .chev, .dialog-back { transition: none !important; } .dialog { animation: none !important; } }
+.cap-import { align-self: flex-start; margin-top: 6px; color: var(--text-2); }
+.cap-import:hover { color: var(--text); }
+.cap-preset .select-wrap, .cap-preset .select { width: 100%; }

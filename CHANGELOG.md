@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-10
+
+### Changed
+- **Captions › Animation preset** looks tidier: the choice uses the full width and **Import your own preset** sits on its own line below it.
+
 ## [1.14.1] - 2026-12-10
 
 ### Added
