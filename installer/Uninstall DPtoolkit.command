@@ -12,7 +12,7 @@ while pgrep -x "After Effects" >/dev/null 2>&1; do
   [ "$ans" = "q" ] && finish 1
 done
 
-pkill -f "lumo-update-helper.sh" 2>/dev/null
+pkill -f "dptoolkit-update-helper.sh" 2>/dev/null
 if [ -d "$EXT" ]; then rm -rf "$EXT" && echo "  Removed the panel."; else echo "  The panel wasn't installed."; fi
 
 if [ -d "$DATA" ]; then

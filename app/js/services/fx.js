@@ -189,7 +189,7 @@
 
   /* ------------------------------------------------------------ easing */
   function easer(curve) {
-    const B = root.LumoBezier;
+    const B = root.DPBezier;
     if (!curve || !B) return (u) => u * u * (3 - 2 * u);
     return (u) => B.yAt(curve, Math.max(0, Math.min(1, u)));
   }
@@ -341,15 +341,15 @@
   }
 
   const api = { fft, onsetEnvelope, estimatePeriod, trackBeats, pickOnsets, analyzeBeats, toCompTimes, speedAt, rampKeys, speedKeys, impactKeys };
-  if (typeof window !== "undefined" && window.Lumo) {
-    window.Lumo.fx = api;
-    window.Lumo.fx.decodeAudio = decodeAudio;
+  if (typeof window !== "undefined" && window.DPtoolkit) {
+    window.DPtoolkit.fx = api;
+    window.DPtoolkit.fx.decodeAudio = decodeAudio;
   }
-  if (typeof module !== "undefined" && module.exports && !(typeof window !== "undefined" && window.Lumo)) module.exports = api;
+  if (typeof module !== "undefined" && module.exports && !(typeof window !== "undefined" && window.DPtoolkit)) module.exports = api;
 
   /** Decode a media file's audio to mono float samples with FFmpeg (panel only). */
   async function decodeAudio(file, sr = 11025) {
-    const L = window.Lumo;
+    const L = window.DPtoolkit;
     const out = L.fsx.tmpFile(".f32");
     try {
       const r = await L.run(L.tools.require("ffmpeg"), ["-hide_banner", "-nostdin", "-y", "-v", "error", "-i", file, "-vn", "-ac", "1", "-ar", String(sr), "-f", "f32le", out]);

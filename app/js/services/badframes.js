@@ -2,7 +2,7 @@
    scene-difference score and decoder errors). Results are reported; footage is never modified. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
 
   const lerp = (a, b, t) => a + (b - a) * t;
 

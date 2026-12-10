@@ -1,11 +1,11 @@
-/* Loads Lumo panel modules (no DOM) into a sandbox so services can be tested with real Node APIs. */
+/* Loads DPtoolkit panel modules (no DOM) into a sandbox so services can be tested with real Node APIs. */
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const vm = require("vm");
 
 function loadPanel(files, opts = {}) {
-  const data = opts.dataPath || fs.mkdtempSync(path.join(os.tmpdir(), "lumo-data-"));
+  const data = opts.dataPath || fs.mkdtempSync(path.join(os.tmpdir(), "dp-data-"));
   const listeners = {};
   const window = {
     LUMO_BOOT: {
@@ -17,7 +17,7 @@ function loadPanel(files, opts = {}) {
       BootState: require("../shell/boot-state.js"),
       versionsPath: path.join(data, "versions"), builtinPath: "/tmp/ext/payload"
     },
-    LUMO_CONFIG: opts.config || {},
+    DP_CONFIG: opts.config || {},
     addEventListener: (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); },
     location: { reload() {} }
   };
@@ -25,7 +25,7 @@ function loadPanel(files, opts = {}) {
   const ctx = { module: { exports: {} }, window, process, Buffer, console: opts.quiet === false ? console : { log() {}, error() {}, warn() {} }, setTimeout, clearTimeout, setInterval, clearInterval, URL, TextDecoder };
   vm.createContext(ctx);
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", "js", f), "utf8"), ctx, { filename: f });
-  return { L: window.Lumo, window, data };
+  return { L: window.DPtoolkit, window, data };
 }
 
 module.exports = { loadPanel };

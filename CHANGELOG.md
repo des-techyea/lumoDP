@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-10
+
+### Changed
+- Files and names inside the extension now say DPtoolkit. Your presets, settings and licence stay as they are.
+
 ## [1.11.1] - 2026-12-10
 
 ### Fixed
@@ -90,29 +95,29 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 ## [1.8.0] - 2026-12-05
 
 ### Changed
-- **Lumo is now called DPtoolkit.** The new name shows in the panel, in Window › Extensions (after restarting After Effects), in Undo (“Undo DPtoolkit: …”), in messages and in new folders (DPtoolkit Imports, DPtoolkit Overlays, DPtoolkit Downloads). Your settings, presets, overlays, graphs and activation stay exactly as they are, and updates keep coming as before.
+- **DPtoolkit is now called DPtoolkit.** The new name shows in the panel, in Window › Extensions (after restarting After Effects), in Undo (“Undo DPtoolkit: …”), in messages and in new folders (DPtoolkit Imports, DPtoolkit Overlays, DPtoolkit Downloads). Your settings, presets, overlays, graphs and activation stay exactly as they are, and updates keep coming as before.
 
 ## [1.7.2] - 2026-12-05
 
 ### Fixed
 - **Lag while working in After Effects**: with the Christmas theme on, the panel kept drawing snow and twinkling 40 lights all the time, even while you were working in the timeline — that could cost a whole CPU core. Now everything decorative rests as soon as you stop using the panel (after a few seconds, or when the pointer leaves it) and comes back the moment you return. At rest the panel uses (almost) no CPU.
-- Lumo asks After Effects for the selection less often while you work outside the panel (every 3 seconds instead of every second), and waits longer when After Effects is busy rendering or previewing, so it never interrupts it.
+- DPtoolkit asks After Effects for the selection less often while you work outside the panel (every 3 seconds instead of every second), and waits longer when After Effects is busy rendering or previewing, so it never interrupts it.
 - Moving the pointer over the panel does less work: the glass light under the pointer updates at most 30 times a second and no longer restyles everything inside a pane, and the panes use a lighter blur that looks the same.
 - Sliders no longer stick out of a very narrow panel.
 
 ## [1.7.1] - 2026-12-05
 
 ### Changed
-- **Report a problem** can now send reports straight to the Lumo team with **Send to Lumo**.
+- **Report a problem** can now send reports straight to the DPtoolkit team with **Send to DPtoolkit**.
 
 ## [1.7.0] - 2026-12-05
 
 ### Added
-- **Auto Captions** (new Captions tab): select one or more layers with speech, choose Auto Detect or Dutch, English, French, Spanish or German, and click **Generate Captions**. Lumo listens to the audio as it sounds in your comp — only the trimmed parts, with layer offsets, stretch, Time Remap and precomps taken into account — so the captions land at the right moments, also when the comp doesn’t start at 0:00. Correct the text in the preview, split a caption (button or Return) or merge two, then **Add to Timeline**: editable text layers, and one Undo removes them again.
+- **Auto Captions** (new Captions tab): select one or more layers with speech, choose Auto Detect or Dutch, English, French, Spanish or German, and click **Generate Captions**. DPtoolkit listens to the audio as it sounds in your comp — only the trimmed parts, with layer offsets, stretch, Time Remap and precomps taken into account — so the captions land at the right moments, also when the comp doesn’t start at 0:00. Correct the text in the preview, split a caption (button or Return) or merge two, then **Add to Timeline**: editable text layers, and one Undo removes them again.
 - Four caption styles: **Clean** (white with a soft shadow), **TikTok** (bold white with a black outline), **Word Highlight** (the word you hear lights up, using the real word timings, also after you correct a word) and **Pop** (each caption pops in). Choose font, size, colours, outline, position, max words and 1 or 2 lines.
-- Generating again for the same layers can replace the captions Lumo made before; text layers you made yourself are never touched.
-- Speech recognition runs on your Mac with whisper.cpp. Lumo shows the setup status, installs whisper.cpp with Homebrew and downloads the speech model you pick (checked after download). Your audio is never uploaded; temporary audio is removed when done, cancelled or failed.
-- **Report a problem** (After Effects panel menu ☰, Settings › Advanced, or **Report** on any error message): describe what went wrong and Lumo adds the versions, comp settings, Lumo settings and recent log — never your licence key and nothing from your files. Sent straight to the Lumo team, or saved as a file.
+- Generating again for the same layers can replace the captions DPtoolkit made before; text layers you made yourself are never touched.
+- Speech recognition runs on your Mac with whisper.cpp. DPtoolkit shows the setup status, installs whisper.cpp with Homebrew and downloads the speech model you pick (checked after download). Your audio is never uploaded; temporary audio is removed when done, cancelled or failed.
+- **Report a problem** (After Effects panel menu ☰, Settings › Advanced, or **Report** on any error message): describe what went wrong and DPtoolkit adds the versions, comp settings, DPtoolkit settings and recent log — never your licence key and nothing from your files. Sent straight to the DPtoolkit team, or saved as a file.
 
 ### Removed
 - The Clip Finder (Find tab) is replaced by Auto Captions.
@@ -127,11 +132,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [1.5.0] - 2026-12-05
 ### Added
-- **Lumo on Discord**: while the panel is open, your Discord profile shows “Playing Lumo” with what you’re doing (for example “Adding motion in After Effects”) and how long you’ve been at it. Project and comp names are never shared. Turn it off, or hide what you’re doing, in Settings › Appearance. Works with the Discord desktop app on the same Mac; nothing is sent over the internet by Lumo.
+- **DPtoolkit on Discord**: while the panel is open, your Discord profile shows “Playing DPtoolkit” with what you’re doing (for example “Adding motion in After Effects”) and how long you’ve been at it. Project and comp names are never shared. Turn it off, or hide what you’re doing, in Settings › Appearance. Works with the Discord desktop app on the same Mac; nothing is sent over the internet by DPtoolkit.
 
 ## [1.4.2] - 2026-12-05
 ### Improved
-- New updates now show up while the panel is open: Lumo looks every 10 minutes, and again when you come back to the panel (at most every 3 minutes). No need to close and reopen the panel or to check in Settings.
+- New updates now show up while the panel is open: DPtoolkit looks every 10 minutes, and again when you come back to the panel (at most every 3 minutes). No need to close and reopen the panel or to check in Settings.
 
 ## [1.4.1] - 2026-12-05
 ### Fixed
@@ -143,10 +148,10 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
   - **Titles & subtitles**: animated titles (Pop, Slide, Fade, Typewriter, Bounce) and subtitles — one line per subtitle, placed one after another. Text, size and colour stay editable in the panel: load a selected title, change it, click Update.
   - **Shake & impact**: camera shake, zoom punch or flash at the playhead, with sliders for strength and length. Shake and zoom go on an adjustment layer with motion blur; nothing in your layers changes.
   - **Speed ramp**: velocity edits (fast → slow → fast), slow-downs and speed-ups centred on the playhead, eased with any curve from your Graphs library. Smooth slow motion with Pixel Motion, or with Twixtor when it’s installed.
-  - **Beat markers**: pick a music layer and Lumo puts markers on every beat, every bar or every hit — on the layer or the composition — and shows the tempo.
+  - **Beat markers**: pick a music layer and DPtoolkit puts markers on every beat, every bar or every hit — on the layer or the composition — and shows the tempo.
   - **Reframe**: turns the comp into 9:16 (TikTok, Reels), 1:1, 4:5 or 16:9 (YouTube) in one click; the original stays untouched.
 - **Precompose & trim**: precomposes the selected layers into a comp exactly as long as they are. **Trim comp** cuts the current comp to the selected layers.
-- **Batch render**: send several comps to the Render Queue or Adobe Media Encoder with your favourite render settings, output module and folder — Lumo remembers them.
+- **Batch render**: send several comps to the Render Queue or Adobe Media Encoder with your favourite render settings, output module and folder — DPtoolkit remembers them.
 - **Organize project**: sorts comps, precomps, video, audio, images, solids, unused and missing footage into folders. It never deletes anything, and one Undo puts everything back.
 - **Favourites bar** at the top of Presets: starred presets and pinned overlays, one click away.
 
@@ -159,13 +164,13 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [1.3.1] - 2026-12-05
 ### Improved
-- **Updates in one click**: when a new version is out, a “New update” banner appears right under the tabs, on every tab — no need to open Settings. Click **Update now** and Lumo downloads, checks and installs it, then restarts the panel by itself. The × hides it until tomorrow.
-- Lumo now looks for updates every time the panel opens.
+- **Updates in one click**: when a new version is out, a “New update” banner appears right under the tabs, on every tab — no need to open Settings. Click **Update now** and DPtoolkit downloads, checks and installs it, then restarts the panel by itself. The × hides it until tomorrow.
+- DPtoolkit now looks for updates every time the panel opens.
 
 ## [1.3.0] - 2026-12-05
 ### Added
 - **Overlays** in Presets: put videos or images (light leaks, film grain, dust, transitions) into the overlay folder and add them with one click — above the selected layer, at the playhead, scaled to the composition and already set to the right blend mode. The blend mode is picked from the folder or file name (Light Leaks → Screen, Dust → Add, Film Grain → Overlay, Transitions → Normal; “Soft Light”, “Add”, “[Screen]” … in a name win) and can be changed per overlay or per folder. Preview thumbnails, drag & drop from Finder and an “Open Folder” button.
-- **Import project files**: drop an .aep, .aepx or .aet on the Import tab. It comes in as one folder named after the file, and Lumo lists missing footage, effects that aren’t installed and missing fonts.
+- **Import project files**: drop an .aep, .aepx or .aet on the Import tab. It comes in as one folder named after the file, and DPtoolkit lists missing footage, effects that aren’t installed and missing fonts.
 - ☃️ **Snowman** in the Christmas theme: he stands in the snow at the bottom of the panel, waves now and then and hops when you click him. Switch him off in Settings › Appearance.
 
 ### Improved
@@ -178,11 +183,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [1.2.2] - 2026-12-04
 ### Added
-- Trial keys: a key that works for a limited time (30 minutes by default) from its first activation. Lumo shows when the trial ends and locks right when it’s over. Each Mac can use one trial.
+- Trial keys: a key that works for a limited time (30 minutes by default) from its first activation. DPtoolkit shows when the trial ends and locks right when it’s over. Each Mac can use one trial.
 
 ## [1.2.1] - 2026-12-04
 ### Fixed
-- Activation failed inside After Effects with an error about the “listener” argument. Lumo now talks to the license server in a way every After Effects version accepts.
+- Activation failed inside After Effects with an error about the “listener” argument. DPtoolkit now talks to the license server in a way every After Effects version accepts.
 - Updates can be installed straight from the activation screen.
 
 ## [1.2.0] - 2026-12-04

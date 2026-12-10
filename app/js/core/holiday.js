@@ -2,7 +2,7 @@
    Fully reversible: turning it off restores the accent colour that was set before. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const S = L.store;
   const XMAS_ACCENT = "#E5484D";
   let canvas = null, ctx = null, flakes = [], raf = null, last = 0, lights = null, hat = null;
@@ -109,14 +109,14 @@
      He waves now and then (only while the panel is visible) and hops when clicked. */
   const SNOWMAN_SVG =
     '<svg viewBox="0 0 64 80" aria-hidden="true">' +
-    '<defs><radialGradient id="lumoSmBall" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d5e6"/></radialGradient>' +
-    '<linearGradient id="lumoSmHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0565b"/><stop offset="1" stop-color="#c7373d"/></linearGradient></defs>' +
+    '<defs><radialGradient id="dpSmBall" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d5e6"/></radialGradient>' +
+    '<linearGradient id="dpSmHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0565b"/><stop offset="1" stop-color="#c7373d"/></linearGradient></defs>' +
     '<ellipse cx="32" cy="77.5" rx="22" ry="3" fill="rgba(0,0,0,.18)"/>' +
     '<g class="sm-arm-l" fill="none" stroke="#7a5236" stroke-width="2.1" stroke-linecap="round"><path d="M21 40 9 31.5"/><path d="M12.6 34.2 9.4 37.6M11.8 33.6 9.6 29.4"/></g>' +
     '<g class="sm-arm-r" fill="none" stroke="#7a5236" stroke-width="2.1" stroke-linecap="round"><path d="M43 40 55.5 30.5"/><path d="M51.8 33.4 55 36.6M52.4 32.8 54.2 28.4"/></g>' +
-    '<circle cx="32" cy="61" r="15.5" fill="url(#lumoSmBall)"/>' +
-    '<circle cx="32" cy="40" r="11.5" fill="url(#lumoSmBall)"/>' +
-    '<circle cx="32" cy="22.5" r="9.2" fill="url(#lumoSmBall)"/>' +
+    '<circle cx="32" cy="61" r="15.5" fill="url(#dpSmBall)"/>' +
+    '<circle cx="32" cy="40" r="11.5" fill="url(#dpSmBall)"/>' +
+    '<circle cx="32" cy="22.5" r="9.2" fill="url(#dpSmBall)"/>' +
     '<g fill="#2b2f36"><circle cx="32" cy="38" r="1.35"/><circle cx="32" cy="43.4" r="1.35"/><circle cx="32" cy="56" r="1.5"/><circle cx="32" cy="62" r="1.5"/></g>' +
     '<path d="M22.6 30.2Q32 34.4 41.4 30.2L41.6 33.6Q32 37.8 22.4 33.6Z" fill="#e5484d"/>' +
     '<path d="M35.4 33.2 38.6 43.2 34.6 44 32.9 34Z" fill="#c93b40"/>' +
@@ -127,7 +127,7 @@
     '<ellipse cx="26.2" cy="25.2" rx="1.9" ry="1.15" fill="#ff9aa8" opacity=".7"/><ellipse cx="37.8" cy="25.2" rx="1.9" ry="1.15" fill="#ff9aa8" opacity=".7"/>' +
     '<path d="M32 23.6 39.6 25.1 32 26.2Z" fill="#ff8a3d"/>' +
     '<path d="M29 27.6Q32 29.8 35 27.6" fill="none" stroke="#2b2f36" stroke-width="1.1" stroke-linecap="round"/>' +
-    '<path d="M23.2 18.4Q23.6 9.6 32 9.2 40.4 9.6 40.8 18.4Z" fill="url(#lumoSmHat)"/>' +
+    '<path d="M23.2 18.4Q23.6 9.6 32 9.2 40.4 9.6 40.8 18.4Z" fill="url(#dpSmHat)"/>' +
     '<path d="M27.5 10.6 27 17.6M32 9.4V17.6M36.5 10.6 37 17.6" stroke="rgba(0,0,0,.14)" stroke-width=".9"/>' +
     '<rect x="22.2" y="16.2" width="19.6" height="4" rx="2" fill="#f4f5f7"/>' +
     '<circle cx="32" cy="8.4" r="2.9" fill="#ffffff"/>' +

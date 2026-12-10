@@ -12,10 +12,10 @@ After Effects ── CEP panel (Chromium + Node) ──────────�
    │              js/core      env (paths, prefs, logs, processes, HTTP), host bridge, UI kit, icons
    │              js/services  library, graphs, tools, media, badframes, updater
    │              js/tabs      edit, presets, graphs, import, settings; app.js = shell UI
-   └── ExtendScript ←── LumoHost.run(name, args) ── app/jsx/*.jsx (ES3)
+   └── ExtendScript ←── DPHost.run(name, args) ── app/jsx/*.jsx (ES3)
 ```
 
-* **Panel ↔ AE:** `Lumo.host.call("fnName", {args})` → `LumoHost.run` → `LumoHost.fns.fnName(args)` → JSON `{ok,data}` / `{ok:false,code,error}`. Every mutating host function wraps its work in exactly one `app.beginUndoGroup` (`LumoHost.undo`).
+* **Panel ↔ AE:** `DPtoolkit.host.call("fnName", {args})` → `DPHost.run` → `DPHost.fns.fnName(args)` → JSON `{ok,data}` / `{ok:false,code,error}`. Every mutating host function wraps its work in exactly one `app.beginUndoGroup` (`DPHost.undo`).
 * **Selection state:** `app.js` polls `status` (~1 s) and toggles every element with `data-requires="comp|layer|layers2|keys|host"`.
 * **User data** lives in `~/Library/Application Support/Lumo` and is never inside the extension folder.
 
@@ -34,13 +34,13 @@ npm test                     # all suites
 npm run lint:jsx             # ExtendScript ES3 checks (also part of build)
 npm run build                # dist/
 npm run dev:link             # macOS: build + symlink into AE + enable DevTools (.debug, port 8092)
-python3 tests/ui/run_ui.py   # renders every tab in Chromium with mocks → /tmp/lumo-ui/*.png
+python3 tests/ui/run_ui.py   # renders every tab in Chromium with mocks → /tmp/dp-ui/*.png
 ```
 After `dev:link`, change code → `npm run build` → in AE close and reopen the panel (or right-click › Reload in DevTools at http://localhost:8092).
 
 ## Adding a feature
-1. **Host side:** add `LumoHost.fns.myThing = function (a) { ... }` in a `app/jsx/*.jsx` file. ES3 only (no `let`, arrows, `JSON`, `Array.prototype.indexOf/map/forEach`, `trim`), ASCII only — `npm run lint:jsx` enforces it. Mutations go through `LumoHost.undo("Label", fn)`; user errors through `LumoHost.fail("CODE", "message")`.
-2. **Panel side:** call `await Lumo.host.call("myThing", args, { label: "Doing my thing" })`; build UI with `Lumo.ui` (`button`, `section`, `toast`, `dialog`, `menu`, …). Use `requires: "layer"` etc. so buttons disable when they can't work.
+1. **Host side:** add `DPHost.fns.myThing = function (a) { ... }` in a `app/jsx/*.jsx` file. ES3 only (no `let`, arrows, `JSON`, `Array.prototype.indexOf/map/forEach`, `trim`), ASCII only — `npm run lint:jsx` enforces it. Mutations go through `DPHost.undo("Label", fn)`; user errors through `DPHost.fail("CODE", "message")`.
+2. **Panel side:** call `await DPtoolkit.host.call("myThing", args, { label: "Doing my thing" })`; build UI with `DPtoolkit.ui` (`button`, `section`, `toast`, `dialog`, `menu`, …). Use `requires: "layer"` etc. so buttons disable when they can't work.
 3. New panel script files must be added to `SCRIPTS` in `scripts/build.mjs`; new `.jsx` files are picked up automatically.
 4. Add tests: host logic → `tests/*.test.mjs` with `tests/ae-mock.cjs`; services → `tests/harness.cjs`.
 5. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
@@ -49,6 +49,6 @@ After `dev:link`, change code → `npm run build` → in AE close and reopen the
 Anything in `app/` ships as an automatic update. Files in `shell/` (manifest, bootstrap) are replaced only by the update helper after AE quits; change them rarely and bump with `npm run bump -- patch --shell`. Keep `boot.js` backwards compatible with older payloads.
 
 ## Known platform constraints
-* `.ffx` files saved in a newer AE version may not load in an older one (AE limitation). Lumo shows AE's error.
+* `.ffx` files saved in a newer AE version may not load in an older one (AE limitation). DPtoolkit shows AE's error.
 * `Layer.applyPreset` uses AE's own preset engine; presets that depend on missing third-party effects fail the same way they do in AE.
-* Saving presets has no scripting API; Lumo opens AE's native *Save Animation Preset…* dialog and then imports the new file.
+* Saving presets has no scripting API; DPtoolkit opens AE's native *Save Animation Preset…* dialog and then imports the new file.

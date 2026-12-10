@@ -1,7 +1,7 @@
 /* DPtoolkit — preset library: persistent folders/categories, presets, favorites, previews, import/export. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path } = L.node;
   const { fsx } = L;
 

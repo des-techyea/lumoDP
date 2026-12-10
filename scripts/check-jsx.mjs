@@ -12,8 +12,8 @@ const rules = [
   [/`/, "template literals are not ES3"],
   [/\bclass\s+[A-Z]/, "classes are not ES3"],
   [/\.(forEach|map|filter|reduce|some|every|find|includes)\s*\(/, "Array ES5+ methods are unavailable in ExtendScript"],
-  [/\bJSON\./, "JSON is unavailable in ExtendScript; use LumoHost.json"],
-  [/\.trim\s*\(/, "String.trim is unavailable; use LumoHost.util.trim"],
+  [/\bJSON\./, "JSON is unavailable in ExtendScript; use DPHost.json"],
+  [/\.trim\s*\(/, "String.trim is unavailable; use DPHost.util.trim"],
   [/\bObject\.(keys|assign|create|defineProperty)\b/, "Object ES5 helpers are unavailable"],
   [/[\[{,]\s*\n?\s*[\]}]/, null]
 ];

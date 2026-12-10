@@ -3,14 +3,14 @@
  * Bump the version (semver) and roll the changelog.
  *   node scripts/bump.mjs patch|minor|major|<x.y.z> [--shell]
  * Moves everything under "## [Unreleased]" in CHANGELOG.md into a new "## [x.y.z] - date" section.
- * --shell also bumps lumo.config.json shellVersion (needed when files in shell/ changed).
+ * --shell also bumps dptoolkit.config.json shellVersion (needed when files in shell/ changed).
  */
 import fs from "node:fs";
 import path from "node:path";
 import { release } from "./changelog.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const pkgFile = path.join(ROOT, "package.json"), cfgFile = path.join(ROOT, "lumo.config.json"), clFile = path.join(ROOT, "CHANGELOG.md");
+const pkgFile = path.join(ROOT, "package.json"), cfgFile = path.join(ROOT, "dptoolkit.config.json"), clFile = path.join(ROOT, "CHANGELOG.md");
 const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
 const arg = process.argv[2];
 const bump = (v, kind) => {

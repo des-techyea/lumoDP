@@ -15,7 +15,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x)); // values from the sandbox r
 
 const HAS_FFMPEG = (() => { try { execFileSync("ffmpeg", ["-version"], { stdio: "ignore" }); return true; } catch (e) { return false; } })();
 const panel = () => loadPanel(["core/env.js", "services/tools.js", "services/media.js", "services/badframes.js"]);
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "lumo-media-"));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "dp-media-"));
 const ff = (args) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args]);
 const probe = (f) => JSON.parse(execFileSync("ffprobe", ["-v", "error", "-print_format", "json", "-show_streams", f]).toString()).streams;
 

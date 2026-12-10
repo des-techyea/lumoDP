@@ -1,6 +1,6 @@
 {
-  "name": "lumo-toolkit",
-  "version": "1.11.1",
+  "name": "dptoolkit",
+  "version": "1.11.2",
   "private": true,
   "description": "DPtoolkit — all-in-one After Effects toolkit (presets, auto-stretch, graph editor, quick edit, media import, auto-updates).",
   "scripts": {

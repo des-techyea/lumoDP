@@ -23,7 +23,7 @@ Updates are signed with an Ed25519 private key; installed copies only accept rel
 - Name: `LUMO_SIGNING_KEY`
 - Value: the full contents of `lumo-signing-key.pem` (including the `-----BEGIN PRIVATE KEY-----` lines) that came with this delivery.
 
-Then store `lumo-signing-key.pem` somewhere safe and offline (a password manager), and delete other copies. Never commit it (`.gitignore` blocks `*.pem`). Its public half is already in `lumo.config.json`, and built into v1.0.0.
+Then store `lumo-signing-key.pem` somewhere safe and offline (a password manager), and delete other copies. Never commit it (`.gitignore` blocks `*.pem`). Its public half is already in `dptoolkit.config.json`, and built into v1.0.0.
 
 > Lost or leaked key? Run `npm run keygen` to create a new pair, update the secret, ship one release signed with the **old** key that contains the new public key, then remove the old public key in a later release.
 
@@ -60,4 +60,4 @@ That's it — no website, no manual uploads. Installed copies see the update wit
 - tag `vX.Y.Z` equals `package.json` version
 - `shell/` changes come with a `shellVersion` bump
 - the full test suite passes
-- the build is signed with a key whose public half is in `lumo.config.json` (otherwise installed copies would reject it)
+- the build is signed with a key whose public half is in `dptoolkit.config.json` (otherwise installed copies would reject it)

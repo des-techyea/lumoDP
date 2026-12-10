@@ -13,7 +13,7 @@
  * the key than AE's 0.1% minimum influence) are reported, never silently approximated.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
   var KIT = KeyframeInterpolationType;
   var PVT = PropertyValueType;
   var MIN_INF = 0.1;

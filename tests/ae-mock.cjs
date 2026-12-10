@@ -1,6 +1,6 @@
 /*
  * A small, behaviour-faithful mock of the After Effects scripting DOM — just enough to run the
- * Lumo host engine (app/jsx/*.jsx) inside Node and verify keyframe maths and bookkeeping.
+ * DPtoolkit host engine (app/jsx/*.jsx) inside Node and verify keyframe maths and bookkeeping.
  * It is NOT a replacement for testing inside After Effects (see docs/TESTING.md).
  */
 const fs = require("fs");
@@ -226,7 +226,7 @@ function makeContext() {
     vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
   }
   const call = (name, args) => {
-    const raw = vm.runInContext(`LumoHost.run(${JSON.stringify(name)}, ${JSON.stringify(args || {})})`, ctx);
+    const raw = vm.runInContext(`DPHost.run(${JSON.stringify(name)}, ${JSON.stringify(args || {})})`, ctx);
     const r = JSON.parse(raw);
     if (undo.open) throw new Error("undo group left open");
     return r;

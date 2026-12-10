@@ -6,7 +6,7 @@
    Settings: <overlay folder>/.lumo-overlays.json  — per-file and per-folder blend modes (travels with the folder) */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path, crypto } = L.node;
   const { fsx } = L;
 

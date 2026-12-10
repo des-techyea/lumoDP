@@ -6,7 +6,7 @@
    the pointer. Nothing runs while the pointer is outside the panel. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const S = L.store;
   const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 

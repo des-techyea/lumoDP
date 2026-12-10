@@ -10,7 +10,7 @@ const { loadPanel } = require("./harness.cjs");
 const plain = (x) => JSON.parse(JSON.stringify(x)); // values from the sandbox realm
 
 function fixtures() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lumo-ffx-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-ffx-"));
   fs.mkdirSync(path.join(dir, "Pack/Zooms"), { recursive: true });
   const w = (p, c = "FFX") => { fs.writeFileSync(path.join(dir, p), c); return path.join(dir, p); };
   return {

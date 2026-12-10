@@ -2,7 +2,7 @@
  * DPtoolkit host engine \u2014 Quick Edit toolkit (new layers + layer management).
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
 
   /* -------------------------------------------------------------- placement */
   /** Timeline range covered by the clips. A reversed clip (negative stretch) has inPoint > outPoint. */

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 const ROOT = path.resolve(import.meta.dirname, "..");
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "lumo.config.json"), "utf8"));
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "dptoolkit.config.json"), "utf8"));
 execFileSync(process.execPath, [path.join(ROOT, "scripts/build.mjs")], { stdio: "inherit" });
 const dest = path.join(os.homedir(), "Library/Application Support/Adobe/CEP/extensions", cfg.bundleId);
 const src = path.join(ROOT, "dist/extension", cfg.bundleId);

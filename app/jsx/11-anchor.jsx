@@ -5,12 +5,12 @@
  * temporary expression), so scale, rotation, orientation, 3D and parenting are all honoured.
  */
 (function () {
-  var H = LumoHost, F = H.fns;
+  var H = DPHost, F = H.fns;
 
   function newPositionAt(layer, anchor, t) {
     var parade = layer.property("ADBE Effect Parade");
     var fx = parade.addProperty("ADBE Point3D Control");
-    fx.name = "__lumo_anchor_tmp";
+    fx.name = "__dp_anchor_tmp";
     var p = fx.property(1);
     try {
       p.expression =
@@ -20,7 +20,7 @@
         "[r[0], r[1], r.length > 2 ? r[2] : 0];";
       var err = "";
       try { err = p.expressionError; } catch (e0) {}
-      if (err) LumoHost.fail("EXPR", "After Effects couldn\u2019t evaluate the layer transform (" + err + ").");
+      if (err) DPHost.fail("EXPR", "After Effects couldn\u2019t evaluate the layer transform (" + err + ").");
       var out = [];
       for (var i = 0; i < t.length; i++) out.push(p.valueAtTime(t[i], false));
       return out;

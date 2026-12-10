@@ -1,7 +1,7 @@
 /* DPtoolkit — Presets tab: library browser, one-click apply with automatic stretching, overlays. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, confirm, prompt, dialog, menu, segmented, toggle, select, empty } = L.ui;
   const { fs, path } = L.node;
   const lib = () => L.library;
@@ -183,7 +183,7 @@
   }
 
   /* ------------------------------------------------------------ drag & drop */
-  const DRAG = "application/x-lumo-preset";
+  const DRAG = "application/x-dp-preset";
   function droppedPaths(e) {
     const out = [];
     for (const f of Array.from(e.dataTransfer.files || [])) if (f.path) out.push(f.path);

@@ -3,7 +3,7 @@
  * The panel computes every keyframe; this file only writes them. ExtendScript (ES3), ASCII only.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
   var KIT = KeyframeInterpolationType;
   function strip(x) { return String(x).replace(/^\s+|\s+$/g, ""); }
 

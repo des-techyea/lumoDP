@@ -1,7 +1,7 @@
 /* DPtoolkit — Graphs tab: interactive bezier editor + graph preset library applied to real AE keyframes. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, dialog, prompt, menu, toggle, confirm } = L.ui;
   const B = () => L.graphs.Bezier;
   const NS = "http://www.w3.org/2000/svg";

@@ -10,7 +10,7 @@
   var nodeRequire =
     (typeof require === "function" && require) ||
     (window.cep_node && window.cep_node.require) ||
-    (window.__LUMO_NODE__ && window.__LUMO_NODE__.require);
+    (window.__DP_NODE__ && window.__DP_NODE__.require);
 
   var fs = nodeRequire("fs");
   var path = nodeRequire("path");
@@ -18,7 +18,7 @@
   var BootState = window.LumoBootState;
 
   function extensionPath() {
-    if (window.__LUMO_EXT_PATH__) return window.__LUMO_EXT_PATH__;
+    if (window.__DP_EXT_PATH__) return window.__DP_EXT_PATH__;
     var p = window.__adobe_cep__ ? window.__adobe_cep__.getSystemPath("extension") : "";
     p = decodeURI(String(p || ""));
     return p.replace(/^file:\/\//, "");
@@ -41,7 +41,7 @@
   var DATA = process.platform === "darwin"
     ? path.join(HOME, "Library", "Application Support", SHELL.dataFolderName)
     : path.join(HOME, "." + SHELL.dataFolderName.toLowerCase());
-  if (window.__LUMO_DATA_PATH__) DATA = window.__LUMO_DATA_PATH__;
+  if (window.__DP_DATA_PATH__) DATA = window.__DP_DATA_PATH__;
 
   var VERSIONS = path.join(DATA, "versions");
   var STATE_FILE = path.join(DATA, "state", "update-state.json");
@@ -126,7 +126,7 @@
 
   function showFallback(message) {
     if (healthy) return;
-    var root = document.getElementById("lumo-boot");
+    var root = document.getElementById("dp-boot");
     if (!root) return;
     root.style.display = "flex";
     root.innerHTML =

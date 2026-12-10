@@ -2,7 +2,7 @@
  * DPtoolkit host engine \u2014 media import, timeline placement and bad-frame markers.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
 
   function findOrCreateFolder(name) {
     for (var i = 1; i <= app.project.numItems; i++) {

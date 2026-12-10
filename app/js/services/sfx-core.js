@@ -319,5 +319,5 @@
 
   const api = { SR, SOUNDS, render, wav, peaks, rng };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  if (root && root.Lumo) root.Lumo.sfxCore = api;
+  if (root && root.DPtoolkit) root.DPtoolkit.sfxCore = api;
 })(typeof window !== "undefined" ? window : null);

@@ -1,7 +1,7 @@
 /* DPtoolkit — media import: link detection, retrieval (yt-dlp or direct HTTP), conversion, timeline placement. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path } = L.node;
   const { fsx } = L;
 
@@ -110,7 +110,7 @@
       this.emit("validate", 1, `Link recognised: ${info.label}`);
       const folder = o.folder || L.paths.downloads;
       fsx.ensureDir(folder);
-      this.tmpDir = path.join(folder, ".lumo-tmp-" + L.uid());
+      this.tmpDir = path.join(folder, ".dp-tmp-" + L.uid());
       fsx.ensureDir(this.tmpDir);
       try {
         L.tools.require("ffprobe");
@@ -161,8 +161,8 @@
       const H = caps[o.quality] || 0;
       const args = ["--no-playlist", "--newline", "--no-colors", "--no-mtime", "--no-part", "--no-config",
         "--trim-filenames", "120", "-o", path.join(this.tmpDir, "%(title).90B [%(id)s].%(ext)s"),
-        "--print", "after_move:LUMOFILE %(filepath)s",
-        "--progress-template", "download:LUMOPROG %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s",
+        "--print", "after_move:DPFILE %(filepath)s",
+        "--progress-template", "download:DPPROG %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s",
         "--ffmpeg-location", path.dirname(ff)];
       if (o.soundOnly) args.push("-f", "bestaudio/best");
       else {
@@ -175,11 +175,11 @@
       this.emit("download", null, "Contacting " + info.label + "…");
       const proc = L.spawn(bin, args, {
         onLine: (stream, line) => {
-          if (line.startsWith("LUMOFILE ")) { finalFile = line.slice(9).trim(); return; }
+          if (line.startsWith("DPFILE ")) { finalFile = line.slice(9).trim(); return; }
           const fm = line.match(/Downloading (\d+) format\(s\): (\S+)/);
           if (fm) { parts = fm[2].split("+").length; return; }
           if (/\[download\] Destination:/.test(line)) { part++; return; }
-          if (line.startsWith("LUMOPROG ")) {
+          if (line.startsWith("DPPROG ")) {
             const [, got, total, est, speed, eta] = line.split(/\s+/);
             const t = parseFloat(total) || parseFloat(est) || 0, g = parseFloat(got) || 0;
             const p = Math.max(part, 1);

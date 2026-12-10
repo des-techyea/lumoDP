@@ -1,7 +1,7 @@
 /* DPtoolkit — bridge to the After Effects host engine (ExtendScript). */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { path } = L.node;
   const cep = window.__adobe_cep__;
   const LS = new RegExp(String.fromCharCode(0x2028), "g"), PS = new RegExp(String.fromCharCode(0x2029), "g");
@@ -17,13 +17,13 @@
   let connected = false;
 
   async function load() {
-    if (window.__LUMO_HOST_MOCK__) { connected = true; return true; }
+    if (window.__DP_HOST_MOCK__) { connected = true; return true; }
     if (!cep) throw new Error("Not running inside After Effects.");
     const files = (L.boot.payload.host || []).map((f) => path.join(L.boot.payloadPath, f));
     // Evaluate every file at the top level of the ExtendScript engine (not inside a function),
     // so the engine object is global and reachable by later calls.
     const evals = files.map((f) => `$.evalFile(new File(${JSON.stringify(f)}));`).join(" ");
-    const script = `var __lumoLoad = "ERR:not run"; try { ${evals} __lumoLoad = (typeof $.global.LumoHost !== "undefined" && typeof $.global.LumoHost.run === "function") ? "OK" : "ERR:engine not registered"; } catch (e) { __lumoLoad = "ERR:" + e.toString() + (e.line ? " (line " + e.line + ")" : ""); } __lumoLoad;`;
+    const script = `var __dpLoad = "ERR:not run"; try { ${evals} __dpLoad = (typeof $.global.DPHost !== "undefined" && typeof $.global.DPHost.run === "function") ? "OK" : "ERR:engine not registered"; } catch (e) { __dpLoad = "ERR:" + e.toString() + (e.line ? " (line " + e.line + ")" : ""); } __dpLoad;`;
     const res = await evalScript(script);
     if (res !== "OK") throw new Error("The After Effects engine failed to load: " + res);
     let ping;
@@ -33,12 +33,12 @@
       const probes = [
         ["1+1", "1+1"],
         ["engine", "$.version + ' / ' + app.version"],
-        ["LumoHost", "typeof LumoHost"],
-        ["run", "typeof LumoHost.run"],
-        ["json", "typeof LumoHost.json"],
-        ["stringify", "LumoHost.json.stringify({a:1,b:'x'})"],
-        ["fn", "(function(){try{var r=LumoHost.fns.ping({});return 'ok '+r.ae}catch(x){return 'ERR '+x+' line '+x.line}})()"],
-        ["runRaw", "(function(){try{var r=LumoHost.run('ping',{});return typeof r+' '+String(r).length+' '+String(r).slice(0,80)}catch(x){return 'ERR '+x+' line '+x.line}})()"]
+        ["DPHost", "typeof DPHost"],
+        ["run", "typeof DPHost.run"],
+        ["json", "typeof DPHost.json"],
+        ["stringify", "DPHost.json.stringify({a:1,b:'x'})"],
+        ["fn", "(function(){try{var r=DPHost.fns.ping({});return 'ok '+r.ae}catch(x){return 'ERR '+x+' line '+x.line}})()"],
+        ["runRaw", "(function(){try{var r=DPHost.run('ping',{});return typeof r+' '+String(r).length+' '+String(r).slice(0,80)}catch(x){return 'ERR '+x+' line '+x.line}})()"]
       ];
       const out = [];
       for (const [label, s] of probes) out.push(`${label}=${JSON.stringify(await evalScript(s))}`);
@@ -57,15 +57,15 @@
    */
   async function call(name, args, opts = {}) {
     if (!opts.skipLoad && name !== "ping") await ready();
-    if (window.__LUMO_HOST_MOCK__) {
-      const r = await window.__LUMO_HOST_MOCK__(name, args || {});
+    if (window.__DP_HOST_MOCK__) {
+      const r = await window.__DP_HOST_MOCK__(name, args || {});
       if (r && r.ok === false) throw Object.assign(new Error(r.error), { code: r.code });
       return r && r.ok ? r.data : r;
     }
     if (opts.label) L.bus.emit("op:start", opts.label);
     const t0 = Date.now();
     try {
-      const raw = await evalScript(`LumoHost.run(${JSON.stringify(name)}, ${JSON.stringify(args || {}).replace(LS, "\\u2028").replace(PS, "\\u2029")})`);
+      const raw = await evalScript(`DPHost.run(${JSON.stringify(name)}, ${JSON.stringify(args || {}).replace(LS, "\\u2028").replace(PS, "\\u2029")})`);
       let res;
       try { res = JSON.parse(raw); }
       catch (e) {

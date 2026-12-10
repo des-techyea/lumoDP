@@ -1,7 +1,7 @@
 /* DPtoolkit — Captions tab: select audio layers → Generate → correct, split or merge in the preview → Add to Timeline. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, section, select, segmented, slider, checkbox, progress, empty } = L.ui;
   const S = L.store;
   const C = () => L.captionsCore;
@@ -207,10 +207,10 @@
       hlRow.style.display = v === "highlight" ? "" : "none";
       fontIn.placeholder = "Default: " + lookOf(v).font;
     }, { class: "cap-looks" });
-    const fontIn = h("input", { class: "input", list: "lumo-cap-fonts", placeholder: "Default: " + lookOf(S.get("captions.look")).font, value: S.get("captions.font"), spellcheck: "false" });
+    const fontIn = h("input", { class: "input", list: "dp-cap-fonts", placeholder: "Default: " + lookOf(S.get("captions.look")).font, value: S.get("captions.font"), spellcheck: "false" });
     fontIn.addEventListener("change", () => S.set("captions.font", fontIn.value.trim()));
     fontIn.addEventListener("focus", loadFonts);
-    const fontList = h("datalist", { id: "lumo-cap-fonts" });
+    const fontList = h("datalist", { id: "dp-cap-fonts" });
     const pxOf = (v) => { const c = (state && state.source.comp) || L.status.comp; return c ? `${Math.round(c.height * v / 100)} px` : ""; };
     const size = slider({ label: "Size", min: 2, max: 14, step: 0.5, value: S.get("captions.size"), format: (v) => pxOf(v) || `${v}%`, onChange: (v) => { S.set("captions.size", v); layoutChanged(); } });
     const outFmt = (v) => v ? `${v}%` : "Off";
@@ -237,7 +237,7 @@
     fontsLoaded = true;
     try {
       const r = await L.host.call("captionsFonts", {}, { quiet: true });
-      const dl = document.getElementById("lumo-cap-fonts");
+      const dl = document.getElementById("dp-cap-fonts");
       if (r && r.fonts && dl) for (const f of r.fonts) dl.appendChild(h("option", { value: f.ps }, f.name));
     } catch (e) { fontsLoaded = false; }
   }

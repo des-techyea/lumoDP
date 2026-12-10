@@ -45,5 +45,5 @@
   const crypto = { createHash: () => ({ update() {}, digest: () => "" }), verify: () => false, createPublicKey: (k) => k };
   const mods = { fs, path, os, child_process: cp, crypto, https: stub, http: stub };
   window.process = { platform: "darwin", arch: "arm64", pid: 1, version: "v16.0.0", env: {} };
-  window.__LUMO_NODE__ = { require: (n) => { if (!mods[n]) throw new Error("mock: no module " + n); return mods[n]; }, files };
+  window.__DP_NODE__ = { require: (n) => { if (!mods[n]) throw new Error("mock: no module " + n); return mods[n]; }, files };
 })();

@@ -724,9 +724,9 @@ body.glass .tooltip { background: rgba(30, 31, 36, .75); backdrop-filter: blur(1
 }
 .tile:active, .folder-tile:active, .gcard:active, .preset:active,
 .tile.is-pressed, .folder-tile.is-pressed, .gcard.is-pressed, .preset.is-pressed { transform: scale(.965); filter: brightness(1.08); transition-duration: 130ms; transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
-.dialog { animation: lumoPop 460ms var(--spring) both; }
-.menu, .toast { animation: lumoPop 360ms var(--spring) both; }
-@keyframes lumoPop { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: none; } }
+.dialog { animation: dpPop 460ms var(--spring) both; }
+.menu, .toast { animation: dpPop 360ms var(--spring) both; }
+@keyframes dpPop { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Reduce motion (DPtoolkit's "Animations" setting or macOS "Reduce motion"): nothing moves */
 body.reduce-motion .btn, body.reduce-motion .tile, body.reduce-motion .tool, body.reduce-motion .chip, body.reduce-motion .seg-btn, body.reduce-motion .tab,

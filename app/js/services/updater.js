@@ -14,7 +14,7 @@
  */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path, crypto, cp } = L.node;
   const { fsx } = L;
   const BS = L.boot.BootState;
@@ -187,8 +187,8 @@
   /** Waits for After Effects to quit, then swaps the shell folder (with backup). Never touches a running AE. */
   function spawnHelper(stagedDir) {
     if (!L.isMac) return;
-    const src = path.join(L.paths.payload, "helper", "lumo-update-helper.sh");
-    const helper = path.join(L.paths.bin, "lumo-update-helper.sh");
+    const src = path.join(L.paths.payload, "helper", "dptoolkit-update-helper.sh");
+    const helper = path.join(L.paths.bin, "dptoolkit-update-helper.sh");
     fsx.ensureDir(L.paths.bin);
     fs.copyFileSync(src, helper);
     fs.chmodSync(helper, 0o755);
@@ -205,7 +205,7 @@
     if (!p) return;
     if (BS.compare(L.boot.shell.shellVersion, p.version) >= 0 || !fsx.exists(p.dir)) { fsx.rm(path.join(L.paths.staging, "shell-pending.json")); return; }
     try {
-      const r = cp.spawnSync("/usr/bin/pgrep", ["-f", "lumo-update-helper.sh"]);
+      const r = cp.spawnSync("/usr/bin/pgrep", ["-f", "dptoolkit-update-helper.sh"]);
       if (r.status !== 0) spawnHelper(p.dir);
     } catch (e) {}
   }

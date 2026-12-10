@@ -12,7 +12,7 @@
  *     continuity, auto-bezier, spatial tangents, roving and labels preserved.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
   var EPS = 1e-4;
 
   var KIT = KeyframeInterpolationType;

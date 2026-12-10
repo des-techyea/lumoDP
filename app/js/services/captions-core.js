@@ -290,5 +290,5 @@
 
   const api = { SR, parseWhisper, buildCaptions, finalize, layoutLines, alignEdit, splitAt, mergeNext, wordAtChar, allWords, maxCharsFor, mapAt, renderSpan, spans, sourceRange, rms, wav, textWidth };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  if (root && root.Lumo) root.Lumo.captionsCore = api;
+  if (root && root.DPtoolkit) root.DPtoolkit.captionsCore = api;
 })(typeof window !== "undefined" ? window : null);

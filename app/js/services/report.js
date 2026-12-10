@@ -1,10 +1,10 @@
 /* DPtoolkit — Report a problem. Collects what's needed to see what went wrong (versions, comp settings,
    DPtoolkit settings, the panel's recent log) — never the licence key and nothing from the user's files —
-   and sends it to the DPtoolkit team's Discord channel (webhook in lumo.config.json → report.webhook),
+   and sends it to the DPtoolkit team's Discord channel (webhook in dptoolkit.config.json → report.webhook),
    or saves it as a text file the user can send themselves. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { os, https, path } = L.node;
   const { h, ico, toast, dialog } = L.ui;
   const CFG = (L.config && L.config.report) || {};
@@ -88,7 +88,7 @@
   /** POST to the Discord webhook: a short message plus the full report as a .txt attachment. */
   function post(webhook, content, report) {
     return new Promise((resolve, reject) => {
-      const boundary = "----lumo" + Math.random().toString(16).slice(2);
+      const boundary = "----dp" + Math.random().toString(16).slice(2);
       const json = JSON.stringify({ username: "DPtoolkit Reports", content, allowed_mentions: { parse: [] } });
       const body = Buffer.concat([
         Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n${json}\r\n`),

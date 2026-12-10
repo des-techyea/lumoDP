@@ -68,11 +68,11 @@
     { id: "b-bounce", name: "Pop", c: [0.5, 1.8, 0.6, 0.9], category: "Elastic" }
   ];
 
-  root.LumoBezier = Bezier;
+  root.DPBezier = Bezier;
   // In After Effects the page has Node enabled, so `module` exists there too: only export for plain Node (tests).
-  if (typeof window === "undefined" || !window.Lumo) { if (typeof module !== "undefined" && module.exports) module.exports = { Bezier, BUILTIN }; return; }
+  if (typeof window === "undefined" || !window.DPtoolkit) { if (typeof module !== "undefined" && module.exports) module.exports = { Bezier, BUILTIN }; return; }
 
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { path } = L.node;
   const file = () => path.join(L.paths.graphs, "library.json");
   let data = null;

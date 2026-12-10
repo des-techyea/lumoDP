@@ -1,7 +1,7 @@
 /* DPtoolkit — application shell: navigation, theming, status bar, selection polling, update notifications. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast } = L.ui;
   const TABS = [
     { id: "edit", label: "Edit", icon: "edit" },
@@ -304,7 +304,7 @@
     L.ui.mount();
     applyTheme();
     L.bus.on("prefs", (p) => { if (["theme", "accent", "compact", "animations", "uiScale", "glass", "*"].includes(p.key)) { applyTheme(); setTimeout(moveIndicator, 50); } });
-    // licensing (switched off until lumo.config.json has a license server) — waits on the activation screen if needed
+    // licensing (switched off until dptoolkit.config.json has a license server) — waits on the activation screen if needed
     try { if (L.license) await L.license.ensure(); } catch (e) { L.log.error("license check", e); }
     try { L.library.load(); } catch (e) { L.log.error("library load", e); }
     try { L.graphs.load(); } catch (e) { L.log.error("graphs load", e); }

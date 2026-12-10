@@ -2,7 +2,7 @@
    beat markers and one-click reframing to 9:16, 1:1, 4:5 and 16:9. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, section, slider, segmented, select, checkbox, confirm } = L.ui;
   const S = L.store;
   const call = (name, args, label) => L.host.call(name, args, { label });

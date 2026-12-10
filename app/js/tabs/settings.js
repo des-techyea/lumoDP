@@ -1,7 +1,7 @@
 /* DPtoolkit — Settings panel. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, toggle, select, segmented, slider, section, confirm, dialog, progress } = L.ui;
   const { fs, path } = L.node;
   const S = L.store;

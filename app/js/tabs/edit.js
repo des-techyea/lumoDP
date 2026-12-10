@@ -1,7 +1,7 @@
 /* DPtoolkit — Edit tab: new layers, layer management, anchor point, bad frame detection. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { h, ico, button, toast, section, confirm, dialog, progress, slider, select } = L.ui;
   const call = (name, args, label) => L.host.call(name, args, { label });
   const { path, fs } = L.node;

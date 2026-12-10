@@ -7,7 +7,7 @@
  * ExtendScript (ES3), ASCII only.
  */
 (function () {
-  var H = LumoHost, F = H.fns;
+  var H = DPHost, F = H.fns;
   var TAG = "lumo-caption:";
 
   function r5(x) { return Math.round(x * 100000) / 100000; }

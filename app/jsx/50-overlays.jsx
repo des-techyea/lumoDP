@@ -3,7 +3,7 @@
  * ExtendScript (ES3): no Array.prototype.indexOf/map/forEach, no JSON, no String.trim.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
 
   function blendModeOf(name) {
     switch (name) {
@@ -133,11 +133,11 @@
       try { app.beginSuppressDialogs(); suppressed = true; } catch (es) {}
       try {
         var io = new ImportOptions(f);
-        try { if (!io.canImportAs(ImportAsType.PROJECT)) H.fail("CANT_IMPORT", "After Effects can\u2019t import \u201c" + display + "\u201d as a project."); } catch (ec) { if (ec.lumoCode) throw ec; }
+        try { if (!io.canImportAs(ImportAsType.PROJECT)) H.fail("CANT_IMPORT", "After Effects can\u2019t import \u201c" + display + "\u201d as a project."); } catch (ec) { if (ec.dpCode) throw ec; }
         io.importAs = ImportAsType.PROJECT;
         root = app.project.importFile(io);
       } catch (e) {
-        if (e.lumoCode) throw e;
+        if (e.dpCode) throw e;
         H.fail("IMPORT_FAILED", "After Effects couldn\u2019t import \u201c" + display + "\u201d: " + (e && e.message ? e.message : e) +
           ". The file may be damaged or saved with a newer version of After Effects.");
       } finally {

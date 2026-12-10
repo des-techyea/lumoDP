@@ -1,7 +1,7 @@
 /* DPtoolkit — Sound FX: render with sfx-core, preview in the panel, save as WAV, place at the playhead. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path, os } = L.node;
   const core = () => L.sfxCore;
 

@@ -13,7 +13,7 @@
 | **Preset library** | Real filesystem: import files + nested folders, adjacent preview images, persistence across restarts after the originals are deleted, rename/move/favorite/duplicate/reorder/search/delete, export → import (merge and replace with backup), corrupt library kept aside | ✅ 5 tests |
 | **Update system** | Fake GitHub API + redirecting asset host: signed manifest verified (Ed25519), download → SHA-256 + size check → staged into `versions/` → pending → boot state machine activates it; tampered manifest, foreign key, corrupted payload and tag/manifest mismatch all rejected with nothing staged; semver; automatic rollback after two failed starts; newer installer wins; restore built-in | ✅ 6 tests |
 | **ExtendScript compatibility** | `scripts/check-jsx.mjs`: syntax, ES3-only constructs, ASCII-only, no trailing commas | ✅ |
-| **Build & signing** | `scripts/build.mjs` produces extension folder, installer ZIP, payload/shell ZIPs, signed manifest; refuses keys that don't match `lumo.config.json` | ✅ |
+| **Build & signing** | `scripts/build.mjs` produces extension folder, installer ZIP, payload/shell ZIPs, signed manifest; refuses keys that don't match `dptoolkit.config.json` | ✅ |
 | **UI** | `tests/ui/run_ui.py` renders the real panel in Chromium with mocked Node/AE, clicks through every tab, dialog, graph handle drag, settings, light theme, narrow width, update card — **no console errors** | ✅ screenshots |
 
 ## Needs verification inside After Effects (macOS)

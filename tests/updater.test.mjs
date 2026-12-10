@@ -56,18 +56,18 @@ function makeRelease(dir, version, key, tamper = {}) {
   fs.mkdirSync(path.join(payload, "js"), { recursive: true });
   fs.writeFileSync(path.join(payload, "payload.json"), JSON.stringify({ version, scripts: ["js/a.js"], styles: [], host: [] }));
   fs.writeFileSync(path.join(payload, "js/a.js"), "/* new */");
-  const zip = path.join(dir, `lumo-payload-${version}.zip`);
+  const zip = path.join(dir, `dptoolkit-payload-${version}.zip`);
   execFileSync("zip", ["-r", "-q", zip, "."], { cwd: payload });
   const sha = crypto.createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
   const size = fs.statSync(zip).size;
   if (tamper.zip) fs.appendFileSync(zip, "x"); // corrupt after signing
   const m = { schema: 1, name: "DPtoolkit", bundleId: "com.lumo.toolkit", version, notes: "### Added\n- thing",
     payload: { asset: path.basename(zip), sha256: sha, size },
-    shell: { version: "1.0.0", asset: "lumo-shell-1.0.0.zip", sha256: "1".repeat(64), size: 1 } };
+    shell: { version: "1.0.0", asset: "dptoolkit-shell-1.0.0.zip", sha256: "1".repeat(64), size: 1 } };
   const text = JSON.stringify(m, null, 2);
   fs.writeFileSync(path.join(dir, "update-manifest.json"), tamper.manifest ? text.replace("thing", "evil") : text);
   fs.writeFileSync(path.join(dir, "update-manifest.json.sig"), crypto.sign(null, Buffer.from(text), key).toString("base64"));
-  fs.writeFileSync(path.join(dir, "lumo-shell-1.0.0.zip"), "x");
+  fs.writeFileSync(path.join(dir, "dptoolkit-shell-1.0.0.zip"), "x");
 }
 
 async function withServer(dir, tag, fn) {
@@ -98,7 +98,7 @@ function panel(pub, api) {
 test("check + install a signed update, then activate it", async () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const pub = publicKey.export({ type: "spki", format: "pem" }).toString();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lumo-rel-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-rel-"));
   makeRelease(dir, "1.1.0", privateKey);
   await withServer(dir, "v1.1.0", async (api) => {
     const { L, window } = panel(pub, api);
@@ -127,7 +127,7 @@ test("rejects bad signatures, wrong keys and corrupted downloads", async () => {
     ["signed by another key", evil.privateKey, {}, /signature/i],
     ["corrupted payload", good.privateKey, { zip: true }, /checksum|size/i]
   ]) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lumo-rel-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-rel-"));
     makeRelease(dir, "1.2.0", key, tamper);
     await withServer(dir, "v1.2.0", async (api) => {
       const { L, window } = panel(pub, api);
@@ -147,7 +147,7 @@ test("rejects bad signatures, wrong keys and corrupted downloads", async () => {
 test("already up to date and tag/manifest mismatch", async () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const pub = publicKey.export({ type: "spki", format: "pem" }).toString();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lumo-rel-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-rel-"));
   makeRelease(dir, "1.0.0", privateKey);
   await withServer(dir, "v1.0.0", async (api) => {
     const { L, window } = panel(pub, api);

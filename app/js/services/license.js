@@ -7,10 +7,10 @@
  *  • If the server can't be reached, DPtoolkit keeps working until 30 days after the last successful check.
  *  • A reset or revocation takes effect at the next successful check; a Mac that stays offline keeps
  *    working until its 30 days run out, then asks to go online.
- * Licensing is switched off entirely until lumo.config.json has license.api and license.publicKey. */
+ * Licensing is switched off entirely until dptoolkit.config.json has license.api and license.publicKey. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   const { fs, path, crypto, os, cp, https, http } = L.node;
   const CFG = (L.config && L.config.license) || {};
   const API = String(CFG.api || "").trim().replace(/\/+$/, "");

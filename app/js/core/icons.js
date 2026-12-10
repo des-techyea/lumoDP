@@ -111,5 +111,5 @@
     const s = size || 16;
     return `<svg class="ico ico-${name}" width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
-  window.Lumo.icons = { icon, names: Object.keys(P) };
+  window.DPtoolkit.icons = { icon, names: Object.keys(P) };
 })();

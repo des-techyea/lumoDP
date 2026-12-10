@@ -30,7 +30,7 @@ They are stored in `~/Library/Application Support/DPtoolkit/bin`. If you already
 | `graphs/` | your custom graphs |
 | `prefs.json` | settings |
 | `versions/` | installed updates (current + previous for rollback) |
-| `logs/` | `lumo.log`, `update-helper.log` |
+| `logs/` | `dptoolkit.log`, `update-helper.log` |
 | `backups/` | backups made before replacing a library or the extension shell |
 
 Updates and reinstalls never modify `presets/`, `graphs/` or `prefs.json`.

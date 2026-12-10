@@ -16,7 +16,7 @@ const { makeContext, CompItem, Layer, Property, PropertyGroup, PVT, PT, EFFECT_F
 
 const hasFfmpeg = (() => { try { execFileSync("ffmpeg", ["-version"], { stdio: "ignore" }); return true; } catch (e) { return false; } })();
 const skip = hasFfmpeg ? false : "FFmpeg not installed";
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "lumo-cap-"));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dp-cap-"));
 const BEEPS = Array.from({ length: 30 }, (_, k) => 0.5 + k); // a 0.12 s beep at 0.5, 1.5, 2.5 … s of the source
 
 /* ------------------------------------------------------------ test media + fake whisper */

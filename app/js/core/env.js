@@ -6,9 +6,9 @@
   const fs = req("fs"), path = req("path"), os = req("os"), cp = req("child_process");
   const crypto = req("crypto"), https = req("https"), http = req("http");
 
-  const Lumo = (window.Lumo = window.Lumo || {});
-  Lumo.tabs = Lumo.tabs || {};
-  const CONFIG = window.LUMO_CONFIG || {};
+  const DPtoolkit = (window.DPtoolkit = window.DPtoolkit || {});
+  DPtoolkit.tabs = DPtoolkit.tabs || {};
+  const CONFIG = window.DP_CONFIG || {};
   const isMac = process.platform === "darwin";
   const DATA = B.dataPath;
 
@@ -79,7 +79,7 @@
 
   /* ------------------------------------------------------------ logging */
   const ring = [];
-  const LOG_FILE = path.join(paths.logs, "lumo.log");
+  const LOG_FILE = path.join(paths.logs, "dptoolkit.log");
   function log(level, ...parts) {
     const msg = parts.map((p) => (p instanceof Error ? `${p.message}\n${p.stack || ""}` : typeof p === "object" ? safeJSON(p) : String(p))).join(" ");
     const line = `${new Date().toISOString()} [${level}] ${msg}`;
@@ -288,7 +288,7 @@
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-  Object.assign(Lumo, {
+  Object.assign(DPtoolkit, {
     boot: B, config: CONFIG, version: B.version, isMac,
     node: { fs, path, os, cp, crypto, https, http },
     paths, fsx, log: logger, bus, store, spawn, run, archive, httpGet, openPath, revealPath, openURL, dialogs, uid

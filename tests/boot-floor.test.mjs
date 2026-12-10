@@ -30,12 +30,12 @@ function boot(env) {
   const root = { style: {}, set innerHTML(v) { fallback.shown = true; fallback.html = v; }, querySelector: () => ({ set textContent(v) { fallback.msg = v; } }) };
   const scripts = [];
   const document = {
-    getElementById: (id) => (id === "lumo-boot" ? root : { set onclick(f) {} }),
+    getElementById: (id) => (id === "dp-boot" ? root : { set onclick(f) {} }),
     createElement: () => el(),
     head: { appendChild() {} },
     body: { appendChild(s) { scripts.push(s); } }
   };
-  const window = { __LUMO_EXT_PATH__: env.ext, __LUMO_DATA_PATH__: env.data, addEventListener() {}, location: { reload() {} } };
+  const window = { __DP_EXT_PATH__: env.ext, __DP_DATA_PATH__: env.data, addEventListener() {}, location: { reload() {} } };
   const ctx = vm.createContext({ window, document, require, process, setTimeout: () => 0, location: window.location, console });
   vm.runInContext(STATE.replace(/module\.exports/g, "window.__ignore"), ctx);
   if (!window.LumoBootState) window.LumoBootState = require("../shell/boot-state.js");

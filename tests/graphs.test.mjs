@@ -120,7 +120,7 @@ test("no adjacent keys selected -> clear error", () => {
 test("host replies are always valid JSON (quotes, control chars, unicode)", () => {
   const { ctx } = M.makeContext();
   const weird = "a\"b\\c\nd\te\u0001f g é › 😀 </script>";
-  const raw = require("vm").runInContext(`LumoHost.json.stringify({ s: ${JSON.stringify(weird)}, n: 1.5, b: true, z: null, a: [1, "x"] })`, ctx);
+  const raw = require("vm").runInContext(`DPHost.json.stringify({ s: ${JSON.stringify(weird)}, n: 1.5, b: true, z: null, a: [1, "x"] })`, ctx);
   assert.deepEqual(JSON.parse(raw), { s: weird, n: 1.5, b: true, z: null, a: [1, "x"] });
   assert.ok(/^[\x20-\x7e]*$/.test(raw), "ASCII-only output");
 });

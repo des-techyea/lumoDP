@@ -3,7 +3,7 @@
  * ExtendScript (ES3), ASCII only. Project organize only moves items into folders; it never deletes anything.
  */
 (function () {
-  var H = LumoHost, U = H.util, F = H.fns;
+  var H = DPHost, U = H.util, F = H.fns;
 
   function span(layers) {
     var a = 1e12, b = -1e12;

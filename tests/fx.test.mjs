@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-globalThis.LumoBezier = require("../app/js/services/graphs.js").Bezier;
+globalThis.DPBezier = require("../app/js/services/graphs.js").Bezier;
 const fx = require("../app/js/services/fx.js");
 
 const SR = 11025;

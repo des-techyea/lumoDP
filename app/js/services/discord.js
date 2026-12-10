@@ -1,10 +1,10 @@
 /* DPtoolkit — Discord Rich Presence: shows "Playing DPtoolkit · Editing in After Effects" on the user's Discord profile.
    Talks to the Discord desktop app on the same Mac through its local IPC socket (no internet, no tokens).
-   Needs a Discord application ID in lumo.config.json (discord.clientId); without it, this does nothing.
+   Needs a Discord application ID in dptoolkit.config.json (discord.clientId); without it, this does nothing.
    Users can switch it off in Settings › Appearance. Project and comp names are never shared. */
 (function () {
   "use strict";
-  const L = window.Lumo;
+  const L = window.DPtoolkit;
   let net = null; // loaded when connecting
   const { path, os } = L.node;
 

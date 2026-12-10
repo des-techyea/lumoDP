@@ -1,11 +1,11 @@
-"""Render the Lumo panel in Chromium with mocked Node/AE, click through every tab and screenshot it.
+"""Render the DPtoolkit panel in Chromium with mocked Node/AE, click through every tab and screenshot it.
 Usage: python3 tests/ui/run_ui.py [outdir]   (run `node scripts/build.mjs` first)"""
 import json, os, sys, pathlib, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT = ROOT / "dist/extension/com.lumo.toolkit"
-OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/lumo-ui")
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/dp-ui")
 OUT.mkdir(parents=True, exist_ok=True)
 DATA = "/Users/test/Library/Application Support/Lumo"
 
@@ -24,7 +24,7 @@ for it in items:
     files[f"{DATA}/presets/{it['file']}"] = "x"
 
 host_mock = r"""
-window.__LUMO_HOST_MOCK__ = async (name, a) => {
+window.__DP_HOST_MOCK__ = async (name, a) => {
   const ok = (data) => ({ ok: true, data });
   switch (name) {
     case 'status': return ok({ comp: { name: 'Main Edit', fps: 30, time: 2, duration: 30, width: 1080, height: 1920 }, selected: 2, selectedProps: 1, selectedKeys: 2, firstType: 'footage' });
@@ -39,8 +39,8 @@ window.__LUMO_HOST_MOCK__ = async (name, a) => {
 """
 
 html = f"""<!doctype html><html><head><meta charset="utf-8"></head><body>
-<div id="lumo-boot"></div><div id="app"></div>
-<script>window.__MOCK_FILES__ = {json.dumps(files)}; window.__LUMO_EXT_PATH__ = {json.dumps(str(EXT))}; window.__LUMO_DATA_PATH__ = {json.dumps(DATA)};</script>
+<div id="dp-boot"></div><div id="app"></div>
+<script>window.__MOCK_FILES__ = {json.dumps(files)}; window.__DP_EXT_PATH__ = {json.dumps(str(EXT))}; window.__DP_DATA_PATH__ = {json.dumps(DATA)};</script>
 <script src="file://{ROOT}/tests/ui/mock-node.js"></script>
 <script>{host_mock}</script>
 <script src="file://{EXT}/boot-state.js"></script>
@@ -78,12 +78,12 @@ with sync_playwright() as p:
     pg.fill(".url-box input", "https://www.tiktok.com/@creator/video/7312345678901234567"); time.sleep(0.3); shot("import-url")
     pg.click("button[aria-label='Settings']"); time.sleep(0.6); shot("settings")
     pg.click(".settings-nav .chip >> nth=4"); time.sleep(0.6); shot("settings-updates")
-    pg.evaluate("Lumo.store.set('theme','light'); Lumo.store.set('accent','#4CC2FF')"); pg.click(".settings-head button"); time.sleep(0.5)
+    pg.evaluate("DPtoolkit.store.set('theme','light'); DPtoolkit.store.set('accent','#4CC2FF')"); pg.click(".settings-head button"); time.sleep(0.5)
     pg.click(".tab[aria-label='Presets']"); time.sleep(0.5); shot("presets-light")
-    pg.evaluate("Lumo.store.set('theme','dark'); Lumo.store.set('accent','#FF7A45')")
+    pg.evaluate("DPtoolkit.store.set('theme','dark'); DPtoolkit.store.set('accent','#FF7A45')")
     pg.set_viewport_size({"width": 300, "height": 640}); time.sleep(0.4)
     pg.click(".tab[aria-label='Edit']"); time.sleep(0.5); shot("narrow-edit")
-    pg.evaluate("Lumo.showUpdateCard({version:'1.1.0', current:'1.0.0', notes:'### Added\\n- Faster preset search\\n- New Elastic graphs\\n### Fixed\\n- Anchor point on parented layers'})"); time.sleep(0.6); shot("update-card")
+    pg.evaluate("DPtoolkit.showUpdateCard({version:'1.1.0', current:'1.0.0', notes:'### Added\\n- Faster preset search\\n- New Elastic graphs\\n### Fixed\\n- Anchor point on parented layers'})"); time.sleep(0.6); shot("update-card")
     b.close()
 print("\n".join(errors) or "no console errors")
 print("\n".join(shots))
