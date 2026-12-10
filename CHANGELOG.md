@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-10
+
+### Added
+- **Captions › text templates:** use an animated text layer from any project (.aep) or the selected text layer as template. Each caption becomes a copy of it, with its font, effects, text animators, keyframes and markers; intros stay at the caption start and outros follow its end.
+
 ## [1.14.3] - 2026-12-10
 
 ### Fixed

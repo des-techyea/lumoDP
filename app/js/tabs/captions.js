@@ -194,12 +194,17 @@
       fill: hexToRgb(S.get("captions.fill")), strokeWidth: Math.round(o.px * S.get("captions.outline") / 100 * 10) / 10, strokeColor: hexToRgb(S.get("captions.outlineColor")),
       highlight: hexToRgb(S.get("captions.highlight")), y: S.get("captions.y") / 100
     };
+    const tpl = templateOf();
+    if (tpl) {
+      try { await ensureTemplate(tpl); } catch (e) { toast(e.message, { type: "error", title: "Text template" }); return; }
+      style.template = { comp: tpl.comp, layer: tpl.layer };
+    }
     const replace = !!state.existing && S.get("captions.replace");
     const r = await L.host.call("captionsAdd", { key: state.source.key, replace, style, captions: caps }, { label: "Adding captions" });
     state.existing = r.added;
     renderPreview();
     // your own animation preset: put on every new caption (they are still selected), starting at each caption's start
-    const pre = presetFile();
+    const pre = tpl ? null : presetFile();
     let preNote = "";
     if (pre && r.added) {
       try {
@@ -208,7 +213,7 @@
         preNote = ` with “${pre.name}”`;
       } catch (e) { toast("The captions were added, but the preset couldn’t be applied: " + e.message, { type: "warning", title: "Animation preset" }); }
     }
-    toast(`Added ${r.added} caption${r.added === 1 ? "" : "s"}${preNote}${r.removed ? ` and removed ${r.removed} older ones` : ""}.`, { type: "success", detail: preNote ? "Edit › Undo twice removes the preset and then the captions." : "Edit › Undo removes them again in one step." });
+    toast(`Added ${r.added} caption${r.added === 1 ? "" : "s"}${preNote}${r.removed ? ` and removed ${r.removed} older ones` : ""}.`, { type: "success", detail: tpl ? `Template “${tpl.layer}” was copied onto every caption.` : preNote ? "Edit › Undo twice removes the preset and then the captions." : "Edit › Undo removes them again in one step." });
   }
 
   /* ------------------------------------------------------------ your own animation preset */
@@ -222,6 +227,46 @@
     }
     return null;
   }
+  // captions.preset "tpl:{comp,layer,aep}": a styled, animated text layer copied onto every caption
+  function templateOf() {
+    const v = S.get("captions.preset") || "";
+    if (!v.startsWith("tpl:")) return null;
+    try { return JSON.parse(v.slice(4)); } catch (e) { return null; }
+  }
+  async function chooseTemplate(list, aep) {
+    if (!list.length) throw new Error(aep ? "That project has no text layers. Make your animated text layer in it, save, and try again." : "No text layers found.");
+    let pick = list[0];
+    if (list.length > 1) {
+      const sel = h("select", { class: "select" }, list.map((x, i) => h("option", { value: String(i) }, `${x.layer}  ·  ${x.comp}`)));
+      const ok = await L.ui.dialog({ title: "Which text layer is your template?", body: h("div", { class: "field" }, h("p", { class: "hint" }, "Its font, effects, animators, keyframes and markers are copied onto every caption."), h("div", { class: "select-wrap" }, sel)),
+        actions: [{ label: "Cancel", value: null }, { label: "Use it", primary: true, value: () => sel.value }] });
+      if (ok === null || ok === undefined) return false;
+      pick = list[Number(ok)];
+    }
+    S.set("captions.preset", "tpl:" + JSON.stringify({ comp: pick.comp, layer: pick.layer, aep: aep || "" }));
+    toast(`Captions will use “${pick.layer}” as template.`, { type: "success", detail: "Font, effects, animators, keyframes and markers are copied; intros stay at the start, outros follow the end of each caption." });
+    return true;
+  }
+  async function templateFromAep() {
+    const f = L.dialogs.openFiles({ multiple: false, title: "Project with your text animation", types: ["aep", "aepx"] })[0];
+    if (!f) return;
+    const r = await L.host.call("importProject", { path: f }, { label: "Importing " + f.split("/").pop() });
+    const t = await L.host.call("captionTemplateLayers", { folder: r.folder }, { quiet: true });
+    await chooseTemplate(t.layers, f);
+  }
+  async function templateFromSelection() {
+    const t = await L.host.call("captionTemplateSelected", {}, { label: "Reading the selected layer" });
+    await chooseTemplate([t], "");
+  }
+  async function ensureTemplate(t) {
+    const r = await L.host.call("captionTemplateFind", t, { quiet: true });
+    if (r.found) return;
+    if (!t.aep || !L.fsx.exists(t.aep)) throw new Error(`The template “${t.layer}” isn’t in this project. Choose it again under Animation.`);
+    await L.host.call("importProject", { path: t.aep }, { label: "Importing your template project" });
+    const again = await L.host.call("captionTemplateFind", t, { quiet: true });
+    if (!again.found) throw new Error(`“${t.layer}” wasn’t found in ${t.aep.split("/").pop()} any more. Choose it again under Animation.`);
+  }
+
   function presetPicker() {
     const wrap = h("div", { class: "field cap-preset" }, h("label", null, "Animation preset"));
     const draw = () => {
@@ -230,15 +275,23 @@
       const v = S.get("captions.preset") || "";
       const opts = [{ value: "", label: "None" }].concat(items.map((it) => ({ value: "lib:" + it.id, label: it.name })));
       if (v.startsWith("file:")) opts.push({ value: v, label: (presetFile() || {}).name + " (file)" });
+      const tp = templateOf();
+      if (tp) opts.push({ value: v, label: `Template: ${tp.layer}` });
       opts.push({ value: "__choose", label: "Choose an .ffx file…" });
+      opts.push({ value: "__aep", label: "Text template from a project (.aep)…" });
+      opts.push({ value: "__sel", label: "Use the selected text layer as template" });
       const sel = select(opts, v, (nv) => {
         if (nv === "__choose") {
           const f = L.dialogs.openFiles({ multiple: false, title: "Choose an animation preset", types: ["ffx"] })[0];
           if (f) S.set("captions.preset", "file:" + f);
           draw(); return;
         }
+        if (nv === "__aep" || nv === "__sel") {
+          (nv === "__aep" ? templateFromAep() : templateFromSelection()).catch((e) => toast(e.message, { type: "error", title: "Text template" })).finally(draw);
+          return;
+        }
         S.set("captions.preset", nv);
-      }, { tip: "Your own preset (.ffx) is put on every caption automatically, starting where each caption starts. Add presets in the Presets tab." });
+      }, { tip: "A preset (.ffx), or a text layer from any project as template: its look, effects, keyframes and markers go on every caption, timed to each caption." });
       const imp = button({ icon: "upload", label: "Import your own preset (.ffx)", kind: "ghost", class: "btn-sm cap-import", tip: "Add your own .ffx presets. They are saved in DPtoolkit (Presets tab) and the first one is chosen for the captions.", onClick: () => {
         const files = L.dialogs.openFiles({ multiple: true, title: "Import animation presets (.ffx)", types: ["ffx"] });
         if (!files.length) return;

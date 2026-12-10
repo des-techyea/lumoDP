@@ -73,6 +73,8 @@
     return idx;
   }
 
+  H.keyIO = { read: readKey, write: writeKey }; // shared with caption templates
+
   function applyRoving(p, times, roving) {
     for (var i = 0; i < times.length; i++) {
       if (!roving[i]) continue;

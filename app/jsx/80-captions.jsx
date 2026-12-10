@@ -289,6 +289,83 @@
     keys(tr.property("ADBE Opacity"), [[t0, 0], [t0 + 0.06, 100]], "linear");
   }
 
+  /* ------------------------------------------------------------ text templates */
+  function eachComp(cb) {
+    var n = 0;
+    try { n = app.project.numItems; } catch (e) { return; }
+    for (var i = 1; i <= n; i++) { var it = app.project.item(i); if (it instanceof CompItem) cb(it); }
+  }
+  function findTemplate(t) {
+    var hit = null;
+    if (!t) return null;
+    eachComp(function (c) {
+      if (hit || c.name !== t.comp) return;
+      for (var j = 1; j <= c.numLayers; j++) {
+        var l = c.layer(j);
+        if (l instanceof TextLayer && l.name === t.layer && String(l.comment || "").indexOf(TAG) !== 0) { hit = l; return; }
+      }
+    });
+    return hit;
+  }
+
+  /** a = { folder? } -> text layers in the project (only comps inside the folder when given), for choosing a template. */
+  F.captionTemplateLayers = function (a) {
+    var out = [];
+    eachComp(function (c) {
+      if (a && a.folder) { var f = c.parentFolder, inside = false; while (f) { if (f.name === a.folder) { inside = true; break; } try { f = f.parentFolder; } catch (e) { f = null; } if (f === app.project.rootFolder) break; } if (!inside) return; }
+      for (var j = 1; j <= c.numLayers; j++) {
+        var l = c.layer(j);
+        if (!(l instanceof TextLayer) || String(l.comment || "").indexOf(TAG) === 0) continue;
+        out.push({ comp: c.name, layer: l.name });
+      }
+    });
+    return { layers: out };
+  };
+  /** The text layer selected in the active comp, to use as caption template. */
+  F.captionTemplateSelected = function () {
+    var comp = H.comp(), sel = comp.selectedLayers;
+    for (var i = 0; i < sel.length; i++) if (sel[i] instanceof TextLayer) return { comp: comp.name, layer: sel[i].name };
+    H.fail("NO_TEXT", "Select the text layer with your animation first (in any comp), then try again.");
+  };
+  F.captionTemplateFind = function (a) { return { found: !!findTemplate(a) }; };
+
+  // move every key (and layer marker) of l: the intro stays at the start, the outro follows the end; shorter captions squeeze both
+  function retimeCopy(l, t0, dur, t1) {
+    var cd = t1 - t0, k = dur > 0 ? Math.min(1, cd / dur) : 1;
+    if (dur <= 0 || Math.abs(cd - dur) < 1e-4) return;
+    function map(t) { var rel = t - t0; return rel <= dur / 2 ? t0 + rel * k : t1 - (dur - rel) * k; }
+    var props = [];
+    H.walk(l, "", function (p) { if (p.numKeys > 0) props.push(p); });
+    for (var i = 0; i < props.length; i++) {
+      var p = props[i], keys = [], j;
+      if (p.matchName === "ADBE Marker") {
+        for (j = 1; j <= p.numKeys; j++) keys.push({ t: p.keyTime(j), v: p.keyValue(j) });
+        for (j = p.numKeys; j >= 1; j--) p.removeKey(j);
+        for (j = 0; j < keys.length; j++) p.setValueAtTime(map(keys[j].t), keys[j].v);
+        continue;
+      }
+      for (j = 1; j <= p.numKeys; j++) keys.push(H.keyIO.read(p, j));
+      for (j = p.numKeys; j >= 1; j--) p.removeKey(j);
+      for (j = 0; j < keys.length; j++) H.keyIO.write(p, map(keys[j].t), keys[j], k);
+    }
+  }
+  function setText(tp, text) {
+    if (tp.numKeys > 0) {
+      for (var i = 1; i <= tp.numKeys; i++) { var d = tp.keyValue(i); d.text = text; tp.setValueAtKey(i, d); }
+    } else { var doc = tp.value; doc.text = text; tp.setValue(doc); }
+  }
+  function fromTemplate(comp, tpl, text, t0, t1) {
+    var tIn = tpl.inPoint, dur = tpl.outPoint - tpl.inPoint;
+    tpl.copyToComp(comp);
+    var l = comp.layer(1);
+    l.startTime = tpl.startTime + (t0 - tIn); // everything (keys, markers) moves along
+    l.inPoint = t0; l.outPoint = t0 + Math.max(dur, t1 - t0);
+    retimeCopy(l, t0, dur, t1);
+    l.outPoint = t1;
+    setText(l.property("ADBE Text Properties").property("ADBE Text Document"), text);
+    return l;
+  }
+
   /**
    * a = { key, replace, style: { look: clean|apple|tiktok|highlight|pop, font, size, fill[3], strokeWidth, strokeColor[3], highlight[3], y (0..1) },
    *       captions: [{ start, end, text ("\r" between lines), words: [{ start, end }] }] }
@@ -300,6 +377,11 @@
     var tag = TAG + (a.key || "");
     var refs = H.selectedLayers(comp, false);
     var fd = comp.frameDuration;
+    var tpl = null;
+    if (s.template) {
+      tpl = findTemplate(s.template);
+      if (!tpl) H.fail("NO_TEMPLATE", "The template text layer \u201c" + s.template.layer + "\u201d in \u201c" + s.template.comp + "\u201d isn\u2019t in this project. Choose it again under Animation.");
+    }
     return H.undo("Add captions", function () {
       var removed = 0, i;
       if (a.replace) {
@@ -319,6 +401,14 @@
         if (t0 >= comp.duration) continue;
         if (t1 - t0 < fd) t1 = t0 + fd;
         prevEnd = t1;
+        if (tpl) {
+          var lt = fromTemplate(comp, tpl, c.text, t0, t1);
+          lt.comment = tag;
+          try { lt.name = "Caption " + (i + 1) + " - " + c.text.replace(/[\r\n]+/g, " ").substring(0, 36); } catch (eTn) {}
+          if (top) { try { lt.moveBefore(top); } catch (eTm) {} }
+          made.push(lt);
+          continue;
+        }
         var l = comp.layers.addText(c.text);
         var tp = l.property("ADBE Text Properties").property("ADBE Text Document");
         tp.setValue(styleDoc(tp.value, s, c.text));

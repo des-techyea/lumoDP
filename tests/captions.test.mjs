@@ -286,3 +286,46 @@ test("the real whisper-cli runs with DPtoolkit's options and its JSON is read", 
   assert.deepEqual(leftovers(L), []);
   console.log(`# real whisper-cli: ${r.words.length} words, language ${r.language}: ${r.words.map((w) => w.text).join(" ").slice(0, 200)}`);
 });
+
+test("Text template: every caption is a copy of your animated text layer; intro keys stay at the start, outro keys and markers follow the end", () => {
+  const ae = aeSetup();
+  const TextLayer = textSupport(ae);
+  ae.clip(ae.comp, "Voice", { inPoint: 0, outPoint: 30 });
+  // the template lives in another comp (as after importing a project)
+  const tcomp = new CompItem({ name: "My Templates", fps: 25, duration: 10 });
+  const tpl = ae.comp.layers.addText("Sample");
+  ae.comp.layers.splice(ae.comp.layers.indexOf(tpl), 1); tcomp.layers.push(tpl); tpl.containingComp = tcomp;
+  tpl.name = "Fancy"; tpl.inPoint = 0; tpl.outPoint = 2; tpl.startTime = 0;
+  const op = tpl.transform.opacity;
+  [[0, 0], [0.3, 100], [1.7, 100], [2, 0]].forEach(([t, v]) => op.setValueAtTime(t, v));
+  tpl.property("ADBE Marker").setValueAtTime(1, { comment: "beat" });
+  const fx = tpl.property("ADBE Effect Parade"); fx.add(new PropertyGroup("Glow", "ADBE Glo2", PT.NAMED_GROUP));
+  ae.ctx.app.project.numItems = 2; ae.ctx.app.project.item = (i) => [ae.comp, tcomp][i - 1];
+  // AE: copyToComp puts the copy on top; moving startTime moves all keys and markers along
+  const allProps = (g, out = []) => { for (const p of g.props || []) { if (p.keys) out.push(p); else allProps(p, out); } return out; };
+  TextLayer.prototype.copyToComp = function (c) {
+    const d = this.duplicate(); this.containingComp.layers.splice(this.containingComp.layers.indexOf(d), 1);
+    d.containingComp = c; d.name = this.name; c.layers.unshift(d);
+    let st = this.startTime;
+    Object.defineProperty(d, "startTime", { get: () => st, set: (v) => { const dt = v - st; st = v; for (const p of allProps(d)) for (const k of p.keys) k.t += dt; } });
+  };
+  const r = ae.call("captionsAdd", { key: "k", style: { look: "clean", size: 50, template: { comp: "My Templates", layer: "Fancy" } },
+    captions: [{ start: 5, end: 9, text: "long one", words: [] }, { start: 10, end: 11, text: "short", words: [] }] });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.data.added, 2);
+  const fd = 1 / 25, snap = (t) => Math.round(t / fd) * fd, near = (a, b) => Math.abs(a - b) < 1e-6;
+  const made = ae.comp.layers.filter((l) => l.comment === "lumo-caption:k");
+  const a = made.find((l) => l.name.startsWith("Caption 1")), b = made.find((l) => l.name.startsWith("Caption 2"));
+  const a0 = snap(5 - 0.12), a1 = 9, b0 = snap(10 - 0.12), b1 = 11;
+  assert.ok(near(a.inPoint, a0) && near(a.outPoint, a1));
+  assert.deepEqual(a.transform.opacity.keys.map((k) => +k.t.toFixed(4)), [a0, a0 + 0.3, a1 - 0.3, a1].map((t) => +t.toFixed(4)), "longer caption: intro at the start, outro at the end");
+  assert.ok(near(a.property("ADBE Marker").keys[0].t, a0 + 1), "marker moves along");
+  const k = (b1 - b0) / 2;
+  assert.deepEqual(b.transform.opacity.keys.map((x) => +x.t.toFixed(4)), [b0, b0 + 0.3 * k, b1 - 0.3 * k, b1].map((t) => +t.toFixed(4)), "shorter caption: squeezed to fit");
+  assert.equal(a.property("ADBE Text Properties").property("ADBE Text Document").value.text, "long one");
+  assert.equal(a.property("ADBE Effect Parade").props[0].matchName, "ADBE Glo2", "effects come along");
+  assert.equal(tpl.transform.opacity.keys.length, 4, "template itself is untouched");
+  assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions"]);
+  const missing = ae.call("captionsAdd", { key: "k", style: { template: { comp: "Nope", layer: "Fancy" } }, captions: [{ start: 1, end: 2, text: "x", words: [] }] });
+  assert.equal(missing.ok, false); assert.match(missing.error, /isn.t in this project/);
+});
