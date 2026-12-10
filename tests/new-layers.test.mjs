@@ -92,3 +92,16 @@ test("Adjust takes the length of the selected clip, also when the clip is revers
     assert.equal(r.data.length, 6);
   }
 });
+
+test("Adjust with nothing selected takes the length of the clip under the playhead", () => {
+  const { env, comp } = setup();
+  const clip = comp.addLayer("Clip", { inPoint: 2, outPoint: 8 });
+  Object.setPrototypeOf(clip, env.ctx.AVLayer ? env.ctx.AVLayer.prototype : Object.getPrototypeOf(clip));
+  clip.source = { mainSource: {} }; clip.enabled = true;
+  comp.time = 3;
+  const r = env.call("newLayer", { kind: "adjustment" });
+  assert.equal(r.ok, true, r.error);
+  const l = comp.layers.find((x) => x.name === r.data.name);
+  assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
+  assert.equal(r.data.auto, "Clip");
+});

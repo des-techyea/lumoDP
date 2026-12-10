@@ -16,6 +16,19 @@
     return a === null ? null : { inP: a, outP: b };
   }
 
+  /** No clip selected: the top video or precomp layer under the playhead (visible, not a guide). */
+  function clipAtTime(comp) {
+    var t = comp.time;
+    for (var i = 1; i <= comp.numLayers; i++) {
+      var l = comp.layer(i), ty = H.layerType(l);
+      if (ty !== "footage" && ty !== "precomp" && ty !== "missing") continue;
+      try { if (!l.enabled || l.guideLayer) continue; } catch (e) {}
+      var a = Math.min(l.inPoint, l.outPoint), b = Math.max(l.inPoint, l.outPoint);
+      if (t >= a - 1e-6 && t < b - 1e-6) return l;
+    }
+    return null;
+  }
+
   function placeNew(comp, layer, refs, opts) {
     opts = opts || {};
     if (refs.length) {
@@ -90,7 +103,10 @@
     var refs = H.selectedLayers(comp, false);
     var kind = a.kind;
     // read the clips' times before anything is added to the comp
-    var span = kind === "camera" || kind === "light" ? null : spanOf(refs);
+    var timed = kind !== "camera" && kind !== "light";
+    // nothing selected: take the length of the clip under the playhead
+    var auto = !refs.length && timed && kind !== "null" ? clipAtTime(comp) : null;
+    var span = !timed ? null : spanOf(auto ? [auto] : refs);
     return H.undo("New " + kind, function () {
       var L, c = comp, center = [c.width / 2, c.height / 2];
       var col = a.color || [0.12, 0.12, 0.14];
@@ -155,12 +171,13 @@
           H.fail("BAD_KIND", "Unknown layer type: " + kind);
       }
       // Cameras and lights should not be trimmed to a clip \u2014 keep full duration but still stack them on top.
-      placeNew(c, L, refs, { span: span });
+      placeNew(c, L, auto ? [auto] : refs, { span: span });
       var linked = kind === "null" && refs.length ? linkToNull(c, L, refs) : 0;
       var info = layerInfo(L);
       info.linked = linked;
       info.timed = kind !== "camera" && kind !== "light";
       info.clips = refs.length;
+      info.auto = auto ? auto.name : null;
       info.length = L.outPoint - L.inPoint;
       return info;
     });

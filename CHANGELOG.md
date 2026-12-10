@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-10
+
+### Fixed
+- **Adjust** (and Solid, Text, Shape) with no clip selected now takes the length of the clip under the playhead instead of running to the end of the comp.
+
 ## [1.13.0] - 2026-12-10
 
 ### Added
