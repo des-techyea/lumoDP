@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-10
+
+### Changed
+- **Captions › text templates** are now easy to find: two buttons below Animation preset instead of entries hidden at the end of the list.
+
 ## [1.15.0] - 2026-12-10
 
 ### Added

@@ -301,7 +301,10 @@
         if (first) { S.set("captions.preset", "lib:" + first.id); toast(`Imported ${n} preset${n === 1 ? "" : "s"}. “${first.name}” is now used for the captions.`, { type: "success" }); L.bus && L.bus.emit && L.bus.emit("library:changed"); }
         draw();
       } });
-      L.ui.clear(wrap).append(h("label", null, "Animation preset"), sel, imp);
+      const run = (fn) => () => fn().catch((e) => toast(e.message, { type: "error", title: "Text template" })).finally(draw);
+      const fromAep = button({ icon: "upload", label: "Text template from a project (.aep)", kind: "ghost", class: "btn-sm cap-import", tip: "Pick an animated text layer from another project. Every caption becomes a copy of it, timed to the caption.", onClick: run(templateFromAep) });
+      const fromSel = button({ icon: "text", label: "Use selected text layer as template", kind: "ghost", class: "btn-sm cap-import", tip: "Select your animated text layer in After Effects first.", onClick: run(templateFromSelection) });
+      L.ui.clear(wrap).append(h("label", null, "Animation preset"), sel, imp, fromAep, fromSel);
     };
     draw();
     wrap.addEventListener("mousedown", () => { if (!wrap.dataset.fresh) { wrap.dataset.fresh = "1"; draw(); setTimeout(() => { delete wrap.dataset.fresh; }, 2000); } }, true);
