@@ -245,6 +245,16 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   const pop = ae.comp.layers.find((l) => l.comment === "lumo-caption:" + src.key);
   assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [3, 3.12, 3.22]);
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions", "DPtoolkit: Add captions"], "each add is one undo step");
+  // Apple: words come in one after another as they are spoken
+  r = ae.call("captionsAdd", { key: "apple", style: Object.assign({}, style, { look: "apple", strokeWidth: 0 }), captions: [caps[0]] });
+  assert.equal(r.ok, true, r.error);
+  const ap = ae.comp.layers.find((l) => l.comment === "lumo-caption:apple");
+  const an = ap.property("ADBE Text Properties").property("ADBE Text Animators").property(1);
+  const start = an.property("ADBE Text Selectors").property(1).property("ADBE Text Percent Start");
+  const vals = start.keys.map((k) => k.v);
+  assert.equal(vals[0], 0); assert.equal(vals[vals.length - 1], 100);
+  assert.ok(vals.every((v, i) => !i || v >= vals[i - 1]), "words only ever come in");
+  assert.equal(start.keys[0].t, Math.max(caps[0].start, caps[0].words[0].start));
 });
 
 test("Clean adds a soft shadow; captions snap to frames and never start past the comp end", () => {

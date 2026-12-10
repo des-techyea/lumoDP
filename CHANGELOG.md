@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-10
+
+### Added
+- **Captions › Apple** look: clean white words that rise, sharpen and fade in one after another as they are spoken, and the caption fades away softly at the end.
+
 ## [1.12.1] - 2026-12-10
 
 ### Fixed

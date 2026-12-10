@@ -9,6 +9,7 @@
 
   const LOOKS = [
     { value: "clean", label: "Clean", tip: "White text with a subtle shadow", font: "HelveticaNeue-Medium", outline: 0 },
+    { value: "apple", label: "Apple", tip: "Clean words that rise and fade in softly as they are spoken, like Apple videos", font: "HelveticaNeue-Medium", outline: 0 },
     { value: "tiktok", label: "TikTok", tip: "Bold white text with a black outline", font: "Arial-BoldMT", outline: 14 },
     { value: "highlight", label: "Word Highlight", tip: "The word you hear lights up in the accent colour", font: "Arial-BoldMT", outline: 12 },
     { value: "pop", label: "Pop", tip: "Each caption pops in with a short scale animation", font: "Arial-BoldMT", outline: 12 }

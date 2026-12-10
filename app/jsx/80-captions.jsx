@@ -253,6 +253,33 @@
     }
     return out;
   }
+  /** Apple: clean words that rise, sharpen and fade in one after another as they are spoken, then the caption fades away.
+      One animator (opacity 0, a little lower, blurred) on the words not yet spoken; its Start moves word by word with a soft ease. */
+  function addApple(l, cap, size, t1) {
+    var an = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
+    try { an.name = "DPtoolkit Apple"; } catch (e) {}
+    var props = an.property("ADBE Text Animator Properties");
+    try { props.addProperty("ADBE Text Opacity").setValue(0); } catch (e1) {}
+    try { props.addProperty("ADBE Text Position 3D").setValue([0, Math.round(size * 0.28), 0]); } catch (e2) {}
+    try { var b = Math.max(4, Math.round(size * 0.18)); props.addProperty("ADBE Text Blur").setValue([b, b]); } catch (e3) {}
+    try { props.addProperty("ADBE Text Scale 3D").setValue([94, 94, 100]); } catch (e4) {}
+    var sel = an.property("ADBE Text Selectors").addProperty("ADBE Text Selector");
+    try { sel.property("ADBE Text Range Advanced").property("ADBE Text Range Type2").setValue(3); } catch (e5) {} // based on words
+    var ws = cap.words || [], n = ws.length, list = [], k, fd = cap.fd;
+    if (!n) list = [[cap.start, 0], [cap.start + 0.36, 100]];
+    else {
+      for (k = 0; k < n; k++) {
+        var t = Math.max(cap.start, ws[k].start), next = k + 1 < n ? Math.max(t, ws[k + 1].start) : t1;
+        var d = Math.max(fd, Math.min(0.32, next - t));
+        list.push([t, k / n * 100]);
+        list.push([t + d, (k + 1) / n * 100]);
+      }
+    }
+    keys(sel.property("ADBE Text Percent Start"), dedupe(list), "smooth");
+    var op = l.property("ADBE Transform Group").property("ADBE Opacity");
+    if (t1 - cap.start > 0.5) keys(op, [[t1 - 0.14, 100], [t1, 0]], "smooth");
+  }
+
   function addPop(l, t0) {
     var tr = l.property("ADBE Transform Group");
     keys(tr.property("ADBE Scale"), [[t0, [72, 72, 100]], [t0 + 0.12, [108, 108, 100]], [t0 + 0.22, [100, 100, 100]]], "smooth");
@@ -260,7 +287,7 @@
   }
 
   /**
-   * a = { key, replace, style: { look: clean|tiktok|highlight|pop, font, size, fill[3], strokeWidth, strokeColor[3], highlight[3], y (0..1) },
+   * a = { key, replace, style: { look: clean|apple|tiktok|highlight|pop, font, size, fill[3], strokeWidth, strokeColor[3], highlight[3], y (0..1) },
    *       captions: [{ start, end, text ("\r" between lines), words: [{ start, end }] }] }
    */
   F.captionsAdd = function (a) {
@@ -300,6 +327,7 @@
         if (s.look === "clean") addShadow(l, s.size);
         if (s.look === "highlight" && c.words && c.words.length) addHighlight(l, { start: t0, words: c.words }, s.highlight || [1, 0.84, 0]);
         if (s.look === "pop") addPop(l, t0);
+        if (s.look === "apple") { addShadow(l, s.size); addApple(l, { start: t0, words: c.words, fd: fd }, s.size, t1); }
         l.comment = tag;
         try { l.name = "Caption " + (i + 1) + " - " + c.text.replace(/[\r\n]+/g, " ").substring(0, 36); } catch (eN) {}
         if (top) { try { l.moveBefore(top); } catch (eM) {} }
