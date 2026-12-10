@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.13.2] - 2026-12-10
+
+### Fixed
+- **Speed ramp** and **Freeze frame** failed with “the property or a parent property is hidden” on clips that already had Time Remap keys. They work again.
+
 ## [1.13.1] - 2026-12-10
 
 ### Fixed

@@ -35,10 +35,13 @@ test("speed ramp writes Time Remap keys, trims the layer and turns on Pixel Moti
   const { comp, call, undo } = setup();
   const l = comp.addLayer("Clip", { outPoint: 10 });
   l.canSetTimeRemapEnabled = true;
-  Object.defineProperty(l, "timeRemapEnabled", { get() { return !!this._tr; }, set(v) { if (v && !this._tr) { this._tr = this.add(new Property("Time Remap", "ADBE Time Remapping", PVT.OneD, 0)); this._tr.setValueAtTime(0, 0); this._tr.setValueAtTime(10, 10); } } });
+  Object.defineProperty(l, "timeRemapEnabled", { get() { return !!this._tr; }, set(v) { if (v && !this._tr) { this._tr = this.add(new Property("Time Remap", "ADBE Time Remapping", PVT.OneD, 0)); this._tr.setValueAtTime(0, 0); this._tr.setValueAtTime(10, 10);
+    // like After Effects: removing the last Time Remap key switches Time Remap off and hides the property
+    const tr = this._tr, rm = tr.removeKey.bind(tr); tr.removeKey = (i) => { if (tr.numKeys <= 1) throw new Error("Time Remap switched off: the property is hidden"); rm(i); }; } } });
   const r = call("speedRampApply", { index: 1, keys: [{ t: 1, v: 0 }, { t: 5, v: 5 }, { t: 6, v: 5.25 }, { t: 9, v: 11 }], inPoint: 1, outPoint: 9, smooth: "pixel" });
   assert.equal(r.ok, true, r.error);
   assert.equal(l._tr.numKeys, 4, "old keys replaced");
+  assert.deepEqual(l._tr.keys.map((k) => k.t), [1, 5, 6, 9], "only the new keys are left");
   assert.deepEqual([l.inPoint, l.outPoint], [1, 9]);
   assert.equal(l.frameBlendingType, "pixel");
   assert.equal(comp.frameBlending, true);

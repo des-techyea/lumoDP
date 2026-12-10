@@ -397,9 +397,8 @@
         else src = (t - l.startTime) * 100 / l.stretch;
         l.timeRemapEnabled = true;
         var tr = l.property("ADBE Time Remapping");
-        for (var k = tr.numKeys; k >= 1; k--) tr.removeKey(k);
-        var idx = tr.addKey(t);
-        tr.setValueAtKey(idx, src);
+        H.replaceRemapKeys(tr, [t], [src]);
+        var idx = tr.nearestKeyIndex(t);
         tr.setInterpolationTypeAtKey(idx, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD);
         n++;
       }

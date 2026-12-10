@@ -99,6 +99,21 @@ DPHost.selectedLayers = function (comp, required) {
   return out;
 };
 
+/** Replace every Time Remap key. Removing the LAST key makes After Effects switch Time Remap off
+    (the property becomes hidden), so one old key is kept until the new keys exist, then removed. */
+DPHost.replaceRemapKeys = function (tr, times, vals) {
+  var k, oldT = null, i;
+  for (k = tr.numKeys; k >= 2; k--) tr.removeKey(k);
+  if (tr.numKeys) oldT = tr.keyTime(1);
+  tr.setValuesAtTimes(times, vals);
+  if (oldT !== null) {
+    var reused = false;
+    for (i = 0; i < times.length; i++) if (Math.abs(times[i] - oldT) < 1e-6) reused = true;
+    if (!reused && tr.numKeys > times.length) tr.removeKey(tr.nearestKeyIndex(oldT));
+  }
+  return tr;
+};
+
 /** Wrap a mutation in exactly one undo group. */
 DPHost.undo = function (label, fn) {
   app.beginUndoGroup("DPtoolkit: " + label);

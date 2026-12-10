@@ -122,10 +122,9 @@
     return H.undo("Speed ramp", function () {
       l.timeRemapEnabled = true;
       var tr = l.property("ADBE Time Remapping");
-      for (var k = tr.numKeys; k >= 1; k--) tr.removeKey(k);
       var times = [], vals = [];
       for (var i = 0; i < a.keys.length; i++) { times.push(a.keys[i].t); vals.push(a.keys[i].v); }
-      tr.setValuesAtTimes(times, vals);
+      H.replaceRemapKeys(tr, times, vals);
       for (var j = 1; j <= tr.numKeys; j++) { try { tr.setInterpolationTypeAtKey(j, KIT.LINEAR, KIT.LINEAR); } catch (e) {} }
       try { l.outPoint = a.outPoint; l.inPoint = a.inPoint; } catch (e2) { try { l.inPoint = a.inPoint; l.outPoint = a.outPoint; } catch (e3) {} }
       if (a.smooth === "pixel") {
