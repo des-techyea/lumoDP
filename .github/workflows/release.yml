@@ -56,5 +56,5 @@ jobs:
         run: |
           gh release create "$TAG" dist/release/* \
             --target "$GITHUB_SHA" \
-            --title "Lumo ${TAG#v}" \
+            --title "DPtoolkit ${TAG#v}" \
             --notes-file dist/release-notes.md
