@@ -29,13 +29,23 @@
       if (a.name) { try { item.name = a.name; } catch (e2) {} }
       var comp = H.comp(false);
       if (!comp || a.place === false) return { imported: true, placed: false, item: item.name };
-      var refs = H.selectedLayers(comp, false);
+      var tc = H.targetClips(comp, H.selectedLayers(comp, false)), refs = tc.refs;
       var L = comp.layers.add(item);
       L.startTime = comp.time - (a.offset > 0 ? a.offset : 0); // e.g. a riser: its end lands on the playhead
       if (refs.length) L.moveBefore(H.sortByIndex(refs)[0]);
+      var still = false;
+      try { still = !!(item.mainSource && item.mainSource.isStill); } catch (es) {}
+      if (still) {
+        // an image has no length of its own: cover the clip it sits on (or the rest of the comp)
+        var span = H.spanOf(refs);
+        var inP = span ? span.inP : comp.time, outP = span ? span.outP : comp.duration;
+        L.startTime = 0;
+        // never let the in point pass the out point while moving: set the side that keeps the bar valid first
+        try { if (inP >= L.outPoint) { L.outPoint = outP; L.inPoint = inP; } else { L.inPoint = inP; L.outPoint = outP; } } catch (et) {}
+      }
       for (var i = 1; i <= comp.numLayers; i++) comp.layer(i).selected = false;
       L.selected = true;
-      return { imported: true, placed: true, item: item.name, layer: L.name, comp: comp.name, start: L.startTime };
+      return { imported: true, placed: true, item: item.name, layer: L.name, comp: comp.name, start: L.inPoint, still: still, clip: tc.auto ? tc.auto.name : (refs.length ? refs[0].name : null) };
     });
   };
 

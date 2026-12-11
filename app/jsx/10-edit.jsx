@@ -5,29 +5,7 @@
   var H = DPHost, U = H.util, F = H.fns;
 
   /* -------------------------------------------------------------- placement */
-  /** Timeline range covered by the clips. A reversed clip (negative stretch) has inPoint > outPoint. */
-  function spanOf(refs) {
-    var a = null, b = null;
-    for (var i = 0; i < refs.length; i++) {
-      var s = Math.min(refs[i].inPoint, refs[i].outPoint), e = Math.max(refs[i].inPoint, refs[i].outPoint);
-      if (a === null || s < a) a = s;
-      if (b === null || e > b) b = e;
-    }
-    return a === null ? null : { inP: a, outP: b };
-  }
-
-  /** No clip selected: the top video or precomp layer under the playhead (visible, not a guide). */
-  function clipAtTime(comp) {
-    var t = comp.time;
-    for (var i = 1; i <= comp.numLayers; i++) {
-      var l = comp.layer(i), ty = H.layerType(l);
-      if (ty !== "footage" && ty !== "precomp" && ty !== "missing") continue;
-      try { if (!l.enabled || l.guideLayer) continue; } catch (e) {}
-      var a = Math.min(l.inPoint, l.outPoint), b = Math.max(l.inPoint, l.outPoint);
-      if (t >= a - 1e-6 && t < b - 1e-6) return l;
-    }
-    return null;
-  }
+  var spanOf = H.spanOf, clipAtTime = H.clipAtTime;
 
   function placeNew(comp, layer, refs, opts) {
     opts = opts || {};
@@ -105,7 +83,7 @@
     // read the clips' times before anything is added to the comp
     var timed = kind !== "camera" && kind !== "light";
     // nothing selected: take the length of the clip under the playhead
-    var auto = !refs.length && timed && kind !== "null" ? clipAtTime(comp) : null;
+    var auto = !refs.length && timed ? clipAtTime(comp) : null;
     var span = !timed ? null : spanOf(auto ? [auto] : refs);
     return H.undo("New " + kind, function () {
       var L, c = comp, center = [c.width / 2, c.height / 2];
@@ -191,19 +169,15 @@
       var created = [];
       if (a.individually) {
         for (var i = layers.length - 1; i >= 0; i--) {
-          var l = layers[i], idx = l.index, inP = l.inPoint, outP = l.outPoint, nm = l.name;
+          var l = layers[i], idx = l.index, sp = spanOf([l]), inP = sp.inP, outP = sp.outP, nm = l.name;
           var pc = comp.layers.precompose([idx], nm + " Comp", true);
           var nl = comp.layer(idx);
           if (a.trim !== false) { try { nl.inPoint = inP; nl.outPoint = outP; } catch (e) {} }
           created.push(pc.name);
         }
       } else {
-        var idxs = [], inMin = 1e9, outMax = -1e9;
-        for (var j = 0; j < layers.length; j++) {
-          idxs.push(layers[j].index);
-          if (layers[j].inPoint < inMin) inMin = layers[j].inPoint;
-          if (layers[j].outPoint > outMax) outMax = layers[j].outPoint;
-        }
+        var idxs = [], all = spanOf(layers), inMin = all.inP, outMax = all.outP;
+        for (var j = 0; j < layers.length; j++) idxs.push(layers[j].index);
         var name = a.name || (layers.length === 1 ? layers[0].name + " Comp" : "Precomp " + (app.project.numItems + 1));
         var pc2 = comp.layers.precompose(idxs, name, true);
         var top = comp.layer(idxs[0]);

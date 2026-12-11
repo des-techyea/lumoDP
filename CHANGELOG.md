@@ -4,6 +4,13 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-11
+
+### Fixed
+- **Every new layer now matches the clip**, not only Adjust: Null, Clipboard image and images from a link (and Overlays stills) take the length of the selected clip, or of the clip under the playhead, and sit right above it.
+- **Presets with Time Remap keys** (velocity edits) failed with “property or a parent property is hidden”. Time Remap now never loses its last key while the preset is fitted to the clip.
+- **Trim comp to selection, Precompose & trim and Precompose** measured reversed clips wrong.
+
 ## [1.15.1] - 2026-12-10
 
 ### Changed

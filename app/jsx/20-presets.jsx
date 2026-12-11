@@ -199,8 +199,14 @@
       if (timeIn(presetTimes, t)) presetKeys.push(readKey(p, i));
     }
     if (!presetKeys.length) return;
-    // remove preset keys (descending so indices stay valid)
-    for (var j = n; j >= 1; j--) if (timeIn(presetTimes, p.keyTime(j))) p.removeKey(j);
+    // remove preset keys (descending so indices stay valid). Time Remap must never lose its last key:
+    // After Effects would switch Time Remap off and hide the property, so one key stays until the new ones exist.
+    var remap = p.matchName === "ADBE Time Remapping", keepT = null;
+    for (var j = n; j >= 1; j--) {
+      if (!timeIn(presetTimes, p.keyTime(j))) continue;
+      if (remap && p.numKeys === 1) { keepT = p.keyTime(j); break; }
+      p.removeKey(j);
+    }
 
     var newTimes = [];
     for (var a = 0; a < presetKeys.length; a++) newTimes.push(map.f(presetKeys[a].t));
@@ -216,6 +222,7 @@
       report.keys++;
     }
     applyRoving(p, newTimes, rov);
+    if (keepT !== null && !timeIn(newTimes, keepT) && p.numKeys > 1) p.removeKey(p.nearestKeyIndex(keepT));
 
     // merge mode: bring back existing keys that applyPreset overwrote at identical times
     if (overwritten && overwritten.length) {
@@ -293,7 +300,7 @@
             if (conflicted.length && conflictMode === "replace") {
               for (var c = 0; c < conflicted.length; c++) {
                 var cp = H.byPath(l, conflicted[c]);
-                if (cp) for (var r = cp.numKeys; r >= 1; r--) cp.removeKey(r);
+                if (cp) for (var r = cp.numKeys; r >= (cp.matchName === "ADBE Time Remapping" ? 2 : 1); r--) cp.removeKey(r); // Time Remap keeps one key (see retimeProperty)
                 delete before[conflicted[c]];
               }
             }

@@ -5,13 +5,9 @@
 (function () {
   var H = DPHost, U = H.util, F = H.fns;
 
-  function span(layers) {
-    var a = 1e12, b = -1e12;
-    for (var i = 0; i < layers.length; i++) {
-      if (layers[i].inPoint < a) a = layers[i].inPoint;
-      if (layers[i].outPoint > b) b = layers[i].outPoint;
-    }
-    return { start: a, end: b };
+  function span(layers) { // reversed clips (in > out) count too
+    var s = H.spanOf(layers);
+    return s ? { start: s.inP, end: s.outP } : { start: 1e12, end: -1e12 };
   }
   /** Shift every layer of a comp by dt seconds (locked layers are unlocked for the move and locked again). */
   function shiftAll(comp, dt) {

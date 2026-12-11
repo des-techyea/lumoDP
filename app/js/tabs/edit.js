@@ -68,7 +68,8 @@
       if (conv.code === 0) { L.fsx.rm(file); file = out; }
     }
     const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports" }, "Importing image");
-    toast(placed.placed ? "Clipboard image added to the composition." : "Clipboard image imported into the Project panel.", { type: "success" });
+    toast(placed.placed ? "Clipboard image added to the composition." : "Clipboard image imported into the Project panel.", { type: "success",
+      detail: !placed.placed ? "" : placed.clip ? `It covers “${placed.clip}” and sits right above it.` : "No clip under the playhead, so it runs from the playhead to the end." });
   }
 
   function newLayersSection() {

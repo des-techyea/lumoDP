@@ -105,3 +105,41 @@ test("Adjust with nothing selected takes the length of the clip under the playhe
   assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
   assert.equal(r.data.auto, "Clip");
 });
+
+function clipUnderPlayhead(env, comp) {
+  const clip = comp.addLayer("Clip", { inPoint: 2, outPoint: 8 });
+  Object.setPrototypeOf(clip, env.ctx.AVLayer ? env.ctx.AVLayer.prototype : Object.getPrototypeOf(clip));
+  clip.source = { mainSource: {} }; clip.enabled = true;
+  comp.time = 3;
+  return clip;
+}
+
+test("Null with nothing selected also takes the length of the clip under the playhead (nothing linked)", () => {
+  const { env, comp } = setup();
+  const clip = clipUnderPlayhead(env, comp);
+  const r = env.call("newLayer", { kind: "null" });
+  assert.equal(r.ok, true, r.error);
+  const l = comp.layers.find((x) => x.name === r.data.name);
+  assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
+  assert.equal(r.data.linked, 0); assert.equal(clip.parent, null);
+});
+
+test("Clipboard image / image from a link: covers the clip under the playhead and sits right above it", () => {
+  const { env, comp } = setup();
+  const below = comp.addLayer("Background", { inPoint: 0, outPoint: 20 });
+  const clip = clipUnderPlayhead(env, comp);
+  comp.layers.splice(comp.layers.indexOf(clip), 1); comp.layers.unshift(clip); // the clip is the top layer
+  class File { constructor(p) { this.fsName = p; this.exists = true; this.displayName = p.split("/").pop(); } }
+  env.ctx.File = File;
+  env.ctx.ImportOptions = class { constructor(f) { this.file = f; } canImportAs() { return true; } };
+  env.ctx.ImportAsType = { FOOTAGE: 1 };
+  env.ctx.app.project.importFile = (io) => ({ name: io.file.displayName, mainSource: { isStill: true } });
+  comp.layers.add = (item) => { const l = new Layer(comp, item.name, { inPoint: 0, outPoint: 5 }); comp.layers.push(l); return l; }; // even if AE put it at the bottom
+  const r = env.call("importAndPlace", { path: "/x/Clipboard.png" });
+  assert.equal(r.ok, true, r.error);
+  const img = comp.layers.find((l) => l.name === "Clipboard.png");
+  assert.deepEqual([img.inPoint, img.outPoint], [2, 8], "same length as the clip");
+  assert.equal(comp.layers.indexOf(img), comp.layers.indexOf(clip) - 1, "directly above the clip");
+  assert.equal(r.data.clip, "Clip");
+  assert.ok(comp.layers.indexOf(below) > comp.layers.indexOf(img));
+});

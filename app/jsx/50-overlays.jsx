@@ -45,7 +45,7 @@
     var comp = H.comp();
     var f = new File(a.path);
     if (!f.exists) H.fail("NO_FILE", "Overlay file not found: " + a.path);
-    var refs = H.selectedLayers(comp, false);
+    var refs = H.targetClips(comp, H.selectedLayers(comp, false)).refs;
     var top = refs.length ? H.sortByIndex(refs)[0] : null;
     var t = comp.time;
 
@@ -68,7 +68,8 @@
       layer.startTime = t;
       if (still) {
         // A still has no length of its own: cover the selected clip, or the rest of the comp.
-        var end = top ? top.outPoint : comp.duration;
+        var span = H.spanOf(refs);
+        var end = span ? span.outP : comp.duration;
         if (end <= t + comp.frameDuration) end = comp.duration;
         try { layer.outPoint = end; } catch (e4) {}
       }

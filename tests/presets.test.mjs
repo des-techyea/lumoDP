@@ -195,3 +195,26 @@ test("errors are reported, not thrown", () => {
   const r2 = (() => { comp.layers[0].selected = true; return call("presetApply", { file: "/nope.ffx" }); })();
   assert.equal(r2.code, "NO_FILE");
 });
+
+// A velocity edit: Time Remap keys over 2 s.
+PRESETS["/presets/velocity.ffx"] = (layer, t) => {
+  const tr = layer.property("ADBE Time Remapping");
+  [[0, 0], [1, 0.4], [2, 2]].forEach(([d, v]) => tr.setValueAtTime(t + d, v));
+};
+test("a Time Remap (velocity) preset is stretched without After Effects switching Time Remap off", () => {
+  const { comp, call } = setup();
+  const L = comp.addLayer("clip", { inPoint: 1, outPoint: 5 });
+  const tr = L.add(new M.Property("Time Remap", "ADBE Time Remapping", M.PVT.OneD, 0));
+  // like After Effects: removing the last Time Remap key hides the property, writing to it then fails
+  const rk = tr.removeKey.bind(tr), ak = tr.addKey.bind(tr);
+  tr.removeKey = (i) => { if (tr.numKeys === 1) tr.hidden = true; rk(i); };
+  tr.addKey = (t) => { if (tr.hidden) throw new Error("property or a parent property is hidden"); return ak(t); };
+  L.selected = true;
+  const r = call("presetApply", { file: "/presets/velocity.ffx", mode: "fit" });
+  assert.equal(r.ok, true, r.error);
+  assert.ok(!tr.hidden, "Time Remap stays on");
+  const last = 5 - 1 / 30;
+  assert.equal(tr.numKeys, 3);
+  assert.ok(close(tr.keyTime(1), 1) && close(tr.keyTime(3), last));
+  assert.deepEqual([tr.keyValue(1), tr.keyValue(2), tr.keyValue(3)], [0, 0.4, 2]);
+});

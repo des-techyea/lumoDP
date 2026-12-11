@@ -156,6 +156,37 @@ DPHost.byPath = function (layer, path) {
   return cur;
 };
 
+/** Timeline range covered by the clips. A reversed clip (negative stretch) has inPoint > outPoint. */
+DPHost.spanOf = function (refs) {
+  var a = null, b = null;
+  for (var i = 0; i < refs.length; i++) {
+    var s = Math.min(refs[i].inPoint, refs[i].outPoint), e = Math.max(refs[i].inPoint, refs[i].outPoint);
+    if (a === null || s < a) a = s;
+    if (b === null || e > b) b = e;
+  }
+  return a === null ? null : { inP: a, outP: b };
+};
+
+/** No clip selected: the top video or precomp layer under the playhead (visible, not a guide). */
+DPHost.clipAtTime = function (comp) {
+  var t = comp.time;
+  for (var i = 1; i <= comp.numLayers; i++) {
+    var l = comp.layer(i), ty = DPHost.layerType(l);
+    if (ty !== "footage" && ty !== "precomp" && ty !== "missing") continue;
+    try { if (!l.enabled || l.guideLayer) continue; } catch (e) {}
+    var a = Math.min(l.inPoint, l.outPoint), b = Math.max(l.inPoint, l.outPoint);
+    if (t >= a - 1e-6 && t < b - 1e-6) return l;
+  }
+  return null;
+};
+
+/** The clips a new layer belongs to: the selected layers, else the clip under the playhead. */
+DPHost.targetClips = function (comp, refs) {
+  if (refs && refs.length) return { refs: refs, auto: null };
+  var c = DPHost.clipAtTime(comp);
+  return { refs: c ? [c] : [], auto: c };
+};
+
 DPHost.layerType = function (l) {
   if (l instanceof CameraLayer) return "camera";
   if (l instanceof LightLayer) return "light";
