@@ -313,8 +313,31 @@
   window.addEventListener("error", (e) => benign(e.message) || reportError(e.message || "Error", e.filename ? e.filename.split("/").slice(-2).join("/") + ":" + e.lineno : ""));
   window.addEventListener("unhandledrejection", (e) => { const r = e.reason; if (r && r.cancelled) return; reportError(r && r.message ? r.message : String(r)); });
 
+  /* ------------------------------------------------------------ tamper lock */
+  function showTamper() {
+    const root = document.getElementById("app") || document.body;
+    root.innerHTML =
+      '<div class="tamper-screen"><div class="tamper-card">' +
+      '<div class="tamper-title">DPtoolkit can’t start</div>' +
+      '<div class="tamper-msg">This copy of DPtoolkit was modified, so it has been locked to protect it. ' +
+      'Please delete it and install the original DPtoolkit again from your purchase, then reopen it.</div>' +
+      '</div></div>';
+    const s = document.createElement("style");
+    s.textContent = ".tamper-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#0e0f11;z-index:99999}" +
+      ".tamper-card{max-width:340px;text-align:center;background:#17181b;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px}" +
+      ".tamper-title{font-weight:650;font-size:15px;margin-bottom:10px;color:#fff}" +
+      ".tamper-msg{color:#a3a4ab;line-height:1.55;font-size:12px}";
+    document.head.appendChild(s);
+  }
+
   /* ------------------------------------------------------------ start */
   async function start() {
+    if (window.DP_INTEGRITY && !window.DP_INTEGRITY.ok) {
+      try { L.log.error("integrity check failed:", window.DP_INTEGRITY.reason); } catch (e) {}
+      showTamper();
+      try { L.boot.ready(); } catch (e) {} // our own lock screen — not a boot failure, so don't trigger rollback
+      return;
+    }
     L.ui.mount();
     applyTheme();
     L.bus.on("prefs", (p) => { if (["theme", "accent", "compact", "animations", "uiScale", "glass", "*"].includes(p.key)) { applyTheme(); setTimeout(moveIndicator, 50); } });

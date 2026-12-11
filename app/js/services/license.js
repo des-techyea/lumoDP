@@ -185,7 +185,8 @@
     clock: "Your Mac’s date and time look wrong, so DPtoolkit can’t check its license offline. Fix the clock or connect to the internet, then click Try again.",
     invalid: "The saved activation is damaged. Enter your key to activate again.",
     wrong_device: "This activation belongs to a different Mac. Enter your key to activate this Mac.",
-    trial_ended: "Your DPtoolkit trial has ended. Enter a lifetime key to keep using DPtoolkit."
+    trial_ended: "Your DPtoolkit trial has ended. Enter a lifetime key to keep using DPtoolkit.",
+    tampered: "DPtoolkit was modified and has been locked for your safety. Please reinstall the original DPtoolkit from your purchase, then open it again."
   };
 
   /** Shows the activation screen over everything. Resolves once DPtoolkit is active again. */
@@ -229,6 +230,7 @@
     function setNotice(m) { notice.textContent = m || ""; notice.hidden = !m; }
     setNotice(opts.message || NOTICES[opts.reason] || "");
     retry.hidden = !(opts.reason === "expired" || opts.reason === "clock");
+    if (opts.reason === "tampered") { input.parentNode.hidden = true; btn.hidden = true; retry.hidden = true; help.hidden = true; } // a key can't fix tampering — show it as a lock
 
     const update = () => {
       const pos = input.selectionStart === input.value.length;
@@ -291,6 +293,7 @@
 
   /** Called once at start-up. Resolves when DPtoolkit may be used. */
   async function ensure() {
+    if (window.DP_INTEGRITY && !window.DP_INTEGRITY.ok) return showGate({ reason: "tampered" });
     if (!enabled) return { state: "disabled" };
     let st = evaluate();
     if (st.state === "active") { refresh(); schedule(); return st; }

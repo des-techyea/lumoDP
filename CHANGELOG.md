@@ -4,6 +4,12 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-11
+
+### Security
+- **Copy protection:** published releases are now obfuscated, so the licence check can't simply be read and removed from the files.
+- **Tamper lock:** a signed integrity manifest ships with each release. If any panel file is changed or removed (for example to strip out the licence check), DPtoolkit detects it and locks itself with a “this copy was modified, please reinstall” screen. The signing key stays on the server and is never inside the extension.
+
 ## [1.16.0] - 2026-12-11
 
 ### Fixed
