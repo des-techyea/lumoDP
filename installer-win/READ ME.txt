@@ -1,0 +1,31 @@
+{{PRODUCT_NAME}} {{VERSION}} for After Effects 2024, 2025 and 2026 (Windows)
+==========================================================================
+
+Install (once)
+1. Quit After Effects.
+2. Unzip the WHOLE download to a folder first (right-click the .zip > Extract All).
+   Do not run the installer from inside the .zip.
+3. Double-click "Install DPtoolkit.bat".
+   If Windows shows a blue box "Windows protected your PC":
+   click "More info", then "Run anyway".
+   If you see "Open File - Security Warning", click "Run".
+   (These appear only because the installer is not code-signed - it is safe.)
+4. Start After Effects and choose  Window > Extensions > {{PRODUCT_NAME}}.
+
+Updates
+{{PRODUCT_NAME}} checks for updates by itself. When one is available, click
+"Install Update" in the panel and restart After Effects. You don't need to run
+this installer again.
+
+Your data
+Presets, overlays, graphs and settings live in  %USERPROFILE%\.{{DATA_FOLDER_LC}}
+and are kept across updates and reinstalls.
+
+Please note
+A few features are currently available on macOS only:
+  - Auto Captions
+  - the one-click FFmpeg / yt-dlp installer for media import and bad-frame detection
+Everything else works on Windows.
+
+Uninstall
+Double-click "Uninstall DPtoolkit.bat". You can choose to keep your presets and settings.

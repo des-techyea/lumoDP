@@ -15,7 +15,7 @@
   var fs = nodeRequire("fs");
   var path = nodeRequire("path");
   var os = nodeRequire("os");
-  var BootState = window.LumoBootState;
+  var BootState = window.DPBootState;
 
   function extensionPath() {
     if (window.__DP_EXT_PATH__) return window.__DP_EXT_PATH__;
@@ -99,7 +99,7 @@
   var healthy = false;
   var bootErrors = [];
 
-  window.LUMO_BOOT = {
+  window.DP_BOOT = {
     extensionPath: EXT,
     dataPath: DATA,
     payloadPath: dir,
@@ -116,7 +116,7 @@
     /** The app calls this once it has fully started. Resets the failed-start counter. */
     ready: function () {
       healthy = true;
-      try { writeJSONAtomic(STATE_FILE, BootState.markHealthy(readJSON(STATE_FILE, {}), window.LUMO_BOOT.version)); } catch (e) {}
+      try { writeJSONAtomic(STATE_FILE, BootState.markHealthy(readJSON(STATE_FILE, {}), window.DP_BOOT.version)); } catch (e) {}
     },
     readState: function () { return readJSON(STATE_FILE, {}); },
     writeState: function (s) { writeJSONAtomic(STATE_FILE, s); }
@@ -133,7 +133,7 @@
       '<div class="lb-card"><div class="lb-title">DPtoolkit couldn’t start</div>' +
       '<div class="lb-msg"></div>' +
       '<div class="lb-actions">' +
-      (window.LUMO_BOOT.source !== "builtin" && !tooOld ? '<button id="lb-rollback">Use previous version</button>' : "") +
+      (window.DP_BOOT.source !== "builtin" && !tooOld ? '<button id="lb-rollback">Use previous version</button>' : "") +
       '<button id="lb-reload">Reload panel</button></div></div>';
     root.querySelector(".lb-msg").textContent = message + (bootErrors.length ? "\n\n" + bootErrors.join("\n") : "");
     var rb = document.getElementById("lb-rollback");
@@ -166,7 +166,7 @@
     var s = document.createElement("script");
     s.src = fileUrl(path.join(dir, list[i]));
     s.onload = function () { loadScripts(list, i + 1); };
-    s.onerror = function () { bootErrors.push("Missing file: " + list[i]); showFallback("A file of version " + window.LUMO_BOOT.version + " is missing or damaged."); };
+    s.onerror = function () { bootErrors.push("Missing file: " + list[i]); showFallback("A file of version " + window.DP_BOOT.version + " is missing or damaged."); };
     document.body.appendChild(s);
   }
 
@@ -181,6 +181,6 @@
   loadCSS(info.styles);
   loadScripts(info.scripts || []);
   setTimeout(function () {
-    if (!healthy) showFallback("DPtoolkit " + window.LUMO_BOOT.version + " did not finish starting.");
+    if (!healthy) showFallback("DPtoolkit " + window.DP_BOOT.version + " did not finish starting.");
   }, 20000);
 })();

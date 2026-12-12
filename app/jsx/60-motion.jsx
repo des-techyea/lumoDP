@@ -309,7 +309,7 @@
         l.startTime = 0; l.inPoint = t0; l.outPoint = t1;
         centreAnchor(l, t0);
         l.transform.position.setValue([comp.width / 2, y]);
-        l.comment = "lumo-text:" + style;
+        l.comment = "dp-text:" + style;
         try { l.name = (style === "subtitle" ? "Subtitle " + (j + 1) : clean[j].replace(/[\r\n]+/g, " ").substring(0, 40)); } catch (en) {}
         animateTitle(l, style, t0, t1, comp, y);
         placeAbove(l, refs);
@@ -331,7 +331,7 @@
     var comp = H.comp();
     var l = selectedText(comp)[0];
     var d = textDocOf(l).value, style = null;
-    try { var m = /^lumo-text:(\w+)/.exec(l.comment); if (m) style = m[1]; } catch (e) {}
+    try { var m = /^dp-text:(\w+)/.exec(l.comment); if (m) style = m[1]; } catch (e) {}
     var col = null;
     try { col = d.fillColor; } catch (e2) {}
     return { text: d.text, size: d.fontSize, color: col, font: d.font, style: style, name: l.name };
@@ -344,7 +344,7 @@
       for (var i = 0; i < layers.length; i++) {
         var l = layers[i], src = textDocOf(l);
         var isSub = false;
-        try { isSub = /^lumo-text:subtitle/.test(l.comment); } catch (e0) {}
+        try { isSub = /^dp-text:subtitle/.test(l.comment); } catch (e0) {}
         src.setValue(styleDoc(src.value, { text: layers.length > 1 ? null : a.text, size: a.size, color: a.color, stroke: isSub }));
         var pos = l.transform.position, ap = l.transform.anchorPoint;
         if (!pos.numKeys && !ap.numKeys && !pos.expressionEnabled) {

@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 *.pem
 .DS_Store
+
+# graphify knowledge graph (rebuilt locally)
+graphify-out/

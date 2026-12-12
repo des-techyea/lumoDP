@@ -1,7 +1,9 @@
 /* DPtoolkit — environment: Node access, paths, files, logging, preferences, events, processes, HTTP. */
 (function () {
   "use strict";
-  const B = window.LUMO_BOOT;
+  // DP_BOOT is the current name; LUMO_BOOT is the pre-rename name an older installed shell still
+  // sets. Accept both so a payload-only auto-update keeps working under an older shell.
+  const B = window.DP_BOOT || window.LUMO_BOOT;
   const req = B.require;
   const fs = req("fs"), path = req("path"), os = req("os"), cp = req("child_process");
   const crypto = req("crypto"), https = req("https"), http = req("http");
@@ -10,6 +12,7 @@
   DPtoolkit.tabs = DPtoolkit.tabs || {};
   const CONFIG = window.DP_CONFIG || {};
   const isMac = process.platform === "darwin";
+  const isWin = process.platform === "win32";
   const DATA = B.dataPath;
 
   const paths = {
@@ -190,17 +193,25 @@
   const run = (cmd, args, opts) => spawn(cmd, args, opts).promise;
 
   /* ------------------------------------------------------------ archives */
+  // PowerShell single-quote escaping for paths passed to Expand-/Compress-Archive on Windows.
+  const psq = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+  const PS = ["-NoProfile", "-NonInteractive", "-Command"];
   const archive = {
     async zip(srcDir, outFile) {
       fsx.rm(outFile);
-      const r = isMac ? await run("/usr/bin/ditto", ["-c", "-k", "--norsrc", srcDir, outFile])
-        : await run("zip", ["-r", "-q", "-X", outFile, "."], { cwd: srcDir });
+      let r;
+      if (isMac) r = await run("/usr/bin/ditto", ["-c", "-k", "--norsrc", srcDir, outFile]);
+      else if (isWin) r = await run("powershell", [...PS, `Compress-Archive -Path ${psq(path.join(srcDir, "*"))} -DestinationPath ${psq(outFile)} -Force`]);
+      else r = await run("zip", ["-r", "-q", "-X", outFile, "."], { cwd: srcDir });
       if (r.code !== 0) throw new Error("Couldn’t create archive: " + (r.stderr || r.code));
       return outFile;
     },
     async unzip(file, destDir) {
       fsx.ensureDir(destDir);
-      const r = isMac ? await run("/usr/bin/ditto", ["-x", "-k", file, destDir]) : await run("unzip", ["-o", "-q", file, "-d", destDir]);
+      let r;
+      if (isMac) r = await run("/usr/bin/ditto", ["-x", "-k", file, destDir]);
+      else if (isWin) r = await run("powershell", [...PS, `Expand-Archive -LiteralPath ${psq(file)} -DestinationPath ${psq(destDir)} -Force`]);
+      else r = await run("unzip", ["-o", "-q", file, "-d", destDir]);
       if (r.code !== 0) throw new Error("Couldn’t extract archive: " + (r.stderr || r.code));
       return destDir;
     }
@@ -259,11 +270,23 @@
     return { promise, cancel: () => { cancelled = true; try { req && req.destroy(new Error("Cancelled")); } catch (e) {} } };
   }
 
-  function openPath(p) { if (isMac) cp.spawn("/usr/bin/open", [p], { detached: true, stdio: "ignore" }).unref(); }
-  function revealPath(p) { if (isMac) cp.spawn("/usr/bin/open", ["-R", p], { detached: true, stdio: "ignore" }).unref(); }
+  function openPath(p) {
+    if (isMac) cp.spawn("/usr/bin/open", [p], { detached: true, stdio: "ignore" }).unref();
+    else if (isWin) cp.spawn("explorer.exe", [p], { detached: true, stdio: "ignore" }).unref();
+  }
+  function revealPath(p) {
+    if (isMac) { cp.spawn("/usr/bin/open", ["-R", p], { detached: true, stdio: "ignore" }).unref(); return; }
+    if (!isWin) return;
+    let isDir = false;
+    try { isDir = fs.statSync(p).isDirectory(); } catch (e) {}
+    // explorer wants /select,"path" as one verbatim token to highlight a file; a folder opens directly.
+    if (isDir) cp.spawn("explorer.exe", [p], { detached: true, stdio: "ignore" }).unref();
+    else cp.spawn("explorer.exe", ['/select,"' + p + '"'], { detached: true, stdio: "ignore", windowsVerbatimArguments: true }).unref();
+  }
   function openURL(u) {
     if (window.cep && window.cep.util && window.cep.util.openURLInDefaultBrowser) window.cep.util.openURLInDefaultBrowser(u);
     else if (isMac) cp.spawn("/usr/bin/open", [u], { detached: true, stdio: "ignore" }).unref();
+    else if (isWin) cp.spawn("cmd", ["/c", "start", "", u], { detached: true, stdio: "ignore" }).unref();
     else window.open(u);
   }
 
@@ -289,7 +312,7 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
   Object.assign(DPtoolkit, {
-    boot: B, config: CONFIG, version: B.version, isMac,
+    boot: B, config: CONFIG, version: B.version, isMac, isWin,
     node: { fs, path, os, cp, crypto, https, http },
     paths, fsx, log: logger, bus, store, spawn, run, archive, httpGet, openPath, revealPath, openURL, dialogs, uid
   });

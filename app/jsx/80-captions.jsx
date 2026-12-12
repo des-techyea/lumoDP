@@ -8,7 +8,7 @@
  */
 (function () {
   var H = DPHost, F = H.fns;
-  var TAG = "lumo-caption:";
+  var TAG = "dp-caption:";
 
   function r5(x) { return Math.round(x * 100000) / 100000; }
   function layerKey(l) {

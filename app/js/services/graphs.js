@@ -122,7 +122,7 @@
   function addCategory(name) { if (name && !data.categories.includes(name)) { data.categories.push(name); save(); } }
 
   function exportTo(dest) {
-    const out = { format: "lumo-graphs", version: 1, exported: new Date().toISOString(), items: data.items.map((i) => ({ name: i.name, c: i.c, category: i.category })), favorites: L.store.get("graphs.favorites") };
+    const out = { format: "dptoolkit-graphs", version: 1, exported: new Date().toISOString(), items: data.items.map((i) => ({ name: i.name, c: i.c, category: i.category })), favorites: L.store.get("graphs.favorites") };
     L.fsx.writeJSON(dest, out);
     return { file: dest, count: out.items.length };
   }

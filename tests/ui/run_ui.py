@@ -4,7 +4,7 @@ import json, os, sys, pathlib, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-EXT = ROOT / "dist/extension/com.lumo.toolkit"
+EXT = ROOT / "dist/extension/com.dptoolkit.toolkit"
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/dp-ui")
 OUT.mkdir(parents=True, exist_ok=True)
 DATA = "/Users/test/Library/Application Support/Lumo"

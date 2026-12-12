@@ -221,7 +221,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(r.ok, true, r.error);
   assert.deepEqual(r.data, { added: 2, removed: 0 });
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions"]);
-  const made = ae.comp.layers.filter((l) => l instanceof TextLayer && l.comment.startsWith("lumo-caption:"));
+  const made = ae.comp.layers.filter((l) => l instanceof TextLayer && l.comment.startsWith("dp-caption:"));
   assert.equal(made.length, 2);
   const first = made.find((l) => l.name.startsWith("Caption 1"));
   assert.deepEqual([first.inPoint, first.outPoint], [0.88, 2.6], "starts 0.12 s before the voice");
@@ -242,13 +242,13 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.ok(ae.comp.layers.includes(own), "a text layer you made yourself is never removed");
   assert.equal(ae.call("captionsCount", { key: src.key }).data.count, 1);
   assert.equal(ae.call("captionsCount", { key: "C7:Lother" }).data.count, 0);
-  const pop = ae.comp.layers.find((l) => l.comment === "lumo-caption:" + src.key);
+  const pop = ae.comp.layers.find((l) => l.comment === "dp-caption:" + src.key);
   assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [2.88, 3, 3.1]);
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions", "DPtoolkit: Add captions"], "each add is one undo step");
   // Apple: words come in one after another as they are spoken
   r = ae.call("captionsAdd", { key: "apple", style: Object.assign({}, style, { look: "apple", strokeWidth: 0 }), captions: [caps[0]] });
   assert.equal(r.ok, true, r.error);
-  const ap = ae.comp.layers.find((l) => l.comment === "lumo-caption:apple");
+  const ap = ae.comp.layers.find((l) => l.comment === "dp-caption:apple");
   const an = ap.property("ADBE Text Properties").property("ADBE Text Animators").property(1);
   const start = an.property("ADBE Text Selectors").property(1).property("ADBE Text Percent Start");
   const vals = start.keys.map((k) => k.v);
@@ -264,7 +264,7 @@ test("Clean adds a soft shadow; captions snap to frames and never start past the
   const r = ae.call("captionsAdd", { key: "k", style: { look: "clean", size: 50, fill: [1, 1, 1], strokeWidth: 0, y: 0.8 }, captions: [{ start: 1.013, end: 1.987, text: "a", words: [] }, { start: 41, end: 42, text: "b", words: [] }] });
   assert.equal(r.ok, true, r.error);
   assert.equal(r.data.added, 1);
-  const l = ae.comp.layers.find((x) => x.comment === "lumo-caption:k");
+  const l = ae.comp.layers.find((x) => x.comment === "dp-caption:k");
   const fd = ae.comp.frameDuration, want = Math.round((1.013 - 0.12) / fd) * fd;
   assert.ok(Math.abs(l.inPoint - want) < 1e-9 && Math.abs(l.outPoint - 2.0) < 1e-9, "snapped to frames, a little before the voice");
   assert.equal(l.property("ADBE Effect Parade").property(1).matchName, "ADBE Drop Shadow");
@@ -314,7 +314,7 @@ test("Text template: every caption is a copy of your animated text layer; intro 
   assert.equal(r.ok, true, r.error);
   assert.equal(r.data.added, 2);
   const fd = 1 / 25, snap = (t) => Math.round(t / fd) * fd, near = (a, b) => Math.abs(a - b) < 1e-6;
-  const made = ae.comp.layers.filter((l) => l.comment === "lumo-caption:k");
+  const made = ae.comp.layers.filter((l) => l.comment === "dp-caption:k");
   const a = made.find((l) => l.name.startsWith("Caption 1")), b = made.find((l) => l.name.startsWith("Caption 2"));
   const a0 = snap(5 - 0.12), a1 = 9, b0 = snap(10 - 0.12), b1 = 11;
   assert.ok(near(a.inPoint, a0) && near(a.outPoint, a1));

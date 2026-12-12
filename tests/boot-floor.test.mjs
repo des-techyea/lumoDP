@@ -38,10 +38,10 @@ function boot(env) {
   const window = { __DP_EXT_PATH__: env.ext, __DP_DATA_PATH__: env.data, addEventListener() {}, location: { reload() {} } };
   const ctx = vm.createContext({ window, document, require, process, setTimeout: () => 0, location: window.location, console });
   vm.runInContext(STATE.replace(/module\.exports/g, "window.__ignore"), ctx);
-  if (!window.LumoBootState) window.LumoBootState = require("../shell/boot-state.js");
+  if (!window.DPBootState) window.DPBootState = require("../shell/boot-state.js");
   vm.runInContext(BOOT, ctx);
   const st = JSON.parse(fs.readFileSync(path.join(env.data, "state", "update-state.json"), "utf8"));
-  return { boot: window.LUMO_BOOT, fallback, scripts: scripts.length, state: st };
+  return { boot: window.DP_BOOT, fallback, scripts: scripts.length, state: st };
 }
 
 test("normal: the current version starts", () => {

@@ -152,24 +152,35 @@ fs.writeFileSync(path.join(EXT, "shell.json"), JSON.stringify({ name: cfg.name, 
 copyDir(PAYLOAD, path.join(EXT, "payload"));
 log(`extension folder ${cfg.bundleId} (shell ${SHELL_VERSION})`);
 
-// ---------------------------------------------------------------- installer package
-const PKG_NAME = `DPtoolkit-${VERSION}-mac`;
-const PKG = path.join(DIST, PKG_NAME);
-mkdir(PKG);
-copyDir(EXT, path.join(PKG, cfg.bundleId));
-for (const f of fs.readdirSync(path.join(ROOT, "installer"))) {
-  const src = path.join(ROOT, "installer", f), dst = path.join(PKG, f);
-  let text = fs.readFileSync(src, "utf8").replace(/\{\{VERSION\}\}/g, VERSION).replace(/\{\{BUNDLE_ID\}\}/g, cfg.bundleId).replace(/\{\{DATA_FOLDER\}\}/g, cfg.dataFolderName).replace(/\{\{PRODUCT_NAME\}\}/g, cfg.productName);
-  fs.writeFileSync(dst, text);
-  if (f.endsWith(".command")) fs.chmodSync(dst, 0o755);
-}
-
+// ---------------------------------------------------------------- installer packages (mac + windows)
 const REL = path.join(DIST, "release");
 mkdir(REL);
-const installerZip = zipDir(DIST, PKG_NAME, path.join(REL, `${PKG_NAME}.zip`));
+
+function buildInstaller(srcDirName, suffix) {
+  const pkgName = `DPtoolkit-${VERSION}-${suffix}`;
+  const pkg = path.join(DIST, pkgName);
+  mkdir(pkg);
+  copyDir(EXT, path.join(pkg, cfg.bundleId));
+  const win = suffix === "win";
+  for (const f of fs.readdirSync(path.join(ROOT, srcDirName))) {
+    const src = path.join(ROOT, srcDirName, f), dst = path.join(pkg, f);
+    let text = fs.readFileSync(src, "utf8")
+      .replace(/\{\{VERSION\}\}/g, VERSION).replace(/\{\{BUNDLE_ID\}\}/g, cfg.bundleId)
+      .replace(/\{\{DATA_FOLDER\}\}/g, cfg.dataFolderName).replace(/\{\{DATA_FOLDER_LC\}\}/g, cfg.dataFolderName.toLowerCase())
+      .replace(/\{\{PRODUCT_NAME\}\}/g, cfg.productName);
+    if (win) text = text.replace(/\r?\n/g, "\r\n"); // Windows .bat/.txt want CRLF
+    fs.writeFileSync(dst, text);
+    if (f.endsWith(".command") || f.endsWith(".sh")) fs.chmodSync(dst, 0o755);
+  }
+  return zipDir(DIST, pkgName, path.join(REL, `${pkgName}.zip`));
+}
+
+const macInstallerZip = buildInstaller("installer", "mac");
+const winInstallerZip = buildInstaller("installer-win", "win");
 const payloadZip = zipDir(PAYLOAD, ".", path.join(REL, `dptoolkit-payload-${VERSION}.zip`));
 const shellZip = zipDir(path.join(DIST, "extension"), cfg.bundleId, path.join(REL, `dptoolkit-shell-${SHELL_VERSION}.zip`));
-log("installer", path.relative(ROOT, installerZip));
+log("installer", path.relative(ROOT, macInstallerZip));
+log("installer", path.relative(ROOT, winInstallerZip));
 
 // ---------------------------------------------------------------- signed update manifest
 const notes = section(fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"), VERSION);

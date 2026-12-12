@@ -61,7 +61,7 @@ function makeRelease(dir, version, key, tamper = {}) {
   const sha = crypto.createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
   const size = fs.statSync(zip).size;
   if (tamper.zip) fs.appendFileSync(zip, "x"); // corrupt after signing
-  const m = { schema: 1, name: "DPtoolkit", bundleId: "com.lumo.toolkit", version, notes: "### Added\n- thing",
+  const m = { schema: 1, name: "DPtoolkit", bundleId: "com.dptoolkit.toolkit", version, notes: "### Added\n- thing",
     payload: { asset: path.basename(zip), sha256: sha, size },
     shell: { version: "1.0.0", asset: "dptoolkit-shell-1.0.0.zip", sha256: "1".repeat(64), size: 1 } };
   const text = JSON.stringify(m, null, 2);
@@ -102,7 +102,7 @@ test("check + install a signed update, then activate it", async () => {
   makeRelease(dir, "1.1.0", privateKey);
   await withServer(dir, "v1.1.0", async (api) => {
     const { L, window } = panel(pub, api);
-    window.LUMO_BOOT.shell.bundleId = "com.lumo.toolkit";
+    window.DP_BOOT.shell.bundleId = "com.dptoolkit.toolkit";
     let announced = null;
     L.bus.on("update:available", (i) => { announced = i; });
     const info = await L.updater.check({ manual: true });
@@ -131,7 +131,7 @@ test("rejects bad signatures, wrong keys and corrupted downloads", async () => {
     makeRelease(dir, "1.2.0", key, tamper);
     await withServer(dir, "v1.2.0", async (api) => {
       const { L, window } = panel(pub, api);
-      window.LUMO_BOOT.shell.bundleId = "com.lumo.toolkit";
+      window.DP_BOOT.shell.bundleId = "com.dptoolkit.toolkit";
       if (tamper.zip) {
         const info = await L.updater.check({ manual: true });
         await assert.rejects(L.updater.install(info), re, label);
@@ -151,13 +151,13 @@ test("already up to date and tag/manifest mismatch", async () => {
   makeRelease(dir, "1.0.0", privateKey);
   await withServer(dir, "v1.0.0", async (api) => {
     const { L, window } = panel(pub, api);
-    window.LUMO_BOOT.shell.bundleId = "com.lumo.toolkit";
+    window.DP_BOOT.shell.bundleId = "com.dptoolkit.toolkit";
     assert.equal(await L.updater.check({ manual: true }), null);
     assert.equal(L.updater.state.status, "uptodate");
   });
   await withServer(dir, "v9.9.9", async (api) => {
     const { L, window } = panel(pub, api);
-    window.LUMO_BOOT.shell.bundleId = "com.lumo.toolkit";
+    window.DP_BOOT.shell.bundleId = "com.dptoolkit.toolkit";
     await assert.rejects(L.updater.check({ manual: true }), /disagree/);
   });
 });

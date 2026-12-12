@@ -184,19 +184,43 @@
     spawnHelper(root);
   }
 
-  /** Waits for After Effects to quit, then swaps the shell folder (with backup). Never touches a running AE. */
+  /** Waits for After Effects to quit, then swaps the shell folder (with backup). Never touches a running AE.
+   *  macOS uses a bash helper, Windows a .cmd helper; both back up first and restore on failure. */
   function spawnHelper(stagedDir) {
-    if (!L.isMac) return;
-    const src = path.join(L.paths.payload, "helper", "dptoolkit-update-helper.sh");
-    const helper = path.join(L.paths.bin, "dptoolkit-update-helper.sh");
     fsx.ensureDir(L.paths.bin);
-    fs.copyFileSync(src, helper);
-    fs.chmodSync(helper, 0o755);
     const backup = path.join(L.paths.backups, "shell-" + L.boot.shell.shellVersion);
     const logFile = path.join(L.paths.logs, "update-helper.log");
-    const child = cp.spawn("/bin/bash", [helper, stagedDir, L.paths.extension, backup, logFile], { detached: true, stdio: "ignore" });
+    let child;
+    if (L.isMac) {
+      const src = path.join(L.paths.payload, "helper", "dptoolkit-update-helper.sh");
+      const helper = path.join(L.paths.bin, "dptoolkit-update-helper.sh");
+      fs.copyFileSync(src, helper);
+      fs.chmodSync(helper, 0o755);
+      child = cp.spawn("/bin/bash", [helper, stagedDir, L.paths.extension, backup, logFile], { detached: true, stdio: "ignore" });
+    } else if (L.isWin) {
+      const src = path.join(L.paths.payload, "helper", "dptoolkit-update-helper.cmd");
+      const helper = path.join(L.paths.bin, "dptoolkit-update-helper.cmd");
+      fs.copyFileSync(src, helper);
+      child = cp.spawn("cmd", ["/c", helper, stagedDir, L.paths.extension, backup, logFile], { detached: true, stdio: "ignore", windowsHide: true });
+    } else {
+      return;
+    }
     child.unref();
+    try { fs.writeFileSync(path.join(L.paths.staging, "helper.pid"), String(child.pid)); } catch (e) {}
     L.log.info("update helper started", child.pid);
+  }
+
+  /** True if an update helper launched earlier is still waiting for After Effects to quit. */
+  function helperRunning() {
+    if (L.isMac) {
+      try { return cp.spawnSync("/usr/bin/pgrep", ["-f", "dptoolkit-update-helper.sh"]).status === 0; } catch (e) { return false; }
+    }
+    try {
+      const pid = parseInt(fs.readFileSync(path.join(L.paths.staging, "helper.pid"), "utf8"), 10);
+      if (!pid) return false;
+      process.kill(pid, 0); // throws if that process is gone
+      return true;
+    } catch (e) { return false; }
   }
 
   /** If a shell update is staged but no helper is waiting (e.g. after a reboot), start one again. */
@@ -204,10 +228,8 @@
     const p = fsx.readJSON(path.join(L.paths.staging, "shell-pending.json"), null);
     if (!p) return;
     if (BS.compare(L.boot.shell.shellVersion, p.version) >= 0 || !fsx.exists(p.dir)) { fsx.rm(path.join(L.paths.staging, "shell-pending.json")); return; }
-    try {
-      const r = cp.spawnSync("/usr/bin/pgrep", ["-f", "dptoolkit-update-helper.sh"]);
-      if (r.status !== 0) spawnHelper(p.dir);
-    } catch (e) {}
+    if (!L.isMac && !L.isWin) return;
+    try { if (!helperRunning()) spawnHelper(p.dir); } catch (e) {}
   }
 
   function cancel() { if (current) current.cancel(); }

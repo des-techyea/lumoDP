@@ -349,9 +349,48 @@
     return sec;
   }
 
+  /* ------------------------------------------------------------ copy keyframes */
+  function keyframesSection() {
+    const K = (k) => S.get("kf." + k), setK = (k, v) => S.set("kf." + k, v);
+    const statusEl = h("div", { class: "hint" });
+    const syncStatus = () => {
+      const c = K("clip");
+      statusEl.textContent = c && c.count
+        ? `${plural(c.count, "keyframe")} copied${c.props && c.props.length > 1 ? ` on ${c.props.length} properties` : ""} — pick a clip and paste.`
+        : "Select keyframes in the timeline, then Copy.";
+    };
+    const mode = segmented([
+      { label: "Fit to clip", value: "fit", tip: "Stretch the animation to the whole clip" },
+      { label: "At start", value: "start", tip: "Keep the original timing, start at the clip’s in point" },
+      { label: "Playhead", value: "playhead", tip: "Keep the original timing, start at the playhead" }
+    ], K("mode") || "fit", (v) => setK("mode", v), { class: "mo-seg" });
+    const copy = button({ icon: "copy", label: "Copy keyframes", class: "btn-sm", requires: "keys", tip: "Copy the selected keyframes", onClick: async () => {
+      const r = await call("keysCopy", {}, "Copying keyframes");
+      setK("clip", r);
+      syncStatus();
+      toast(`Copied ${plural(r.count, "keyframe")}.`, { type: "success", duration: 1800, detail: r.skipped ? `${r.skipped} property type${r.skipped === 1 ? "" : "s"} couldn’t be copied.` : undefined });
+    } });
+    const paste = button({ icon: "paste", label: "Paste on clip", kind: "primary", class: "btn-sm", requires: "layer", tip: "Paste the copied keyframes onto the selected clip", onClick: async () => {
+      const data = K("clip");
+      if (!data || !data.count) { toast("Copy some keyframes first.", { type: "warning" }); return; }
+      const r = await call("keysPaste", { data, mode: K("mode") || "fit" }, "Pasting keyframes");
+      const stretched = r.mode === "fit" && r.scale && Math.abs(r.scale - 1) > 0.01;
+      const bits = [];
+      if (r.missing) bits.push(`${r.missing} propert${r.missing === 1 ? "y was" : "ies were"} skipped (not on this clip).`);
+      if (stretched) bits.push(`Stretched ${r.scale}× to fit the clip.`);
+      toast(`Pasted onto “${r.layer}”.`, { type: "success", duration: 2200, detail: bits.join(" ") || undefined });
+    } });
+    syncStatus();
+    return section("Copy keyframes", { icon: "motion", collapsible: "keyframes" },
+      h("p", { class: "hint" }, "Copy the selected keyframes, then paste them onto another clip — the timing adapts to that clip."),
+      statusEl,
+      h("div", { class: "row", style: { marginTop: "6px" } }, mode),
+      h("div", { class: "row", style: { marginTop: "6px" } }, copy, paste));
+  }
+
   L.tabs.motion = {
     mount(el) {
-      el.append(titlesSection(), impactSection(), speedSection(), beatSection(), reframeSection(), sfxSection());
+      el.append(titlesSection(), impactSection(), speedSection(), keyframesSection(), beatSection(), reframeSection(), sfxSection());
       L.applyRequirements && L.applyRequirements();
     }
   };

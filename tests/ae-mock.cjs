@@ -51,6 +51,7 @@ class Property {
   }
   setValueAtKey(i, v) { this._k(i).v = clone(v); }
   setValueAtTime(t, v) { const i = this.addKey(t); this.setValueAtKey(i, v); }
+  setValuesAtTimes(times, values) { for (let i = 0; i < times.length; i++) { const ki = this.addKey(times[i]); this.setValueAtKey(ki, values[i]); } }
   setValue(v) { if (this.numKeys) throw new Error("setValue on animated property"); this._value = clone(v); }
   removeKey(i) { this._k(i); this.keys.splice(i - 1, 1); }
   nearestKeyIndex(t) { let best = 1, d = Infinity; this.keys.forEach((k, i) => { if (Math.abs(k.t - t) < d) { d = Math.abs(k.t - t); best = i + 1; } }); return best; }
@@ -101,6 +102,7 @@ class Property {
   setLabelAtKey(i, v) { this._k(i).lb = v; }
   propertyGroup(n) { let p = this; for (let i = 0; i < (n || 1); i++) p = p.parentProperty; return p; }
   get propertyDepth() { let d = 0, p = this.parentProperty; while (p) { d++; p = p.parentProperty; } return d; }
+  get propertyIndex() { const p = this.parentProperty; if (!p || !p.props) return undefined; const i = p.props.indexOf(this); return i >= 0 ? i + 1 : undefined; }
   _clone() {
     const p = new Property(this.name, this.matchName, this.propertyValueType, this._value, { spatial: this.isSpatial });
     p.keys = JSON.parse(JSON.stringify(this.keys)); return p;
@@ -110,6 +112,7 @@ class Property {
 class PropertyGroup {
   constructor(name, matchName, type = PT.NAMED_GROUP) { this.name = name; this.matchName = matchName; this.propertyType = type; this.props = []; this.parentProperty = null; }
   get numProperties() { return this.props.length; }
+  get propertyIndex() { const p = this.parentProperty; if (!p || !p.props) return undefined; const i = p.props.indexOf(this); return i >= 0 ? i + 1 : undefined; }
   property(x) {
     if (typeof x === "number") return this.props[x - 1] || null;
     return this.props.find((p) => p.name === x || p.matchName === x) || null;

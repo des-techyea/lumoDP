@@ -40,6 +40,12 @@
         const m = /"IOPlatformUUID"\s*=\s*"([0-9A-Fa-f-]{36})"/.exec(out);
         if (m) return "mac:" + m[1].toUpperCase();
       } catch (e) { L.log.warn("license: couldn’t read the hardware ID", e.message); }
+    } else if (L.isWin) {
+      try {
+        const out = cp.execFileSync("reg", ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid", "/reg:64"], { encoding: "utf8", timeout: 5000 });
+        const m = /MachineGuid\s+REG_SZ\s+\{?([0-9A-Fa-f-]{36})\}?/.exec(out);
+        if (m) return "win:" + m[1].toUpperCase();
+      } catch (e) { L.log.warn("license: couldn’t read the hardware ID", e.message); }
     }
     const f = path.join(DIR, "device-id");
     let id = "";
@@ -47,12 +53,12 @@
     if (!/^[a-f0-9]{32}$/.test(id)) { id = crypto.randomBytes(16).toString("hex"); L.fsx.ensureDir(DIR); fs.writeFileSync(f, id); }
     return "local:" + id;
   }
-  /** SHA-256 of the Mac's hardware UUID — the UUID itself never leaves the Mac. */
+  /** SHA-256 of the machine's hardware id (Mac UUID / Windows MachineGuid) — the raw id never leaves the device. */
   function deviceHash() {
     if (!devCache) devCache = crypto.createHash("sha256").update("lumo-device-v1|" + hardwareId()).digest("hex");
     return devCache;
   }
-  const deviceName = () => String(os.hostname() || "Mac").replace(/\.local$/i, "").slice(0, 64);
+  const deviceName = () => String(os.hostname() || (L.isWin ? "PC" : "Mac")).replace(/\.local$/i, "").slice(0, 64);
 
   /* ------------------------------------------------------------ signed activation */
   function b64(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Buffer.from(s, "base64"); }
@@ -98,7 +104,7 @@
       const fail = (e) => reject(Object.assign(new Error("Couldn’t reach the license server. Check your internet connection and try again."), { network: true, cause: e && e.message }));
       // plain options object: CEP's Node doesn't recognise the browser's URL class as a URL
       const opts = { protocol: u.protocol, hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search, method: "POST", timeout: 15000,
-        headers: { "Content-Type": "application/json", "Content-Length": data.length, "User-Agent": `Lumo/${L.version}` } };
+        headers: { "Content-Type": "application/json", "Content-Length": data.length, "User-Agent": `DPtoolkit/${L.version}` } };
       const req = lib.request(opts, (res) => {
         let buf = "";
         res.on("data", (d) => { if (buf.length < 50000) buf += d; });

@@ -1,5 +1,5 @@
 /* DPtoolkit — Auto Captions service: whisper.cpp setup (program + model), comp audio, transcription.
-   Everything runs on this Mac. Audio never leaves it. */
+   Everything runs on this computer. Audio never leaves it. */
 (function () {
   "use strict";
   const L = window.DPtoolkit;
@@ -19,12 +19,13 @@
   const modelPath = (id) => path.join(modelDir(), `ggml-${id}.bin`);
   const hasModel = (id) => { try { return fs.statSync(modelPath(id)).size > 1e5; } catch (e) { return false; } };
 
+  const EXE = L.isWin ? ".exe" : "";
   const BIN_NAMES = ["whisper-cli", "whisper-cpp"];
-  const DIRS = () => [L.paths.bin, "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"];
+  const DIRS = () => L.isWin ? [path.join(L.paths.bin, "whisper"), L.paths.bin] : [L.paths.bin, "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"];
   function findWhisper() {
     const custom = L.store.get("tools.whisper");
     if (custom && L.tools.isExec(custom)) return custom;
-    for (const d of DIRS()) for (const n of BIN_NAMES) { const p = path.join(d, n); if (L.tools.isExec(p)) return p; }
+    for (const d of DIRS()) for (const n of BIN_NAMES) { const p = path.join(d, n + EXE); if (L.tools.isExec(p)) return p; }
     return null;
   }
   function findBrew() { for (const p of ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]) if (L.tools.isExec(p)) return p; return null; }
@@ -46,15 +47,47 @@
     for (const id of Object.keys(MODELS)) models[id] = hasModel(id);
     const ff = L.tools.find("ffmpeg");
     let problem = null;
-    if (!L.isMac) problem = "Auto Captions works on macOS.";
-    else if (!bin) problem = "whisper";
+    if (!bin) problem = "whisper";
     else if (!models[model]) problem = "model";
     else if (!ff) problem = "ffmpeg";
     return { ready: !problem, whisper: bin, brew: findBrew(), model, models, ffmpeg: ff, problem };
   }
 
-  /** brew install whisper-cpp, streaming its output. Returns { promise, cancel }. */
+  // Official whisper.cpp CPU build for Windows x64 (whisper-cli.exe + its DLLs), verified by SHA-256.
+  const WIN_WHISPER = { url: "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip", sha256: "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a" };
+  function installWhisperWin(onLine) {
+    let dl = null, cancelled = false;
+    const promise = (async () => {
+      fsx.ensureDir(L.paths.cache);
+      const zip = path.join(L.paths.cache, "whisper-win-" + Date.now() + ".zip");
+      onLine && onLine("Downloading whisper.cpp…");
+      dl = L.httpGet(WIN_WHISPER.url, { toFile: zip, timeout: 120000, onProgress: (p) => { if (onLine && p.total) onLine("Downloading… " + Math.round(100 * p.received / p.total) + "%"); } });
+      await dl.promise;
+      if (cancelled) { fsx.rm(zip); throw Object.assign(new Error("Cancelled"), { cancelled: true }); }
+      onLine && onLine("Checking the download…");
+      const got = await fsx.sha256File(zip);
+      if (got !== WIN_WHISPER.sha256) { fsx.rm(zip); throw new Error("The whisper.cpp download was damaged (checksum mismatch) and was removed. Please try again."); }
+      onLine && onLine("Installing…");
+      const out = path.join(L.paths.cache, "whisper-x-" + Date.now());
+      fsx.rm(out);
+      await L.archive.unzip(zip, out);
+      const rel = fsx.exists(path.join(out, "Release")) ? path.join(out, "Release") : out;
+      const destDir = path.join(L.paths.bin, "whisper");
+      fsx.rm(destDir); fsx.ensureDir(destDir);
+      for (const f of fs.readdirSync(rel)) fs.renameSync(path.join(rel, f), path.join(destDir, f));
+      fsx.rm(zip); fsx.rm(out);
+      flagsCache = null;
+      const bin = findWhisper();
+      if (!bin) throw new Error("whisper.cpp was downloaded but the program wasn’t found.");
+      L.log.info("whisper.cpp (windows) installed");
+      return bin;
+    })();
+    return { promise, cancel: () => { cancelled = true; try { dl && dl.cancel(); } catch (e) {} } };
+  }
+
+  /** Install whisper.cpp. macOS uses Homebrew, Windows downloads the official prebuilt binary. Returns { promise, cancel }. */
   function installWhisper(onLine) {
+    if (L.isWin) return installWhisperWin(onLine);
     const brew = findBrew();
     if (!brew) throw new Error("Homebrew isn’t installed. Install it from brew.sh first, then try again.");
     const job = L.spawn(brew, ["install", "whisper-cpp"], { onLine: (s, l) => onLine && onLine(l) });

@@ -4,6 +4,13 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-12
+
+### Added
+- **Copy keyframes (Motion tab):** copy the selected keyframes and paste them onto another clip. The timing adapts to the target clip — stretched to the clip’s length (default), placed at its in point, or dropped at the playhead. Interpolation, eases and spatial tangents are kept.
+- **Windows support:** the panel now runs on Windows (After Effects 2024–2026) with its own installer (`Install DPtoolkit.bat`). Opening folders and links, extracting archives, and automatic updates (both payload and shell) now work on Windows.
+- **Auto Captions on Windows:** the one-click setup now installs whisper.cpp (official Windows build, SHA-256 verified) and FFmpeg (from gyan.dev) on Windows too, so Auto Captions and media import work on both platforms.
+
 ## [1.17.0] - 2026-12-11
 
 ### Security
@@ -88,7 +95,7 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ### Changed
 - New **DP** logo in the panel, on the activation screen and as the panel icon.
-- Exported preset libraries now end in `.dplib`. Old `.lumolib` files can still be imported.
+- Exported preset libraries now end in `.dplib`. Older library files can still be imported.
 
 ## [1.10.3] - 2026-12-09
 

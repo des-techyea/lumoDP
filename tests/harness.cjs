@@ -8,7 +8,7 @@ function loadPanel(files, opts = {}) {
   const data = opts.dataPath || fs.mkdtempSync(path.join(os.tmpdir(), "dp-data-"));
   const listeners = {};
   const window = {
-    LUMO_BOOT: {
+    DP_BOOT: {
       require, dataPath: data, extensionPath: opts.extensionPath || "/tmp/ext", payloadPath: path.join(__dirname, "..", "app"),
       version: opts.version || "1.0.0", source: "builtin", shell: { shellVersion: "1.0.0", dataFolderName: "Lumo" },
       payload: { version: opts.version || "1.0.0", host: [] }, events: [],

@@ -118,6 +118,6 @@
 
   var api = { compare: compare, parse: parse, decide: decide, markHealthy: markHealthy, requestVersion: requestVersion };
   // Always publish on the page: in After Effects (Node-enabled CEP) `module` exists as well.
-  if (typeof window !== "undefined") window.LumoBootState = api;
+  if (typeof window !== "undefined") window.DPBootState = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(this);

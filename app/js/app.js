@@ -365,7 +365,7 @@
     if (st.pending && st.pending !== "builtin") {
       setTimeout(() => showUpdateCard({ version: st.pending, current: L.version, notes: "" }, "ready"), 600);
     }
-    if (L.isMac) L.updater.resumeShellUpdate();
+    if (L.isMac || L.isWin) L.updater.resumeShellUpdate();
     L.updater.startSchedule();
     // also look on every start (the schedule skips it when the last check was recent, and a found update would not show again)
     if (L.store.get("updates.auto") && Date.now() - (+L.store.get("updates.lastCheck") || 0) <= 30 * 60 * 1000) setTimeout(() => L.updater.check(), 4000);

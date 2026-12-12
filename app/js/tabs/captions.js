@@ -35,17 +35,17 @@
     if (sec) sec.classList.toggle("cap-ready", st.ready);
     const line = (ok, title, detail, ...actions) => h("div", { class: "cap-setup-row" + (ok ? " ok" : "") },
       h("span", { class: "cap-dot" }, ico(ok ? "check" : "dot", 12)), h("div", { class: "grow" }, h("div", { class: "cap-setup-title" }, title), detail ? h("div", { class: "hint" }, detail) : null), ...actions);
-    if (!L.isMac) { setupEl.appendChild(h("p", { class: "hint" }, "Auto Captions works on macOS.")); return; }
-
     const M = CAP().MODELS;
     const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.round(n / 1e6) + " MB";
     const msel = select(Object.keys(M).map((id) => ({ value: id, label: `${M[id].label} · ${mb(M[id].size)}${st.models[id] ? " ✓" : ""}` })), st.model, (v) => { S.set("captions.model", v); renderSetup(); }, { tip: "Speech model" });
     if (st.ready) { // everything set: one compact line
-      setupEl.appendChild(line(true, "Ready", "whisper.cpp · speech model on this Mac", msel));
+      setupEl.appendChild(line(true, "Ready", "whisper.cpp · speech model on this computer", msel));
       return;
     }
     // 1. whisper.cpp
     if (st.whisper) setupEl.appendChild(line(true, "whisper.cpp", st.whisper));
+    else if (L.isWin) setupEl.appendChild(line(false, "Speech engine", "Downloads the whisper.cpp speech engine (about 10 MB).",
+      button({ icon: "download", label: "Install", kind: "primary", class: "btn-sm", onClick: installEngine })));
     else if (st.brew) setupEl.appendChild(line(false, "whisper.cpp", "The speech engine. Installs with Homebrew (about 2 minutes).",
       button({ icon: "download", label: "Install", kind: "primary", class: "btn-sm", onClick: installEngine })));
     else setupEl.appendChild(line(false, "whisper.cpp", "Needs Homebrew. Install Homebrew from brew.sh, then click Check again. Or paste the command into Terminal.",
@@ -61,7 +61,7 @@
 
     // 3. FFmpeg (reads the audio)
     if (!st.ffmpeg) setupEl.appendChild(line(false, "FFmpeg", "Reads the audio of your clips.", button({ icon: "download", label: "Install", class: "btn-sm", onClick: async () => { await L.settings.installTool("ffmpeg"); renderSetup(true); } })));
-    setupEl.appendChild(h("p", { class: "hint", style: { marginTop: "6px" } }, "Runs on this Mac. Your audio is never uploaded."));
+    setupEl.appendChild(h("p", { class: "hint", style: { marginTop: "6px" } }, "Runs on this computer. Your audio is never uploaded."));
   }
   function setupProgress(title, onCancel) {
     const p = progress({ label: title });
