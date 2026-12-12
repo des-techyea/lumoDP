@@ -118,3 +118,19 @@ test("graph library: bezier maths, save, favorite, export/import", () => {
   assert.equal(other.L.graphs.importFrom(out).added, 1);
   assert.throws(() => L.graphs.update("b-linear", { name: "x" }), /Built-in/);
 });
+
+test("moving the library: refuses a folder inside itself, keeps every preset when moved elsewhere", () => {
+  const fx = fixtures();
+  const { L } = panel();
+  L.library.load();
+  L.library.importPaths(fx.single, null);
+  const root = L.library.root;
+  assert.throws(() => L.library.relocate(root), /outside the current preset library/);
+  assert.throws(() => L.library.relocate(path.join(root, "files")), /outside the current preset library/);
+  assert.ok(!fs.existsSync(path.join(root, "DPtoolkit Presets")), "nothing was copied into the library itself");
+  const dest = fs.mkdtempSync(path.join(os.tmpdir(), "dp-move-"));
+  const target = L.library.relocate(dest);
+  assert.equal(target, path.join(dest, "DPtoolkit Presets"));
+  assert.equal(L.library.data.items.length, 2);
+  for (const it of L.library.data.items) assert.ok(fs.existsSync(L.library.abs(it.file)), it.file);
+});

@@ -167,6 +167,7 @@
     const env = Object.assign({}, process.env);
     env.PATH = EXTRA_PATH.concat((env.PATH || "").split(":")).filter(Boolean).join(":");
     env.LC_ALL = env.LC_ALL || "en_US.UTF-8";
+    env.LANG = env.LANG || "en_US.UTF-8"; // pbcopy/pbpaste pick their text encoding from LANG only
     return env;
   }
   /** Run a process. Returns { promise, kill }. onLine(stream, line) receives output lines as they arrive. */
@@ -217,6 +218,42 @@
     }
   };
 
+  /* ------------------------------------------------------------ clipboard */
+  // The panel's web clipboard isn't always available inside After Effects, so text goes through the
+  // system's own tool instead: pbcopy/pbpaste on macOS, clip.exe/PowerShell on Windows. Copying rejects
+  // when it really failed, so the panel never says "Copied" for something that isn't on the clipboard.
+  function pipeTo(cmd, args, data) {
+    return new Promise((resolve, reject) => {
+      let child;
+      try { child = cp.spawn(cmd, args, { env: procEnv(), windowsHide: true }); } catch (e) { reject(e); return; }
+      let err = "";
+      child.on("error", reject);
+      if (child.stderr) child.stderr.on("data", (d) => { err += d; });
+      child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(err.trim() || `${path.basename(cmd)} exited with ${code}`))));
+      child.stdin.on("error", () => {});
+      child.stdin.end(data);
+    });
+  }
+  const clipboard = {
+    async writeText(text) {
+      text = String(text == null ? "" : text);
+      try { await navigator.clipboard.writeText(text); return; } catch (e) {}
+      try {
+        if (isMac) return await pipeTo("/usr/bin/pbcopy", [], text);
+        // clip.exe reads UTF-16 when the text starts with a byte-order mark, so any character survives
+        if (isWin) return await pipeTo("clip", [], Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]));
+      } catch (e) { throw new Error("Couldn’t copy to the clipboard: " + e.message); }
+      throw new Error("Copying isn’t supported on this system.");
+    },
+    async readText() {
+      try { const t = await navigator.clipboard.readText(); if (t) return t; } catch (e) {}
+      let r = null;
+      if (isMac) r = await run("/usr/bin/pbpaste", []);
+      else if (isWin) r = await run("powershell", [...PS, "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw"]);
+      return r && r.code === 0 ? String(r.stdout || "").replace(/\r?\n$/, "") : "";
+    }
+  };
+
   /* ------------------------------------------------------------ HTTP */
   /**
    * GET with redirects, progress and cancellation.
@@ -234,7 +271,9 @@
           if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
             res.resume();
             if (redirects > 8) return reject(new Error("Too many redirects"));
-            return go(new URL(res.headers.location, u).toString(), redirects + 1);
+            const next = new URL(res.headers.location, u).toString();
+            if (u.startsWith("https:") && !next.startsWith("https:")) return reject(new Error("The server tried to switch to an unencrypted connection."));
+            return go(next, redirects + 1);
           }
           if (res.statusCode < 200 || res.statusCode >= 300) {
             let body = "";
@@ -252,12 +291,17 @@
             if (file) { if (!file.destroyed) file.write(d); } else chunks.push(d);
             if (opts.onProgress) opts.onProgress({ received, total });
           });
+          let failed = false;
+          const fail = (e) => { if (failed || cancelled) return; failed = true; if (file) { try { file.destroy(); } catch (x) {} } reject(e); };
+          res.on("aborted", () => fail(new Error("The connection was interrupted. Please try again.")));
           res.on("end", () => {
-            if (cancelled || (file && file.destroyed)) return;
+            if (failed || cancelled || (file && file.destroyed)) return;
+            // A connection that drops early can still end "normally": never hand back a cut-off file.
+            if (total && received < total && !res.headers["content-encoding"]) return fail(new Error(`The download was incomplete (${received} of ${total} bytes). Please try again.`));
             const done = () => resolve({ status: res.statusCode, headers: res.headers, url: u, body: file ? null : Buffer.concat(chunks), file: opts.toFile || null, size: received });
             if (file) file.end(done); else done();
           });
-          res.on("error", reject);
+          res.on("error", fail);
         });
         req.on("timeout", () => req.destroy(new Error("The connection timed out")));
         req.on("error", (e) => {
@@ -314,7 +358,7 @@
   Object.assign(DPtoolkit, {
     boot: B, config: CONFIG, version: B.version, isMac, isWin,
     node: { fs, path, os, cp, crypto, https, http },
-    paths, fsx, log: logger, bus, store, spawn, run, archive, httpGet, openPath, revealPath, openURL, dialogs, uid
+    paths, fsx, log: logger, bus, store, spawn, run, archive, clipboard, httpGet, openPath, revealPath, openURL, dialogs, uid
   });
   fsx.ensureDir(DATA);
   logger.info(`DPtoolkit ${B.version} (${B.source}) starting; shell ${B.shell.shellVersion}; node ${process.version}; ${process.platform}/${process.arch}`);

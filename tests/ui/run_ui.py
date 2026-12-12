@@ -1,11 +1,16 @@
 """Render the DPtoolkit panel in Chromium with mocked Node/AE, click through every tab and screenshot it.
-Usage: python3 tests/ui/run_ui.py [outdir]   (run `node scripts/build.mjs` first)"""
-import json, os, sys, pathlib, time
-from playwright.sync_api import sync_playwright
+Usage: python3 tests/ui/run_ui.py [outdir] [--html-only]   (run `node scripts/build.mjs` first)
+--html-only writes outdir/harness.html without needing Playwright; with --http its scripts load from the
+repo root (serve it: python3 -m http.server -d . -b 127.0.0.1) instead of file:// URLs."""
+import json, os, sys, pathlib, shutil, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-EXT = ROOT / "dist/extension/com.dptoolkit.toolkit"
-OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/dp-ui")
+BUNDLE = json.loads((ROOT / "dptoolkit.config.json").read_text())["bundleId"]
+EXT = ROOT / "dist/extension" / BUNDLE
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+OUT = pathlib.Path(ARGS[0] if ARGS else "/tmp/dp-ui")
+EXTV = f"/dist/extension/{BUNDLE}" if "--http" in sys.argv else str(EXT)
+TABS = ["Edit", "Motion", "Presets", "Graphs", "Import", "Captions"]
 OUT.mkdir(parents=True, exist_ok=True)
 DATA = "/Users/test/Library/Application Support/Lumo"
 
@@ -14,9 +19,9 @@ folders = [{"id": "f1", "name": "Transitions", "parent": None, "order": 1}, {"id
 items = [{"id": f"i{i}", "name": n, "file": f"files/i{i}.ffx", "folder": None, "order": i, "fav": i in (1, 4), "preview": None, "added": 0} for i, n in enumerate(names)]
 items += [{"id": f"t{i}", "name": f"Transition {i}", "file": f"files/t{i}.ffx", "folder": "f1", "order": i, "fav": False, "preview": None, "added": 0} for i in range(5)]
 files = {
-    f"{EXT}/shell.json": (EXT / "shell.json").read_text(),
-    f"{EXT}/payload/payload.json": (EXT / "payload/payload.json").read_text(),
-    f"{EXT}/payload/CHANGELOG.md": (EXT / "payload/CHANGELOG.md").read_text(),
+    f"{EXTV}/shell.json": (EXT / "shell.json").read_text(),
+    f"{EXTV}/payload/payload.json": (EXT / "payload/payload.json").read_text(),
+    f"{EXTV}/payload/CHANGELOG.md": (EXT / "payload/CHANGELOG.md").read_text(),
     f"{DATA}/presets/library.json": json.dumps({"version": 1, "folders": folders, "items": items}),
     f"{DATA}/prefs.json": json.dumps({"media": {"recent": []}}),
 }
@@ -38,20 +43,31 @@ window.__DP_HOST_MOCK__ = async (name, a) => {
 };
 """
 
+SRC = "" if "--http" in sys.argv else f"file://{ROOT}"
+EXT_SRC = f"/dist/extension/{BUNDLE}" if "--http" in sys.argv else f"file://{EXT}"
+# the UI test runs without a licence: the page drops the licence server from the config before the panel reads it
+NO_LICENSE = """<script>Object.defineProperty(window, 'DP_CONFIG', { configurable: true, get() { return this.__cfg; }, set(v) { this.__cfg = Object.assign({}, v, { license: {} }); } });</script>"""
+# --http: the panel builds file:// URLs for its own scripts and styles; map them back to the http server
+HTTP_SHIM = """<script>for (const [C, attr] of [[HTMLScriptElement, 'src'], [HTMLLinkElement, 'href']]) { const d = Object.getOwnPropertyDescriptor(C.prototype, attr); Object.defineProperty(C.prototype, attr, { get() { return d.get.call(this); }, set(v) { d.set.call(this, String(v).replace(/^file:\\/\\//, '')); } }); }</script>""" if "--http" in sys.argv else ""
 html = f"""<!doctype html><html><head><meta charset="utf-8"></head><body>
 <div id="dp-boot"></div><div id="app"></div>
-<script>window.__MOCK_FILES__ = {json.dumps(files)}; window.__DP_EXT_PATH__ = {json.dumps(str(EXT))}; window.__DP_DATA_PATH__ = {json.dumps(DATA)};</script>
-<script src="file://{ROOT}/tests/ui/mock-node.js"></script>
+<script>window.__MOCK_FILES__ = {json.dumps(files)}; window.__DP_EXT_PATH__ = {json.dumps(EXTV)}; window.__DP_DATA_PATH__ = {json.dumps(DATA)};</script>
+{HTTP_SHIM}{NO_LICENSE}<script src="{SRC}/tests/ui/mock-node.js"></script>
 <script>{host_mock}</script>
-<script src="file://{EXT}/boot-state.js"></script>
-<script src="file://{EXT}/boot.js"></script>
+<script src="{EXT_SRC}/boot-state.js"></script>
+<script src="{EXT_SRC}/boot.js"></script>
 </body></html>"""
 page_file = OUT / "harness.html"
 page_file.write_text(html)
+if "--html-only" in sys.argv:
+    print(page_file)
+    sys.exit(0)
+from playwright.sync_api import sync_playwright
+CHROME = next((c for c in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", shutil.which("chromium") or ""] if c and os.path.exists(c)), None)
 
 errors = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files"])
+    b = p.chromium.launch(executable_path=CHROME, args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 380, "height": 760}, device_scale_factor=2)
     pg.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     pg.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
@@ -61,7 +77,7 @@ with sync_playwright() as p:
     shots = []
     def shot(name):
         f = OUT / f"{name}.png"; pg.screenshot(path=str(f)); shots.append(str(f))
-    for tab in ["Edit", "Presets", "Graphs", "Import"]:
+    for tab in TABS:
         pg.click(f".tab[aria-label='{tab}']"); time.sleep(0.6); shot(tab.lower())
     # interactions
     pg.click(".tab[aria-label='Edit']"); time.sleep(0.4)

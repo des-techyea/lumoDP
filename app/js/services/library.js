@@ -261,6 +261,9 @@
   function relocate(newRoot) {
     if (!newRoot) return;
     const target = path.join(newRoot, "DPtoolkit Presets");
+    // Copying the library into a folder inside itself would copy it into itself over and over.
+    const inside = (p, dir) => (path.resolve(p) + path.sep).startsWith(path.resolve(dir) + path.sep);
+    if (inside(target, root)) throw new Error("Choose a folder outside the current preset library.");
     if (fsx.exists(path.join(target, "library.json"))) throw new Error("That folder already contains a DPtoolkit library.");
     // Overlays can be gigabytes: they stay where they are and DPtoolkit keeps pointing at them.
     const ovOld = path.join(root, "Overlays");

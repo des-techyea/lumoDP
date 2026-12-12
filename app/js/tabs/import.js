@@ -33,9 +33,7 @@
   }
 
   async function paste() {
-    let t = "";
-    try { t = await navigator.clipboard.readText(); } catch (e) {}
-    if (!t && L.isMac) t = (await L.run("/usr/bin/pbpaste", [])).stdout;
+    let t = await L.clipboard.readText();
     t = (t || "").trim().split(/\s+/)[0] || "";
     if (!t) { toast("The clipboard is empty.", { type: "info" }); return; }
     urlInput.value = t;
@@ -170,9 +168,9 @@
       { label: "Copy list", value: "copy" }, { label: "OK", primary: true, value: true }] }).then(async (v) => {
       if (v !== "copy") return;
       const text = missingReportText(r);
-      try { await navigator.clipboard.writeText(text); } catch (e) { if (L.isMac) { const c = L.node.cp.spawn("/usr/bin/pbcopy"); c.stdin.end(text); } }
+      await L.clipboard.writeText(text);
       toast("List copied.", { type: "success", duration: 1500 });
-    });
+    }).catch((e) => toast(e.message, { type: "error" }));
   }
   async function importProjects(files) {
     const list = files.filter((f) => PROJECT_EXT.test(f));

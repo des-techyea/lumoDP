@@ -4,6 +4,16 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-12
+
+### Fixed
+- Copy and paste (curves, links, the error log, the whisper.cpp install command, the missing-items list) keep accented and special characters like „Ü“, — or ✓ intact, work on Windows too, and show an error instead of “Copied” when copying really failed.
+- Clipboard image (Edit › New layer): now also works on Windows (screenshots and image files copied in Explorer).
+- Voice isolation: clicking Voice Isolation or Preview right after changing the selection always uses the clips that are selected now, never the previous selection.
+- Moving the preset library into a folder inside the library itself is refused, instead of copying the library into itself over and over.
+- Downloads: a connection that drops part-way is reported as an error and the partial file is never used, and a download is never switched from https to an unencrypted connection.
+- Developer tooling: `npm run dev:link` no longer crashes (it creates its DevTools file itself) and moves an existing install and the update state aside instead of deleting them.
+
 ## [1.19.0] - 2026-12-12
 
 ### Added

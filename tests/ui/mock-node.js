@@ -38,7 +38,7 @@
       return o && o.withFileTypes ? list.map((n) => ({ name: n, isDirectory: () => names.get(n), isFile: () => !names.get(n) })) : list;
     }
   };
-  const os = { homedir: () => "/Users/test", arch: () => "arm64", platform: () => "darwin" };
+  const os = { homedir: () => "/Users/test", tmpdir: () => "/tmp", arch: () => "arm64", platform: () => "darwin", hostname: () => "test-mac" };
   const fakeProc = () => ({ stdout: { on() {} }, stderr: { on() {} }, on(ev, fn) { if (ev === "close") setTimeout(() => fn(1, null), 10); }, kill() {}, unref() {}, stdin: { end() {} } });
   const cp = { spawn: fakeProc, spawnSync: () => ({ status: 1 }) };
   const stub = { get: () => ({ on() {}, destroy() {} }) };

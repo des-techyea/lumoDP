@@ -33,10 +33,29 @@
     toast(r.linked ? `Added “${r.name}” — ${r.linked === 1 ? "the clip is" : r.linked + " clips are"} linked to it` : `Added “${r.name}”`, { type: "success", duration: 3500, detail });
   }
 
+  /** Windows: save the clipboard image (a screenshot, or an image file copied in Explorer) as PNG. */
+  async function windowsClipboardImage(out) {
+    const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+    const ps = [
+      "Add-Type -AssemblyName System.Windows.Forms, System.Drawing",
+      "$img = [System.Windows.Forms.Clipboard]::GetImage()",
+      "if ($img -eq $null) { $files = [System.Windows.Forms.Clipboard]::GetFileDropList(); foreach ($f in $files) { try { $img = [System.Drawing.Image]::FromFile($f); break } catch {} } }",
+      "if ($img -eq $null) { 'NOIMAGE'; exit 0 }",
+      `$img.Save(${q(out)}, [System.Drawing.Imaging.ImageFormat]::Png)`,
+      "$img.Dispose()",
+      "'OK'"
+    ].join("; ");
+    const r = await L.run("powershell", ["-NoProfile", "-NonInteractive", "-STA", "-Command", ps]);
+    if (r.code !== 0) throw new Error("Couldn’t read the clipboard: " + (r.stderr || "PowerShell error " + r.code).trim().split(/\r?\n/)[0]);
+    if (!/OK/.test(r.stdout || "") || !L.fsx.exists(out)) throw new Error("There’s no image on the clipboard. Copy an image (e.g. a screenshot with Win+Shift+S) and try again.");
+    return out;
+  }
+
   async function imageFromClipboard() {
-    if (!L.isMac) throw new Error("Clipboard images are supported on macOS.");
+    if (!L.isMac && !L.isWin) throw new Error("Clipboard images aren’t supported on this system.");
     const dir = L.fsx.ensureDir(path.join(L.store.get("media.folder") || L.paths.downloads, "Clipboard"));
     const out = L.fsx.uniquePath(path.join(dir, "Clipboard " + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".png"));
+    if (L.isWin) return placeClipboardImage(await windowsClipboardImage(out));
     const script = [
       "on run argv",
       "set p to item 1 of argv",
@@ -67,6 +86,10 @@
       const conv = await L.run("/usr/bin/sips", ["-s", "format", "png", file, "--out", out]);
       if (conv.code === 0) { L.fsx.rm(file); file = out; }
     }
+    return placeClipboardImage(file);
+  }
+
+  async function placeClipboardImage(file) {
     const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports", fit: true }, "Importing image");
     toast(placed.placed ? "Clipboard image added to the composition." : "Clipboard image imported into the Project panel.", { type: "success",
       detail: !placed.placed ? "" : placed.clips ? `It covers ${placed.clip ? `“${placed.clip}”` : "the selected clips"} and sits right above it.` : "No clip selected, so it covers the whole composition." });
@@ -366,7 +389,7 @@
   function voiceSection() {
     const VC = L.voiceCore;
     const strength = () => VC.strengthOf(L.store.get("edit.voiceStrength"));
-    let job = null, info = null, lastKey = null, loading = false, player = null, playing = false, abMode = "isolated", pv = null;
+    let job = null, info = null, lastKey = null, player = null, playing = false, abMode = "isolated", pv = null;
 
     const statusEl = h("div", { class: "set-desc" }, "Select a clip with speech.");
     const sw = toggle(false, (on) => L.ui.action(null, on ? "Voice isolation on" : "Voice isolation off", () => setOn(on)), { tip: "On: the clip plays the cleaned voice. Off: the original audio. Switching is instant once a clip has been cleaned." });
@@ -385,17 +408,20 @@
     const setupEl = h("div");
 
     /* --- state of the selected clip(s) --- */
+    /** Re-read the selected clips. Background updates (force=false) follow the status poll and only run
+        when the selection changed; a click (force=true) always asks After Effects itself, after any read
+        already under way, so it never works from a selection that is out of date. */
+    let reading = null;
     async function refresh(force) {
       const key = L.status.selKey || "";
       if (!force && key === lastKey) return;
       lastKey = key;
-      if (!L.status.comp || !L.status.selected) { info = null; render(); return; }
-      if (loading) return;
-      loading = true;
-      try { info = await call("voiceLayers", {}, "Reading clips"); }
-      catch (e) { info = null; }
-      finally { loading = false; }
-      if ((L.status.selKey || "") !== lastKey) return refresh(true); // the selection changed meanwhile
+      if (!force && (!L.status.comp || !L.status.selected)) { info = null; render(); return; }
+      if (reading) { await reading.catch(() => {}); if (!force) return; }
+      reading = L.host.call("voiceLayers", {}, { quiet: true })
+        .then((r) => { info = r; }, (e) => { info = null; if (force) L.log.warn("voice: reading the selection failed", e.message); });
+      try { await reading; } finally { reading = null; }
+      if (!force && (L.status.selKey || "") !== lastKey) return refresh(false); // the selection changed meanwhile
       render();
     }
     const usable = () => (info && info.layers) || [];

@@ -88,9 +88,8 @@
     catch (e) { if (!e.cancelled && !/Cancelled/.test(e.message)) throw e; }
     finally { setupJob = null; renderSetup(true); }
   }
-  function copy(text) {
-    const c = L.node.cp.spawn("/usr/bin/pbcopy");
-    c.stdin.end(text);
+  async function copy(text) {
+    await L.clipboard.writeText(text);
     toast("Copied. Paste it into Terminal and press Return.", { type: "success" });
   }
 

@@ -161,15 +161,8 @@
     toast(`Read from ${r.property}.`, { type: "success", detail: [(r.segments > 1 ? `First of ${r.segments} selected segments` : ""), ...(r.notes || [])].filter(Boolean).join(" · ") || undefined });
   }
 
-  async function copyText(text) {
-    try { await navigator.clipboard.writeText(text); return; } catch (e) {}
-    if (L.isMac) { const p = L.node.cp.spawn("/usr/bin/pbcopy"); p.stdin.end(text); }
-  }
-  async function pasteText() {
-    try { const t = await navigator.clipboard.readText(); if (t) return t; } catch (e) {}
-    if (L.isMac) return (await L.run("/usr/bin/pbpaste", [])).stdout;
-    return "";
-  }
+  const copyText = (text) => L.clipboard.writeText(text);
+  const pasteText = () => L.clipboard.readText();
 
   async function saveCurve() {
     const cats = L.graphs.categories().filter((c) => !["Basic", "Expressive", "Elastic"].includes(c));
