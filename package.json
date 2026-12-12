@@ -1,6 +1,6 @@
 {
   "name": "dptoolkit",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "private": true,
   "description": "DPtoolkit — all-in-one After Effects toolkit (presets, auto-stretch, graph editor, quick edit, media import, auto-updates).",
   "scripts": {

@@ -1,8 +1,8 @@
 {
   "name": "DPtoolkit",
   "productName": "DPtoolkit",
-  "bundleId": "com.dptoolkit.toolkit",
-  "panelId": "com.dptoolkit.toolkit.panel",
+  "bundleId": "com.lumo.toolkit",
+  "panelId": "com.lumo.toolkit.panel",
   "dataFolderName": "Lumo",
   "hostVersionRange": "[24.0,99.9]",
   "csxsVersion": "11.0",

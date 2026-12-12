@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-12
+
+### Fixed
+- Restored the extension bundle id to `com.lumo.toolkit` so existing installs can auto-update again. The 1.18.0 release had renamed it, which made the updater reject the update with “it belongs to a different extension”.
+
 ## [1.18.0] - 2026-12-12
 
 ### Added
