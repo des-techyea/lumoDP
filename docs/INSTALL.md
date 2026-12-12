@@ -11,7 +11,7 @@
      - macOS 15 and later: **System Settings › Privacy & Security**, scroll down, click **Open Anyway** next to *Install DPtoolkit.command*, and confirm.
 4. Start After Effects and choose **Window › Extensions › DPtoolkit Toolkit**. Dock it wherever you like.
 
-The installer copies the panel to `~/Library/Application Support/Adobe/CEP/extensions/com.dptoolkit.toolkit` and enables CEP's *PlayerDebugMode* for your user (this is how unsigned panels such as DPtoolkit are allowed to load; no admin password is needed). It never touches your DPtoolkit data.
+The installer copies the panel to `~/Library/Application Support/Adobe/CEP/extensions/com.lumo.toolkit` and enables CEP's *PlayerDebugMode* for your user (this is how unsigned panels such as DPtoolkit are allowed to load; no admin password is needed). It never touches your DPtoolkit data.
 
 ## Optional tools
 Media import and bad-frame detection use **FFmpeg** and **yt-dlp**. The first time you need them, DPtoolkit offers to install them with one click (Settings › Advanced › Dependencies):
