@@ -5,19 +5,12 @@
   var H = DPHost, U = H.util, F = H.fns;
 
   /* -------------------------------------------------------------- placement */
-  var spanOf = H.spanOf, clipAtTime = H.clipAtTime;
+  var spanOf = H.spanOf;
 
-  function placeNew(comp, layer, refs, opts) {
-    opts = opts || {};
-    if (refs.length) {
-      var top = H.sortByIndex(refs)[0];
-      layer.moveBefore(top);
-      if (opts.span) {
-        try { layer.startTime = 0; layer.inPoint = opts.span.inP; layer.outPoint = opts.span.outP; } catch (e) {}
-      }
-    } else {
-      try { layer.startTime = 0; layer.inPoint = comp.time; layer.outPoint = comp.duration; } catch (e2) {}
-    }
+  /** Stack a new layer above the selected clip(s) and give it the range from H.newLayerRange. */
+  function placeNew(comp, layer, range) {
+    if (range.refs.length) layer.moveBefore(H.sortByIndex(range.refs)[0]);
+    H.applyRange(layer, range);
     for (var j = 1; j <= comp.numLayers; j++) comp.layer(j).selected = false;
     layer.selected = true;
     return layer;
@@ -78,13 +71,9 @@
   /* -------------------------------------------------------------- new layers */
   F.newLayer = function (a) {
     var comp = H.comp();
-    var refs = H.selectedLayers(comp, false);
     var kind = a.kind;
-    // read the clips' times before anything is added to the comp
-    var timed = kind !== "camera" && kind !== "light";
-    // nothing selected: take the length of the clip under the playhead
-    var auto = !refs.length && timed ? clipAtTime(comp) : null;
-    var span = !timed ? null : spanOf(auto ? [auto] : refs);
+    // read the live selection and its range before anything is added to the comp
+    var range = H.newLayerRange(comp), refs = range.refs;
     return H.undo("New " + kind, function () {
       var L, c = comp, center = [c.width / 2, c.height / 2];
       var col = a.color || [0.12, 0.12, 0.14];
@@ -148,14 +137,14 @@
         default:
           H.fail("BAD_KIND", "Unknown layer type: " + kind);
       }
-      // Cameras and lights should not be trimmed to a clip \u2014 keep full duration but still stack them on top.
-      placeNew(c, L, auto ? [auto] : refs, { span: span });
+      placeNew(c, L, range);
       var linked = kind === "null" && refs.length ? linkToNull(c, L, refs) : 0;
       var info = layerInfo(L);
       info.linked = linked;
-      info.timed = kind !== "camera" && kind !== "light";
+      info.timed = true;
       info.clips = refs.length;
-      info.auto = auto ? auto.name : null;
+      info.inPoint = L.inPoint;
+      info.outPoint = L.outPoint;
       info.length = L.outPoint - L.inPoint;
       return info;
     });

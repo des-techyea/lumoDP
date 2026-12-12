@@ -29,6 +29,19 @@
       if (a.name) { try { item.name = a.name; } catch (e2) {} }
       var comp = H.comp(false);
       if (!comp || a.place === false) return { imported: true, placed: false, item: item.name };
+      var isStill = false;
+      try { isStill = !!(item.mainSource && item.mainSource.isStill); } catch (es0) {}
+      if (a.fit && isStill) {
+        // the shared new-layer rule (Edit > New layer > Clipboard): selected clip(s) -> their range, else the whole comp
+        var range = H.newLayerRange(comp); // read before the layer is added
+        var FL = comp.layers.add(item);
+        if (range.refs.length) FL.moveBefore(H.sortByIndex(range.refs)[0]);
+        H.applyRange(FL, range);
+        for (var k = 1; k <= comp.numLayers; k++) comp.layer(k).selected = false;
+        FL.selected = true;
+        return { imported: true, placed: true, item: item.name, layer: FL.name, comp: comp.name, start: FL.inPoint, still: true,
+          clips: range.refs.length, clip: range.refs.length === 1 ? range.refs[0].name : null, length: FL.outPoint - FL.inPoint };
+      }
       var tc = H.targetClips(comp, H.selectedLayers(comp, false)), refs = tc.refs;
       var L = comp.layers.add(item);
       L.startTime = comp.time - (a.offset > 0 ? a.offset : 0); // e.g. a riser: its end lands on the playhead

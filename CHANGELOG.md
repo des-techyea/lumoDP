@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.18.2] - 2026-12-12
+
+### Fixed
+- New layers (Text, Adjust, Solid, Null, Shape, Camera, Light, Clipboard) now all follow one rule: with a clip selected they take exactly that clip's start and length (several clips: earliest start to latest end); with nothing selected they cover the whole composition from frame 0. Before, an unselected comp used the first clip under the playhead, and clips reaching past the start or end of the comp were silently ignored.
+
 ## [1.18.1] - 2026-12-12
 
 ### Fixed

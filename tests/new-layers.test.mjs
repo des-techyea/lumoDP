@@ -93,7 +93,7 @@ test("Adjust takes the length of the selected clip, also when the clip is revers
   }
 });
 
-test("Adjust with nothing selected takes the length of the clip under the playhead", () => {
+test("Adjust with nothing selected covers the whole composition, not the clip under the playhead", () => {
   const { env, comp } = setup();
   const clip = comp.addLayer("Clip", { inPoint: 2, outPoint: 8 });
   Object.setPrototypeOf(clip, env.ctx.AVLayer ? env.ctx.AVLayer.prototype : Object.getPrototypeOf(clip));
@@ -102,8 +102,8 @@ test("Adjust with nothing selected takes the length of the clip under the playhe
   const r = env.call("newLayer", { kind: "adjustment" });
   assert.equal(r.ok, true, r.error);
   const l = comp.layers.find((x) => x.name === r.data.name);
-  assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
-  assert.equal(r.data.auto, "Clip");
+  assert.deepEqual([l.inPoint, l.outPoint], [0, 20]);
+  assert.equal(r.data.clips, 0);
 });
 
 function clipUnderPlayhead(env, comp) {
@@ -114,17 +114,17 @@ function clipUnderPlayhead(env, comp) {
   return clip;
 }
 
-test("Null with nothing selected also takes the length of the clip under the playhead (nothing linked)", () => {
+test("Null with nothing selected covers the whole composition (nothing linked)", () => {
   const { env, comp } = setup();
   const clip = clipUnderPlayhead(env, comp);
   const r = env.call("newLayer", { kind: "null" });
   assert.equal(r.ok, true, r.error);
   const l = comp.layers.find((x) => x.name === r.data.name);
-  assert.deepEqual([l.inPoint, l.outPoint], [2, 8]);
+  assert.deepEqual([l.inPoint, l.outPoint], [0, 20]);
   assert.equal(r.data.linked, 0); assert.equal(clip.parent, null);
 });
 
-test("Clipboard image / image from a link: covers the clip under the playhead and sits right above it", () => {
+test("Image from a link (no fit): unchanged, covers the clip under the playhead and sits right above it", () => {
   const { env, comp } = setup();
   const below = comp.addLayer("Background", { inPoint: 0, outPoint: 20 });
   const clip = clipUnderPlayhead(env, comp);

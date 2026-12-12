@@ -29,7 +29,7 @@
     const saved = String(L.store.get("edit.solidColor") || "").toLowerCase();
     const color = !saved || saved === "#202126" ? "#ffffff" : saved;
     const r = await call("newLayer", Object.assign({ kind, color: hexToUnit(color) }, extra || {}), "Creating " + kind);
-    const detail = !r.timed ? "" : r.clips ? `Length ${r.length.toFixed(2)} s, taken from the selected clip${r.clips === 1 ? "" : "s"}.` : r.auto ? `Length ${r.length.toFixed(2)} s, taken from “${r.auto}” under the playhead.` : "No clip under the playhead, so it runs from the playhead to the end.";
+    const detail = r.clips ? `Length ${r.length.toFixed(2)} s, taken from the selected clip${r.clips === 1 ? "" : "s"}.` : `No clip selected, so it covers the whole composition (${r.length.toFixed(2)} s).`;
     toast(r.linked ? `Added “${r.name}” — ${r.linked === 1 ? "the clip is" : r.linked + " clips are"} linked to it` : `Added “${r.name}”`, { type: "success", duration: 3500, detail });
   }
 
@@ -67,14 +67,14 @@
       const conv = await L.run("/usr/bin/sips", ["-s", "format", "png", file, "--out", out]);
       if (conv.code === 0) { L.fsx.rm(file); file = out; }
     }
-    const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports" }, "Importing image");
+    const placed = await call("importAndPlace", { path: file, folder: L.store.get("media.projectFolder") || "DPtoolkit Imports", fit: true }, "Importing image");
     toast(placed.placed ? "Clipboard image added to the composition." : "Clipboard image imported into the Project panel.", { type: "success",
-      detail: !placed.placed ? "" : placed.clip ? `It covers “${placed.clip}” and sits right above it.` : "No clip under the playhead, so it runs from the playhead to the end." });
+      detail: !placed.placed ? "" : placed.clips ? `It covers ${placed.clip ? `“${placed.clip}”` : "the selected clips"} and sits right above it.` : "No clip selected, so it covers the whole composition." });
   }
 
   function newLayersSection() {
     const grid = h("div", { class: "tile-grid" },
-      tile("text", "Text", "New text layer at the playhead (above the selection)", () => newLayer("text")),
+      tile("text", "Text", "New text layer (above the selection)", () => newLayer("text")),
       tile("adjustment", "Adjust", "New adjustment layer matching the selected clips", () => newLayer("adjustment")),
       tile("solid", "Solid", "New white solid with a Fill effect — change the colour in Effect Controls", () => newLayer("solid")),
       tile("null", "Null", "New null object. With clips selected, it sits on them and they are linked (parented) to it", () => newLayer("null")),

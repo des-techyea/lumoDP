@@ -180,6 +180,31 @@ DPHost.clipAtTime = function (comp) {
   return null;
 };
 
+/** Time range for a NEW layer - the one rule every "new layer" tool uses.
+    Read from the live selection on every call (nothing is cached):
+    - clip(s) selected: from the clip's start to its end (several clips: earliest start to latest end);
+    - nothing selected: the whole composition, frame 0 to its last frame.
+    Clamped to the composition, because After Effects refuses in/out points outside it. */
+DPHost.newLayerRange = function (comp) {
+  var refs = DPHost.selectedLayers(comp, false);
+  var inP = 0, outP = comp.duration;
+  var span = refs.length ? DPHost.spanOf(refs) : null;
+  if (span) {
+    var a = Math.max(0, span.inP), b = Math.min(comp.duration, span.outP);
+    if (b - a >= comp.frameDuration / 2) { inP = a; outP = b; } // a clip entirely outside the comp keeps the comp range
+  }
+  return { refs: refs, selected: refs.length > 0, inP: inP, outP: outP, duration: outP - inP, compDuration: comp.duration };
+};
+
+/** Give a layer exactly the range from newLayerRange. startTime 0 so the layer's own content starts
+    with the comp; in/out are set in the order that never lets the in point pass the out point. */
+DPHost.applyRange = function (layer, r) {
+  try { layer.startTime = 0; } catch (e) {}
+  if (r.inP >= layer.outPoint) { layer.outPoint = r.outP; layer.inPoint = r.inP; }
+  else { layer.inPoint = r.inP; layer.outPoint = r.outP; }
+  return layer;
+};
+
 /** The clips a new layer belongs to: the selected layers, else the clip under the playhead. */
 DPHost.targetClips = function (comp, refs) {
   if (refs && refs.length) return { refs: refs, auto: null };
