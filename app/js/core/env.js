@@ -115,7 +115,7 @@
     graphs: { preview: true, defaultCurve: [0.25, 0.1, 0.25, 1], favorites: [], lastCurve: null, category: "all" },
     media: { quality: "best", folder: "", soundOnly: false, smooth: true, editCodec: "h264", projectFolder: "DPtoolkit Imports", autoPlace: true },
     updates: { auto: true, intervalHours: 6, repo: "", snoozed: {}, lastCheck: 0 },
-    edit: { solidColor: "#ffffff", badFrameSensitivity: 50 },
+    edit: { solidColor: "#ffffff", badFrameSensitivity: 50, voiceStrength: "medium" },
     tools: { ffmpeg: "", ffprobe: "", ytdlp: "" },
     holiday: { enabled: false, snow: true, snowman: true, prevAccent: null, introduced: false },
     overlays: { folder: "", projectFolder: "DPtoolkit Overlays", fit: "cover" },

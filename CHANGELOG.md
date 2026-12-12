@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-12
+
+### Added
+- Voice isolation (Edit tab): removes background noise (fans, hum, traffic, room noise) from speech on the selected audio or video clips with the DeepFilterNet 3 speech model, running on your computer. Strength Low / Medium / High, an 8-second before/after preview at the playhead, and an On/Off switch that flips between the cleaned and the original audio instantly. Timing, effects, keyframes and the picture stay exactly as they were; the original file is never changed. The model (about 28 MB) is downloaded once on first use and checked against a pinned checksum.
+
 ## [1.18.2] - 2026-12-12
 
 ### Fixed

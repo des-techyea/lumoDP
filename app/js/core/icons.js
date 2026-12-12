@@ -71,6 +71,7 @@
     wand: '<path d="m3.5 16.5 9.5-9.5M11.5 5.5l3 3"/><path d="M15 2.5l.5 1.5 1.5.5-1.5.5L15 6.5l-.5-1.5L13 4.5l1.5-.5ZM6 3l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4Z" class="fill"/>',
     warning: '<path d="M10 3.2 2.8 16h14.4Z"/><path d="M10 8v3.8"/><circle cx="10" cy="13.9" r=".9" class="fill"/>',
     info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v5"/><circle cx="10" cy="6.4" r=".9" class="fill"/>',
+    voice: '<rect x="7.5" y="2.5" width="5" height="9.5" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M7.5 17.5h5"/><path d="M16.2 2.6l.35 1 1 .35-1 .35-.35 1-.35-1-1-.35 1-.35Z" class="fill"/>',
     music: '<path d="M7.5 15V4.5l9-1.8V13"/><circle cx="5.5" cy="15" r="2"/><circle cx="14.5" cy="13" r="2"/>',
     projectFile: '<path d="M5 2.8h6.6L15.5 6.7v9.1a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 15.8V4.2A1.4 1.4 0 0 1 5.4 2.8Z"/><path d="M11.4 2.9V7h4"/><rect x="6.8" y="9.6" width="6.4" height="4.8" rx="1"/><path d="M6.8 11.6h6.4" class="thin"/>',
     motion: '<path d="M3 10h2.2l1.6-4.2 2.6 9 2.4-6.6 1.4 3.4H17"/>',

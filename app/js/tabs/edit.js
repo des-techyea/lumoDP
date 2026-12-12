@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const L = window.DPtoolkit;
-  const { h, ico, button, toast, section, confirm, dialog, progress, slider, select } = L.ui;
+  const { h, ico, button, toast, section, confirm, dialog, progress, slider, select, toggle, segmented } = L.ui;
   const call = (name, args, label) => L.host.call(name, args, { label });
   const { path, fs } = L.node;
 
@@ -362,9 +362,202 @@
       h("div", { style: { marginTop: "10px" } }, prog), summary, results, actions);
   }
 
+  /* ------------------------------------------------------------ voice isolation */
+  function voiceSection() {
+    const VC = L.voiceCore;
+    const strength = () => VC.strengthOf(L.store.get("edit.voiceStrength"));
+    let job = null, info = null, lastKey = null, loading = false, player = null, playing = false, abMode = "isolated", pv = null;
+
+    const statusEl = h("div", { class: "set-desc" }, "Select a clip with speech.");
+    const sw = toggle(false, (on) => L.ui.action(null, on ? "Voice isolation on" : "Voice isolation off", () => setOn(on)), { tip: "On: the clip plays the cleaned voice. Off: the original audio. Switching is instant once a clip has been cleaned." });
+    const swRow = h("div", { class: "set-row" }, h("div", { class: "set-text" }, h("div", { class: "set-label" }, "Voice isolation"), statusEl), sw);
+    const seg = segmented(Object.keys(VC.STRENGTHS).map((k) => ({ label: VC.STRENGTHS[k].label, value: k, tip: VC.STRENGTHS[k].tip })), strength(),
+      (v) => { L.store.set("edit.voiceStrength", v); stopPreview(); pv = null; render(); }, { class: "mo-seg" });
+    const prog = progress({ label: "Isolating the voice…" });
+    prog.style.display = "none";
+    const runBtn = button({ icon: "voice", label: "Voice Isolation", kind: "primary", class: "btn-sm", requires: "layer", tip: "Remove the background noise from the selected clip’s audio", onClick: run });
+    const cancelBtn = button({ label: "Cancel", kind: "ghost", class: "btn-sm", onClick: () => job && job.cancel() });
+    cancelBtn.style.display = "none";
+    const prevBtn = button({ icon: "play", label: "Preview", class: "btn-sm", requires: "layer", tip: "Listen to 8 seconds around the playhead before applying", onClick: togglePreview });
+    const ab = segmented([{ label: "Isolated", value: "isolated", tip: "Hear the cleaned voice" }, { label: "Original", value: "original", tip: "Hear the original audio" }], abMode,
+      (v) => { abMode = v; if (playing) swapSource(); }, { class: "vi-ab" });
+    ab.style.display = "none";
+    const setupEl = h("div");
+
+    /* --- state of the selected clip(s) --- */
+    async function refresh(force) {
+      const key = L.status.selKey || "";
+      if (!force && key === lastKey) return;
+      lastKey = key;
+      if (!L.status.comp || !L.status.selected) { info = null; render(); return; }
+      if (loading) return;
+      loading = true;
+      try { info = await call("voiceLayers", {}, "Reading clips"); }
+      catch (e) { info = null; }
+      finally { loading = false; }
+      if ((L.status.selKey || "") !== lastKey) return refresh(true); // the selection changed meanwhile
+      render();
+    }
+    const usable = () => (info && info.layers) || [];
+
+    function render() {
+      const list = usable(), s = VC.STRENGTHS[strength()].label;
+      const on = list.length && list.every((l) => l.isolated);
+      sw.set(on);
+      sw.disabled = !list.length || !!job;
+      if (!L.status.selected) statusEl.textContent = "Select a clip with speech.";
+      else if (!list.length) statusEl.textContent = info && info.skipped.length ? `“${info.skipped[0].name}” ${info.skipped[0].reason}.` : "Select a clip with speech.";
+      else if (on) statusEl.textContent = list.length === 1 ? `On · ${VC.STRENGTHS[list[0].strength] ? VC.STRENGTHS[list[0].strength].label : s} · “${list[0].name}”` : `On · ${list.length} clips`;
+      else statusEl.textContent = list.length === 1 ? `Off · “${list[0].name}”${list[0].origMissing ? " (original not in the project)" : ""}` : `Off · ${list.length} clips`;
+      renderSetup();
+    }
+
+    function renderSetup() {
+      L.ui.clear(setupEl);
+      const st = L.voice.status();
+      if (st.engine) return;
+      if (!st.supported) { setupEl.append(h("div", { class: "note warn" }, ico("warning", 14), "Voice isolation isn’t available on this computer.")); return; }
+      setupEl.append(h("div", { class: "note" }, ico("info", 14),
+        h("span", { class: "grow" }, `Runs on this computer with the DeepFilterNet speech model (about ${st.engineMB} MB, one-time download).`),
+        button({ icon: "download", label: "Install", class: "btn-sm", onClick: installEngine })));
+    }
+
+    async function installEngine() {
+      const p = progress({ label: "Downloading the voice engine…" });
+      const d = dialog({ title: "Installing voice isolation", icon: "download", dismissable: false, body: h("div", null, p, h("p", { class: "hint", style: { marginTop: "10px" } }, "DeepFilterNet from github.com/Rikorose (official release). The SHA-256 checksum is verified before it is used.")), actions: [] });
+      p.set(0);
+      try { await L.voice.installEngine((f) => p.set(f, "Downloading the voice engine…")); toast("Voice isolation is ready.", { type: "success" }); }
+      finally { d.close && d.close(); renderSetup(); }
+    }
+
+    /** FFmpeg and the engine, installed on request. Returns false if the user said no. */
+    async function ensureReady() {
+      if (!L.tools.find("ffmpeg")) {
+        const go = await confirm("FFmpeg is needed", "Voice isolation reads and writes the audio with FFmpeg. Install it now? (about 30 MB, verified download)", { ok: "Install FFmpeg" });
+        if (!go) return false;
+        await L.settings.installTool("ffmpeg");
+      }
+      if (!L.voice.status().engine) {
+        const st = L.voice.status();
+        if (!st.supported) throw new Error("Voice isolation isn’t available on this computer.");
+        const go = await confirm("Install voice isolation?", `The speech model runs on this computer (about ${st.engineMB} MB, one-time download, checksum verified).`, { ok: "Install" });
+        if (!go) return false;
+        await installEngine();
+      }
+      return true;
+    }
+
+    function busy(on, label) {
+      prog.style.display = on ? "" : "none";
+      cancelBtn.style.display = on ? "" : "none";
+      runBtn.disabled = on; prevBtn.disabled = on;
+      if (on) { runBtn.dataset.busy = "1"; prog.set(0, label); } else { delete runBtn.dataset.busy; job = null; L.applyRequirements(); render(); }
+    }
+
+    /* --- process + apply --- */
+    async function run() {
+      stopPreview();
+      await refresh(true);
+      const list = usable();
+      if (!list.length) throw new Error(info && info.skipped.length ? `“${info.skipped[0].name}” ${info.skipped[0].reason}.` : "Select a clip with speech (an audio or video file layer).");
+      if (!(await ensureReady())) return;
+      const s = strength();
+      const uses = [], files = new Map();
+      busy(true, "Isolating the voice…");
+      try {
+        for (let i = 0; i < list.length; i++) {
+          const l = list[i];
+          let file = files.get(l.path);
+          if (!file && l.versions && l.versions[s] && !l.origMissing) { uses.push({ key: l.key, name: l.name, expectId: l.currentId, itemId: l.versions[s] }); continue; }
+          if (!file) {
+            job = L.voice.process(l, s, { onProgress: (f, text) => prog.set((i + f) / list.length, text || "Isolating the voice…", list.length > 1 ? `${i + 1}/${list.length}` : undefined) });
+            file = (await job.promise).file;
+            files.set(l.path, file);
+          }
+          uses.push({ key: l.key, name: l.name, expectId: l.currentId, file, origId: l.origId, strength: s });
+        }
+        prog.set(1, "Applying…");
+        const r = await call("voiceUse", { uses, label: "Voice isolation" }, "Applying voice isolation");
+        const skipNote = r.skipped.length ? "Skipped: " + r.skipped.slice(0, 3).map((x) => `${x.name} (${x.reason})`).join(", ") : "";
+        if (r.done) toast(`Voice isolated${r.done > 1 ? ` on ${r.done} clips` : ""} (${VC.STRENGTHS[s].label}).`, { type: "success", duration: 4000, detail: [`Timing is unchanged. The original audio is kept — switch Voice isolation off to hear it again.`, skipNote].filter(Boolean).join(" ") });
+        else toast("Nothing was changed.", { type: "warning", detail: skipNote });
+      } catch (e) {
+        if (!e.cancelled) throw e;
+        toast("Voice isolation cancelled.", { type: "info" });
+      } finally { busy(false); lastKey = null; refresh(true); }
+    }
+
+    /* --- the ON/OFF switch: instant once a version exists --- */
+    async function setOn(on) {
+      await refresh(true);
+      const list = usable();
+      if (!list.length) { render(); return; }
+      if (on) {
+        const s = strength();
+        if (list.some((l) => !l.isolated && !(l.versions && l.versions[s]))) { sw.set(false); return run(); } // not cleaned yet at this strength
+        const uses = list.filter((l) => !l.isolated).map((l) => ({ key: l.key, name: l.name, expectId: l.currentId, itemId: l.versions[s] }));
+        if (uses.length) await call("voiceUse", { uses, label: "Voice isolation on" }, "Voice isolation on");
+      } else {
+        const uses = list.filter((l) => l.isolated).map((l) => ({ key: l.key, name: l.name, expectId: l.currentId, itemId: l.origId }));
+        if (uses.length) await call("voiceUse", { uses, label: "Voice isolation off" }, "Voice isolation off");
+      }
+      lastKey = null;
+      await refresh(true);
+    }
+
+    /* --- preview: before/after around the playhead --- */
+    function stopPreview() {
+      if (player) { try { player.pause(); } catch (e) {} }
+      playing = false;
+      prevBtn.querySelector(".lbl") && (prevBtn.querySelector(".lbl").textContent = "Preview");
+      ab.style.display = "none";
+    }
+    function swapSource() {
+      if (!player || !pv) return;
+      const t = player.currentTime;
+      player.src = L.voice.fileUrl(abMode === "original" ? pv.original : pv.isolated);
+      player.currentTime = t;
+      player.play().catch(() => {});
+    }
+    async function togglePreview() {
+      if (playing) { stopPreview(); return; }
+      await refresh(true);
+      const l = usable()[0];
+      if (!l) throw new Error(info && info.skipped.length ? `“${info.skipped[0].name}” ${info.skipped[0].reason}.` : "Select a clip with speech first.");
+      if (!(await ensureReady())) return;
+      busy(true, "Preparing the preview…");
+      try {
+        job = L.voice.preview(l, strength(), { onProgress: (f) => prog.set(f, "Preparing the preview…") });
+        pv = await job.promise;
+      } catch (e) {
+        if (!e.cancelled) throw e;
+        return;
+      } finally { busy(false); }
+      if (!player) { player = new Audio(); player.addEventListener("ended", stopPreview); }
+      playing = true;
+      ab.style.display = "";
+      prevBtn.querySelector(".lbl") && (prevBtn.querySelector(".lbl").textContent = "Stop");
+      player.src = L.voice.fileUrl(abMode === "original" ? pv.original : pv.isolated);
+      player.currentTime = 0;
+      await player.play().catch(() => { stopPreview(); throw new Error("The preview couldn’t be played."); });
+    }
+
+    L.bus.on("status", () => refresh(false));
+    try { L.voice.cleanPreviews(); } catch (e) {}
+    render();
+
+    return section("Voice isolation", { icon: "voice", collapsible: "voice" },
+      h("p", { class: "hint" }, "Removes fans, hum, traffic and room noise from speech with an AI model. Timing stays the same and the original audio is kept."),
+      swRow,
+      h("div", { class: "row", style: { marginTop: "8px" } }, seg),
+      setupEl,
+      h("div", { class: "row", style: { marginTop: "8px" } }, runBtn, prevBtn, ab, cancelBtn),
+      h("div", { style: { marginTop: "10px" } }, prog));
+  }
+
   L.tabs.edit = {
     mount(el) {
-      el.append(newLayersSection(), layerSection(), projectSection(), anchorSection(), badFramesSection());
+      el.append(newLayersSection(), layerSection(), projectSection(), anchorSection(), badFramesSection(), voiceSection());
       L.applyRequirements && L.applyRequirements();
     }
   };

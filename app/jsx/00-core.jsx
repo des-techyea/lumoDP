@@ -243,9 +243,17 @@ DPHost.fns.status = function () {
       try { keys += sp[i].selectedKeys.length; } catch (e) {}
     }
   }
+  // which layers are selected and which source each one plays (changes when a clip is picked or its source swapped)
+  var selKey = "";
+  for (var j = 0; j < sel.length && j < 8; j++) {
+    var sid = "";
+    try { sid = sel[j].source ? sel[j].source.id : ""; } catch (e2) {}
+    selKey += sel[j].index + ":" + sid + ",";
+  }
   return {
     comp: { name: c.name, fps: c.frameRate, time: c.time, duration: c.duration, width: c.width, height: c.height },
     selected: sel.length,
+    selKey: selKey,
     selectedProps: props,
     selectedKeys: keys,
     firstType: sel.length ? DPHost.layerType(sel[0]) : null

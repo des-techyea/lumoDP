@@ -34,7 +34,7 @@ const OBFUSCATE = SIGNED || process.env.DP_OBFUSCATE === "1";
 const SCRIPTS = [
   "js/config.js",
   "js/core/env.js", "js/core/integrity.js", "js/core/host.js", "js/core/icons.js", "js/core/ui.js", "js/core/glass.js", "js/core/holiday.js",
-  "js/services/library.js", "js/services/overlays.js", "js/services/graphs.js", "js/services/fx.js", "js/services/tools.js", "js/services/media.js", "js/services/captions-core.js", "js/services/sfx-core.js", "js/services/sfx.js", "js/services/captions.js", "js/services/report.js", "js/services/badframes.js", "js/services/updater.js", "js/services/license.js", "js/services/discord.js",
+  "js/services/library.js", "js/services/overlays.js", "js/services/graphs.js", "js/services/fx.js", "js/services/tools.js", "js/services/media.js", "js/services/captions-core.js", "js/services/sfx-core.js", "js/services/sfx.js", "js/services/captions.js", "js/services/report.js", "js/services/badframes.js", "js/services/voice-core.js", "js/services/voice.js", "js/services/updater.js", "js/services/license.js", "js/services/discord.js",
   "js/tabs/settings.js", "js/tabs/edit.js", "js/tabs/motion.js", "js/tabs/presets.js", "js/tabs/graphs.js", "js/tabs/import.js", "js/tabs/captions.js",
   "js/app.js"
 ];
