@@ -17,11 +17,16 @@
   var os = nodeRequire("os");
   var BootState = window.DPBootState;
 
+  /** A path After Effects reports ("file:///C:/..." on Windows, "file:///Users/..." on macOS) as a plain file path. */
+  function toFilePath(p, win) {
+    p = decodeURI(String(p || "")).replace(/^file:\/\//, "");
+    // Windows: "/C:/Program Files/..." -> "C:/Program Files/..." (a leading slash makes it an invalid path)
+    if (win) p = p.replace(/^\/+([A-Za-z]:)/, "$1");
+    return p;
+  }
   function extensionPath() {
     if (window.__DP_EXT_PATH__) return window.__DP_EXT_PATH__;
-    var p = window.__adobe_cep__ ? window.__adobe_cep__.getSystemPath("extension") : "";
-    p = decodeURI(String(p || ""));
-    return p.replace(/^file:\/\//, "");
+    return toFilePath(window.__adobe_cep__ ? window.__adobe_cep__.getSystemPath("extension") : "", process.platform === "win32");
   }
 
   function readJSON(file, fallback) {
@@ -111,6 +116,8 @@
     stateFile: STATE_FILE,
     versionsPath: VERSIONS,
     builtinPath: BUILTIN_DIR,
+    toFilePath: toFilePath,
+    fileUrl: fileUrl,
     require: nodeRequire,
     BootState: BootState,
     /** The app calls this once it has fully started. Resets the failed-start counter. */
@@ -122,7 +129,12 @@
     writeState: function (s) { writeJSONAtomic(STATE_FILE, s); }
   };
 
-  function fileUrl(p) { return "file://" + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F"); }
+  /** file:// URL for a local file, also for Windows paths like C:\\Users\\... ("file:///C:/Users/..."). */
+  function fileUrl(p) {
+    var s = String(p).replace(/\\/g, "/");
+    if (s.charAt(0) !== "/") s = "/" + s;
+    return "file://" + encodeURI(s).replace(/#/g, "%23").replace(/\?/g, "%3F");
+  }
 
   function showFallback(message) {
     if (healthy) return;

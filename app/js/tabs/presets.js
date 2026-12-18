@@ -17,7 +17,8 @@
   let root, listEl, crumbsEl, chipEls = {}, searchInput, applyBar, ovBar;
   const O = () => L.overlays;
 
-  const fileUrl = (p, rev) => "file://" + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F") + (rev ? "?v=" + rev : "");
+  // Windows paths (C:\\...) need "file:///C:/..." with forward slashes, or images and videos don't load.
+  const fileUrl = (p, rev) => { let s = String(p).replace(/\\/g, "/"); if (s[0] !== "/") s = "/" + s; return "file://" + encodeURI(s).replace(/#/g, "%23").replace(/\?/g, "%3F") + (rev ? "?v=" + rev : ""); };
   function hash(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   function initials(name) {
     const w = name.replace(/[_\-.]+/g, " ").split(/\s+/).filter(Boolean);

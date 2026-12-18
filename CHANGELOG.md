@@ -4,6 +4,11 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.19.2] - 2026-12-18
+
+### Fixed
+- Windows: DPtoolkit no longer stops with “No valid DPtoolkit payload was found” when the panel opens. The shell read the extension folder After Effects reports on Windows (file:///C:/…) as an invalid path, so it found none of its files. Preset previews and overlay thumbnails load on Windows too. Windows users need to run the new installer once.
+
 ## [1.19.1] - 2026-12-12
 
 ### Fixed

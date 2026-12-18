@@ -80,3 +80,30 @@ test("versions from 1.2.0 on stay restorable", () => {
   const r = boot(setup({ builtin: "1.2.0", installed: ["1.9.3"], state: { active: "1.9.3", pending: "builtin" } }));
   assert.equal(r.boot.version, "1.2.0");
 });
+
+test("Windows: the extension path After Effects reports (file:///C:/...) becomes a usable path and script URL", () => {
+  const r = boot(setup({ builtin: "1.9.3" }));
+  const b = r.boot;
+  // what CEP reports on Windows, and what it reports on macOS
+  assert.equal(b.toFilePath("file:///C:/Users/Kai%20M/AppData/Roaming/Adobe/CEP/extensions/com.lumo.toolkit", true),
+    "C:/Users/Kai M/AppData/Roaming/Adobe/CEP/extensions/com.lumo.toolkit");
+  assert.equal(b.toFilePath("C:/Program Files/Common Files/Adobe/CEP/extensions/x", true), "C:/Program Files/Common Files/Adobe/CEP/extensions/x");
+  assert.equal(b.toFilePath("file:///Users/kai/Library/Application%20Support/Adobe/CEP/extensions/x", false),
+    "/Users/kai/Library/Application Support/Adobe/CEP/extensions/x");
+  // scripts are loaded by URL: Windows paths need forward slashes and three slashes after file:
+  assert.equal(b.fileUrl("C:\\Users\\Kai M\\ext\\payload\\js\\app.js"), "file:///C:/Users/Kai%20M/ext/payload/js/app.js");
+  assert.equal(b.fileUrl("/Users/kai/ext/payload/js/app#1.js"), "file:///Users/kai/ext/payload/js/app%231.js");
+});
+
+test("the shell finds its payload from the path After Effects reports (no test override)", () => {
+  const env = setup({ builtin: "1.9.3" });
+  const fallback = { shown: false };
+  const root = { style: {}, set innerHTML(v) { fallback.shown = true; }, querySelector: () => ({ set textContent(v) {} }) };
+  const document = { getElementById: (id) => (id === "dp-boot" ? root : { set onclick(f) {} }), createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } };
+  const window = { __adobe_cep__: { getSystemPath: () => "file://" + encodeURI(env.ext) }, __DP_DATA_PATH__: env.data, addEventListener() {}, location: { reload() {} } };
+  const ctx = vm.createContext({ window, document, require, process, setTimeout: () => 0, location: window.location, console });
+  window.DPBootState = require("../shell/boot-state.js");
+  vm.runInContext(BOOT, ctx);
+  assert.equal(window.DP_BOOT.version, "1.9.3");
+  assert.equal(fallback.shown, false);
+});
