@@ -255,7 +255,7 @@
   }
   /** Apple: clean words that rise, sharpen and fade in one after another as they are spoken, then the caption fades away.
       One animator (opacity 0, a little lower, blurred) on the words not yet spoken; its Start moves word by word with a soft ease. */
-  var LEAD = 0.12; // seconds captions and Apple words start before they are heard
+  var LEAD = 0.05; // seconds captions and Apple words appear before they are heard (a frame or two: reads as exactly in sync)
 
   function addApple(l, cap, size, t1) {
     var an = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
@@ -354,15 +354,41 @@
       for (var i = 1; i <= tp.numKeys; i++) { var d = tp.keyValue(i); d.text = text; tp.setValueAtKey(i, d); }
     } else { var doc = tp.value; doc.text = text; tp.setValue(doc); }
   }
+  function layerIds(comp) {
+    var ids = {}, id;
+    for (var i = 1; i <= comp.numLayers; i++) {
+      id = null;
+      try { id = comp.layer(i).id; } catch (e) {}
+      if (id === null || id === undefined) return null; // After Effects before 2022: no layer ids
+      ids["L" + id] = true;
+    }
+    return ids;
+  }
+  /** Copy the template layer into comp and return the copy. copyToComp puts it above the selected layer,
+      not always on top, so the copy is the layer that wasn't there before. */
+  function copyTemplate(comp, tpl) {
+    var before = layerIds(comp), i, l, id;
+    if (!before) { for (i = 1; i <= comp.numLayers; i++) { try { comp.layer(i).selected = false; } catch (e) {} } } // nothing selected: the copy goes on top
+    tpl.copyToComp(comp);
+    if (before) {
+      for (i = 1; i <= comp.numLayers; i++) {
+        l = comp.layer(i); id = null;
+        try { id = l.id; } catch (e2) {}
+        if (!before["L" + id]) return l;
+      }
+    }
+    return comp.layer(1);
+  }
   function fromTemplate(comp, tpl, text, t0, t1) {
     var tIn = tpl.inPoint, dur = tpl.outPoint - tpl.inPoint;
-    tpl.copyToComp(comp);
-    var l = comp.layer(1);
+    var l = copyTemplate(comp, tpl), tp = null;
+    try { tp = l.property("ADBE Text Properties"); } catch (e) {}
+    if (!tp) H.fail("TEMPLATE_COPY", "Couldn\u2019t place the template text layer \u201c" + tpl.name + "\u201d in this comp. Choose it again under Animation.");
     l.startTime = tpl.startTime + (t0 - tIn); // everything (keys, markers) moves along
     l.inPoint = t0; l.outPoint = t0 + Math.max(dur, t1 - t0);
     retimeCopy(l, t0, dur, t1);
     l.outPoint = t1;
-    setText(l.property("ADBE Text Properties").property("ADBE Text Document"), text);
+    setText(tp.property("ADBE Text Document"), text);
     return l;
   }
 
@@ -395,7 +421,7 @@
       var made = [], prevEnd = 0;
       for (i = 0; i < caps.length; i++) {
         var c = caps[i];
-        // show each caption a little before the voice (speech timings run late, and the eye needs a moment), never over the one before
+        // show each caption a frame or two before the voice (the eye needs a moment), never over the one before
         var t0 = Math.round(Math.max(prevEnd, c.start - LEAD) / fd) * fd, t1 = Math.round(c.end / fd) * fd;
         if (t1 > comp.duration) t1 = comp.duration;
         if (t0 >= comp.duration) continue;

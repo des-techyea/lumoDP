@@ -11,9 +11,22 @@
   // whole-word annotations Whisper sometimes writes for non-speech: [Music], (applause), *laughs*, ♪
   const NON_SPEECH = /^[\[(*♪].*[\])*♪]$|^♪+$/;
 
+  const PUNCT_ONLY = /^\s*[.,!?;:%)\]}"”’'…]+$/;
+
+  /** Rough time a word takes to say (s), from its letters. Errs on the long side: a caption a moment early reads as in sync, a late one doesn't. */
+  function spokenLength(text) {
+    const s = String(text), n = (s.match(/\p{L}/gu) || []).length + 3 * (s.match(/\p{N}/gu) || []).length; // a digit is said as a whole word
+    return Math.min(1.1, Math.max(0.2, 0.1 + 0.06 * n));
+  }
+
   /**
-   * Turn whisper-cli --output-json-full into words [{ text, start, end, p }], times in seconds + offset.
-   * Uses DTW token times when present (more precise), else the token offsets.
+   * Turn whisper-cli --output-json-full into words [{ text, start, end, p, d0, d1 }], times in seconds + offset.
+   * Timing comes from the DTW alignment (-dtw). whisper.cpp stores on each token the moment the alignment
+   * moves on to the next token, so t_dtw marks the END of a token, not its start (taking it as the start
+   * made every caption late: 0.3 s on average, up to 0.7 s on long words). A word therefore starts where
+   * the previous one ended (continuous speech) or, after a pause, about its own length before its DTW
+   * time; refineWords() then puts it exactly where the voice comes in. d0/d1: DTW time of the word's
+   * first and last token. Without DTW times (old builds) the token timestamps are used as they are.
    */
   function parseWhisper(json, offset) {
     const off = offset || 0;
@@ -29,13 +42,15 @@
         const dtw = typeof t.t_dtw === "number" && t.t_dtw >= 0 ? t.t_dtw / 100 : null;
         const startsWord = /^\s/.test(t.text) || !cur;
         const piece = t.text;
-        const attachPunct = !startsWord || (/^\s*[.,!?;:%)\]}"”’'…]+$/.test(piece) && cur);
+        const punct = PUNCT_ONLY.test(piece);
+        const attachPunct = !startsWord || (punct && cur);
         if (!attachPunct) {
           flush();
-          cur = { text: piece.replace(/^\s+/, ""), start: dtw != null ? dtw : from, end: to, p: typeof t.p === "number" ? t.p : 1, n: 1 };
+          cur = { text: piece.replace(/^\s+/, ""), start: from, end: to, p: typeof t.p === "number" ? t.p : 1, n: 1, d0: punct ? null : dtw, d1: punct ? null : dtw };
         } else {
           cur.text += piece.replace(/^\s+/, "");
           cur.end = Math.max(cur.end, to);
+          if (!punct && dtw != null) { if (cur.d0 == null) cur.d0 = dtw; cur.d1 = dtw; } // punctuation is aligned into the pause after the word
           if (typeof t.p === "number") { cur.p = Math.min(cur.p, t.p); }
           cur.n++;
         }
@@ -49,18 +64,157 @@
         if (mine.some((w) => w.text.indexOf("�") >= 0) && segWords.length === mine.length) mine.forEach((w, i) => { w.text = segWords[i]; });
       }
     }
-    // timing clean-up: monotonic starts, end ≥ start, ends don't run past the next start
     const out = words.filter((w) => !NON_SPEECH.test(w.text.trim()));
+    // DTW timing (see above). The DTW time sits about 70% into a word, so in continuous speech the next
+    // word starts a little after the previous word's DTW time; after a pause, about its length before its own.
+    for (let i = 0; i < out.length; i++) {
+      const w = out[i];
+      if (w.d1 == null) continue;
+      if (w.d0 == null) w.d0 = w.d1;
+      const prev = i ? out[i - 1] : null;
+      let s = w.d1 - spokenLength(w.text);
+      if (prev && prev.d1 != null) { const b = prev.d1 + Math.min(0.15, 0.25 * Math.max(0, w.d1 - prev.d1)); if (b > s) s = b; }
+      if (s > w.d0 - 0.04) s = w.d0 - 0.04;
+      w.start = Math.max(0, s);
+      w.end = w.d1 + Math.min(0.35, Math.max(0.06, 0.4 * (w.d1 - w.start)));
+    }
+    // timing clean-up: monotonic starts, end ≥ start, ends don't run past the next start
     for (let i = 0; i < out.length; i++) {
       const w = out[i];
       if (i && w.start < out[i - 1].start) w.start = out[i - 1].start;
       if (w.end < w.start + 0.05) w.end = w.start + 0.05;
     }
     for (let i = 0; i < out.length - 1; i++) if (out[i].end > out[i + 1].start) out[i].end = Math.max(out[i].start + 0.05, out[i + 1].start);
-    return out.map((w) => ({ text: w.text.trim(), start: round(w.start + off), end: round(w.end + off), p: round(w.p) }));
+    return out.map((w) => {
+      const o = { text: w.text.trim(), start: round(w.start + off), end: round(w.end + off), p: round(w.p) };
+      if (w.d1 != null) { o.d0 = round(w.d0 + off); o.d1 = round(w.d1 + off); }
+      return o;
+    });
   }
   function countSince(words, t) { let n = 0; for (let i = words.length - 1; i >= 0 && words[i].start >= t - 0.5; i--) n++; return n; }
   function round(x) { return Math.round(x * 1000) / 1000; }
+
+  /* ------------------------------------------------------------ words → the voice in the audio */
+  const HOP = 0.01; // analysis step: 10 ms
+
+  /**
+   * Loudness of the audio in 10 ms frames (dB): `speech` = the voice band (about 150 Hz to 4 kHz, so hum,
+   * rumble and kick drums count little), `full` = everything above 150 Hz (also the hiss of s, f, sh, th).
+   */
+  function frameLevels(audio, sr) {
+    const rate = sr || SR, hop = Math.max(1, Math.round(rate * HOP)), n = Math.floor(audio.length / hop);
+    const aHP = Math.exp(-2 * Math.PI * 150 / rate), aLP = Math.exp(-2 * Math.PI * 4000 / rate);
+    let px = 0, hp = 0, lp = 0;
+    const speech = new Float32Array(n), full = new Float32Array(n);
+    for (let f = 0; f < n; f++) {
+      let e = 0, ef = 0;
+      for (let i = f * hop, end = i + hop; i < end; i++) {
+        const x = audio[i];
+        hp = aHP * (hp + x - px); px = x;
+        lp = (1 - aLP) * hp + aLP * lp;
+        e += lp * lp; ef += hp * hp;
+      }
+      speech[f] = 10 * Math.log10(e / hop + 1e-12);
+      full[f] = 10 * Math.log10(ef / hop + 1e-12);
+    }
+    // 20 ms smoothing
+    const smooth = (d) => { const o = new Float32Array(n); for (let f = 0; f < n; f++) o[f] = f + 1 < n ? 10 * Math.log10((Math.pow(10, d[f] / 10) + Math.pow(10, d[f + 1] / 10)) / 2) : d[f]; return o; };
+    return { n, speech: smooth(speech), full: smooth(full) };
+  }
+  function percentile(d, q) { const s = Array.from(d).sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.floor(q * (s.length - 1))))]; }
+
+  /** Speech regions from frame levels: [[startFrame, endFrame), ...] or null when there is too little contrast. */
+  function regionsOf(lv) {
+    const n = lv.n, sm = lv.speech;
+    if (n < 10) return null;
+    const floor = Math.max(percentile(sm, 0.1), -100), peak = percentile(sm, 0.98);
+    if (peak - floor < 15) return null;
+    const thr = floor + Math.max(10, 0.25 * (peak - floor));
+    // bridge gaps shorter than 60 ms, drop bursts shorter than 40 ms
+    const runs = [];
+    for (let f = 0; f < n;) {
+      if (!(sm[f] > thr)) { f++; continue; }
+      let g = f; while (g < n && sm[g] > thr) g++;
+      runs.push([f, g]); f = g;
+    }
+    const merged = [];
+    for (const r of runs) {
+      const last = merged[merged.length - 1];
+      if (last && r[0] - last[1] < 6) last[1] = r[1]; else merged.push(r.slice());
+    }
+    return merged.filter((r) => r[1] - r[0] >= 4);
+  }
+
+  /**
+   * Where someone is speaking in `audio` (mono floats): [[start, end], ...] in seconds from the start of
+   * the buffer, or null when the audio has too little contrast to tell (e.g. loud music all the way).
+   */
+  function voiceRegions(audio, sr) {
+    const r = regionsOf(frameLevels(audio, sr));
+    return r ? r.map((x) => [x[0] * HOP, x[1] * HOP]) : null;
+  }
+
+  /**
+   * Put each word on the voice. words: from parseWhisper (absolute times), audio: the very audio that was
+   * transcribed, starting at time t0. A word that follows a pause starts exactly where the voice comes back
+   * in (including a soft s, f or h); inside continuous speech the DTW timing stays. Never moves a word far
+   * (music or noise before the speech can't drag a caption early), never past the moment the word is
+   * surely being said, and keeps the order of the words. Returns new words { text, start, end, p }.
+   */
+  function refineWords(words, audio, t0, sr) {
+    const off = t0 || 0;
+    const out = words.map((w) => Object.assign({}, w));
+    const lv = audio && audio.length ? frameLevels(audio, sr) : null;
+    const regs = lv ? regionsOf(lv) : null;
+    if (regs && regs.length) {
+      const R = regs.map((r) => [r[0] * HOP + off, r[1] * HOP + off]);
+      const fullThr = Math.max(percentile(lv.full, 0.1), -100) + 8;
+      const frameOf = (t) => Math.round((t - off) / HOP);
+      const at = (t, slack) => { // region containing t, else the nearest one within `slack`
+        let best = -1, bestD = slack;
+        for (let k = 0; k < R.length; k++) {
+          if (t >= R[k][0] && t <= R[k][1]) return k;
+          const d = t < R[k][0] ? R[k][0] - t : t - R[k][1];
+          if (d < bestD) { best = k; bestD = d; }
+        }
+        return best;
+      };
+      for (let i = 0; i < out.length; i++) {
+        const w = out[i], prev = i ? words[i - 1] : null;
+        const last = w.d1 != null ? w.d1 : w.end, first = w.d0 != null ? w.d0 : (w.start + w.end) / 2;
+        // the word starts after the end of the previous word, before the moment it is surely being said
+        const lo = Math.max(prev ? (prev.d1 != null ? prev.d1 : prev.end) : -Infinity, last - (spokenLength(w.text) * 1.6 + 0.1));
+        const hi = first - 0.03, est = w.start;
+        let k = -1;
+        for (let j = 0; j < R.length; j++) if (est >= R[j][0] && est < R[j][1]) { k = j; break; }
+        let pause = k < 0;
+        if (k >= 0 && R[k][0] < lo - 0.02) {                   // the estimate is inside the previous word's voice:
+          if (R[k][1] - est < 0.06) pause = true;               //   at its very end = the pause comes right after
+          k = -1;                                               //   else continuous speech: keep the DTW timing
+        }
+        if (pause) for (let j = 0; j < R.length; j++) if (R[j][0] > est) { k = R[j][0] <= hi ? j : -1; break; } // the word starts where the voice comes back in
+        if (k >= 0) {
+          // a stop consonant can split one word in two bursts: step back over short gaps, never into the previous word
+          while (k > 0 && R[k][0] - R[k - 1][1] < 0.12 && R[k - 1][0] >= lo - 0.02) k--;
+          let f = frameOf(R[k][0]);
+          // a soft onset (s, f, h, th) is quieter in the voice band but audible above it
+          const fMin = Math.max(0, frameOf(Math.max(lo, R[k][0] - 0.15)));
+          while (f - 1 >= fMin && (lv.full[f - 1] > fullThr || (f - 2 >= fMin && lv.full[f - 2] > fullThr))) f--;
+          w.start = f * HOP + off;
+        }
+        // the word ends where its voice stops, when that is just after its last DTW time
+        const re = at(last - 0.03, 0.08);
+        if (re >= 0 && R[re][1] >= last - 0.05 && R[re][1] <= last + 0.5) w.end = R[re][1];
+      }
+    }
+    for (let i = 0; i < out.length; i++) {
+      const w = out[i];
+      if (i && w.start < out[i - 1].start + 0.02) w.start = out[i - 1].start + 0.02;
+      if (w.end < w.start + 0.05) w.end = w.start + 0.05;
+    }
+    for (let i = 0; i < out.length - 1; i++) if (out[i].end > out[i + 1].start) out[i].end = Math.max(out[i].start + 0.05, out[i + 1].start);
+    return out.map((w) => ({ text: w.text, start: round(w.start), end: round(w.end), p: w.p }));
+  }
 
   /* ------------------------------------------------------------ words → caption blocks */
   const SENTENCE_END = /[.!?…]["”’)]*$/;
@@ -288,7 +442,7 @@
     return new Uint8Array(buf);
   }
 
-  const api = { SR, parseWhisper, buildCaptions, finalize, layoutLines, alignEdit, splitAt, mergeNext, wordAtChar, allWords, maxCharsFor, mapAt, renderSpan, spans, sourceRange, rms, wav, textWidth };
+  const api = { SR, parseWhisper, voiceRegions, refineWords, spokenLength, buildCaptions, finalize, layoutLines, alignEdit, splitAt, mergeNext, wordAtChar, allWords, maxCharsFor, mapAt, renderSpan, spans, sourceRange, rms, wav, textWidth };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.DPtoolkit) root.DPtoolkit.captionsCore = api;
 })(typeof window !== "undefined" ? window : null);

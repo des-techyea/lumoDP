@@ -4,6 +4,13 @@ All notable changes to DPtoolkit are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.19.3] - 2026-12-20
+
+### Fixed
+- Auto Captions are timed on the voice: captions and highlighted words now appear exactly when a word is spoken instead of up to half a second late, and no longer linger after the sentence ends. The word times from whisper.cpp marked the end of each word, not its start; DPtoolkit now places every word that follows a pause exactly where the voice comes in (including soft starts like s, f or h) and keeps the speech timing inside sentences. Captions appear a frame or two before the voice, so they read as in sync.
+- Auto Captions › Add to Timeline with a text template no longer fails with “null is not an object” when a clip is selected. After Effects places the copied template above the selected clip, not on top, and DPtoolkit filled in the wrong layer.
+- Copy keyframes › Paste on clip finds each property by name instead of by position: keyframes land on the same effect and control even when the target clip has other effects, effects in another order, or is another layer type (before, they could end up on the wrong control). If the target lacks the effect (for example after precomposing), it is added with the copied effect's settings, as After Effects does. Time Remap keyframes switch Time Remapping on. When nothing on the clip can take the keys, the message names the properties and nothing is changed.
+
 ## [1.19.2] - 2026-12-18
 
 ### Fixed

@@ -5,26 +5,90 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const C = require("../app/js/services/captions-core.js");
 
-// shaped exactly like whisper-cli --output-json-full (tokens with offsets in ms and DTW times in 10 ms)
-function tok(text, from, to, dtw, p = 0.9) { return { text, timestamps: { from: "", to: "" }, offsets: { from, to }, id: 1, p, t_dtw_start: -1, t_dtw: dtw == null ? -1 : dtw }; }
+// shaped exactly like whisper-cli --output-json-full (tokens with offsets in ms and DTW times in 10 ms).
+// As in the real whisper.cpp, t_dtw marks where the alignment leaves a token: about 70% into the word, not its start.
+function tok(text, from, to, dtw, p = 0.9) { return { text, timestamps: { from: "", to: "" }, offsets: { from, to }, id: 1, p, t_dtw: dtw == null ? -1 : dtw }; }
 const JSON1 = {
   result: { language: "nl" },
   transcription: [
     { offsets: { from: 0, to: 4200 }, text: " Hallo allemaal, welkom terug. Vandaag gaan we editen.",
-      tokens: [tok("[_BEG_]", 0, 0), tok(" Hall", 120, 300, 14), tok("o", 300, 420), tok(" allemaal", 440, 900, 46), tok(",", 900, 920),
-        tok(" welkom", 1000, 1350, 101), tok(" terug", 1360, 1700, 137), tok(".", 1700, 1720), tok(" Vandaag", 2600, 3000, 262), tok(" gaan", 3010, 3200, 302),
-        tok(" we", 3210, 3300, 322), tok(" edit", 3310, 3600, 332), tok("en", 3600, 3800), tok(".", 3800, 3820), tok("[_TT_210]", 4200, 4200)] },
+      // spoken: Hallo 0.12-0.42, allemaal 0.44-0.90, welkom 1.00-1.35, terug 1.36-1.70 | pause | Vandaag 2.60-3.00, gaan 3.01-3.20, we 3.21-3.30, editen 3.31-3.80
+      tokens: [tok("[_BEG_]", 0, 0), tok(" Hall", 120, 300, 30), tok("o", 300, 420, 33), tok(" allemaal", 440, 900, 76), tok(",", 900, 920, 95),
+        tok(" welkom", 1000, 1350, 125), tok(" terug", 1360, 1700, 160), tok(".", 1700, 1720, 180), tok(" Vandaag", 2600, 3000, 288), tok(" gaan", 3010, 3200, 315),
+        tok(" we", 3210, 3300, 328), tok(" edit", 3310, 3600, 352), tok("en", 3600, 3800, 366), tok(".", 3800, 3820, 390), tok("[_TT_210]", 4200, 4200)] },
     { offsets: { from: 5000, to: 6000 }, text: " [Muziek]", tokens: [tok(" [", 5000, 5100), tok("Muziek", 5100, 5600), tok("]", 5600, 5700)] }
   ]
 };
 
-test("whisper tokens become words with DTW start times, punctuation attached, non-speech dropped", () => {
+test("whisper tokens become words: punctuation attached, non-speech dropped, and words start BEFORE their DTW time", () => {
   const w = C.parseWhisper(JSON1, 10);
   assert.deepEqual(w.map((x) => x.text), ["Hallo", "allemaal,", "welkom", "terug.", "Vandaag", "gaan", "we", "editen."]);
-  assert.equal(w[0].start, 10.14, "DTW time + span offset");
-  assert.equal(w[1].start, 10.46);
-  assert.ok(w[7].end >= 13.8 - 1e-9);
+  assert.deepEqual([w[0].d0, w[0].d1, w[7].d0, w[7].d1], [10.3, 10.33, 13.52, 13.66], "DTW of the first and last token, plus the span offset");
+  for (const x of w) { assert.ok(x.start < x.d0, `${x.text} starts before its DTW time`); assert.ok(x.end >= x.d1 - 1e-9 || x.end === w[w.indexOf(x) + 1].start); }
+  // continuous speech: a word starts a little after the previous word's DTW time
+  assert.ok(w[1].start > w[0].d1 && w[1].start <= w[0].d1 + 0.15 + 1e-9);
+  // after the pause: about its spoken length before its own DTW time, not at the end of "terug."
+  assert.ok(Math.abs(w[4].start - (w[4].d1 - C.spokenLength("Vandaag"))) < 1e-9);
+  assert.ok(Math.abs(w[4].start - 12.6) < 0.25, "close to where Vandaag is spoken (12.6)");
   for (let i = 1; i < w.length; i++) assert.ok(w[i].start >= w[i - 1].start && w[i - 1].end <= w[i].start + 1e-9);
+});
+
+test("old whisper builds without DTW: the token times are used as they are", () => {
+  const j = { transcription: [{ offsets: { from: 0, to: 2000 }, text: " Hoi daar", tokens: [tok(" Hoi", 200, 500), tok(" daar", 600, 1000)] }] };
+  const w = C.parseWhisper(j, 1);
+  assert.deepEqual(w.map((x) => [x.text, x.start, x.end]), [["Hoi", 1.2, 1.5], ["daar", 1.6, 2]]);
+  assert.equal(w[0].d0, undefined);
+});
+
+/* ------------------------------------------------------------ on the voice */
+// 16 kHz test audio: voiced bursts (harmonics 150 Hz - 3 kHz) and a soft "s" (hiss 4-7 kHz) at exactly known times
+function voice(len, bursts, hiss = []) {
+  const sr = 16000, a = new Float32Array(Math.round(len * sr));
+  let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; };
+  for (const [t0, t1] of bursts) for (let i = Math.round(t0 * sr); i < Math.round(t1 * sr); i++) {
+    const t = i / sr, env = Math.min(1, (t - t0) / 0.01, (t1 - t) / 0.01);
+    let v = 0; for (let h = 1; h <= 15; h++) v += Math.sin(2 * Math.PI * 180 * h * t + h) / h;
+    a[i] += 0.3 * env * v;
+  }
+  let lp = 0;
+  for (const [t0, t1] of hiss) for (let i = Math.round(t0 * sr); i < Math.round(t1 * sr); i++) { const x = rnd(); const hp = x - lp; lp = x; a[i] += 0.05 * hp; }
+  return a;
+}
+function dtwWords(list) { // [text, firstTokenDtw, lastTokenDtw] → whisper JSON → parseWhisper
+  const tokens = list.map(([text, d0, d1]) => [tok(" " + text, 0, 0, Math.round(d0 * 100))].concat(d1 !== d0 ? [tok("x", 0, 0, Math.round(d1 * 100))] : [])).flat();
+  return C.parseWhisper({ transcription: [{ offsets: { from: 0, to: 0 }, text: "", tokens }] }, 0);
+}
+
+test("refineWords: after a pause a word starts exactly where the voice comes in; continuous speech keeps the DTW timing", () => {
+  // Hallo 0.50-0.90 and allemaal 0.90-1.40 run together; kapot 2.00-2.70 has a stop (gap 2.25-2.33) inside; samen starts with a soft s at 3.40
+  const audio = voice(4.5, [[0.5, 0.9], [0.9, 1.4], [2.0, 2.25], [2.33, 2.7], [3.5, 3.9]], [[3.4, 3.5]]);
+  const parsed = dtwWords([["Hallo", 0.78, 0.78], ["allemaal", 1.25, 1.25], ["kapot", 2.5, 2.5], ["samen", 3.78, 3.78]]);
+  const w = C.refineWords(parsed, audio, 0);
+  const near = (got, want, tol, msg) => assert.ok(Math.abs(got - want) <= tol, `${msg}: ${got} vs ${want}`);
+  near(w[0].start, 0.5, 0.02, "Hallo starts with the voice, not at its DTW-based guess");
+  assert.equal(w[1].start, parsed[1].start, "allemaal follows Hallo without a pause: no onset to snap to, DTW timing kept");
+  near(w[1].start, 0.9, 0.06, "and that timing is close");
+  near(w[2].start, 2.0, 0.02, "kapot: the stop inside the word doesn't move its start");
+  near(w[3].start, 3.4, 0.03, "samen: starts with the soft s");
+  near(w[2].end, 2.7, 0.03, "a word ends where its voice stops");
+  for (const x of w) assert.deepEqual(Object.keys(x).sort(), ["end", "p", "start", "text"]);
+  // the same audio placed later in the comp: everything shifts along
+  const later = C.refineWords(dtwWords([["Hallo", 10.78, 10.78], ["allemaal", 11.25, 11.25], ["kapot", 12.5, 12.5], ["samen", 13.78, 13.78]]), audio, 10);
+  later.forEach((x, i) => near(x.start, w[i].start + 10, 0.011, "offset"));
+});
+
+test("refineWords never drags a word early onto unrelated sound, and leaves audio without contrast alone", () => {
+  // a burst long before the word (music, another sound) must not become its start
+  const audio = voice(4, [[0.3, 0.6], [2.4, 2.9]]);
+  const parsed = dtwWords([["ja", 2.75, 2.75]]);
+  const w = C.refineWords(parsed, audio, 0);
+  assert.ok(Math.abs(w[0].start - 2.4) <= 0.02, "starts at its own voice: " + w[0].start);
+  // loud noise all the way: nothing to go by, the DTW timing stays
+  const noisy = new Float32Array(16000 * 3); let seed = 9;
+  for (let i = 0; i < noisy.length; i++) { seed = (seed * 16807) % 2147483647; noisy[i] = (seed / 2147483647 - 0.5) * 0.5; }
+  const p2 = dtwWords([["hallo", 1.5, 1.5], ["daar", 2.0, 2.0]]);
+  assert.deepEqual(C.refineWords(p2, noisy, 0).map((x) => x.start), p2.map((x) => x.start));
+  assert.equal(C.voiceRegions(noisy), null);
 });
 
 test("old whisper builds that split characters: spelling comes from the segment text", () => {

@@ -45,7 +45,8 @@ const go = () => {
     on = loud;
   }
   console.error("whisper_print_progress_callback: progress =  50%");
-  const tokens = words.map((ms, i) => ({ text: " beep" + i, offsets: { from: ms, to: ms + 120 }, id: 1, p: 0.9, t_dtw: Math.round(ms / 10) }));
+  // like the real whisper.cpp: t_dtw (10 ms units) lies about 70% into the word, not at its start
+  const tokens = words.map((ms, i) => ({ text: " beep" + i, offsets: { from: ms, to: ms + 120 }, id: 1, p: 0.9, t_dtw: Math.round((ms + 85) / 10) }));
   fs.writeFileSync(get("-of") + ".json", JSON.stringify({ result: { language: lang === "auto" ? "nl" : lang }, transcription: words.length ? [{ offsets: { from: words[0], to: words[words.length - 1] + 120 }, text: tokens.map((t) => t.text).join(""), tokens }] : [] }));
   process.exit(0);
 };
@@ -224,7 +225,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   const made = ae.comp.layers.filter((l) => l instanceof TextLayer && l.comment.startsWith("dp-caption:"));
   assert.equal(made.length, 2);
   const first = made.find((l) => l.name.startsWith("Caption 1"));
-  assert.deepEqual([first.inPoint, first.outPoint], [0.88, 2.6], "starts 0.12 s before the voice");
+  assert.deepEqual([first.inPoint, first.outPoint], [0.96, 2.6], "starts a frame before the voice");
   const doc = first.property("ADBE Text Properties").property("ADBE Text Document").value;
   assert.equal(doc.text, "Hallo\rallemaal"); assert.equal(doc.fontSize, 60); assert.equal(doc.strokeWidth, 7); assert.equal(doc.font, "Arial-BoldMT");
   assert.deepEqual(Array.from(first.transform.position.value).slice(0, 2), [960, 1080 * 0.78]);
@@ -232,7 +233,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(sel.property("ADBE Text Range Advanced").property("ADBE Text Range Type2").value, 3, "based on words");
   assert.equal(sel.property("ADBE Text Range Advanced").property("ADBE Text Range Units").value, 2, "index");
   const off = sel.property("ADBE Text Index Offset");
-  assert.deepEqual(off.keys.map((k) => [k.t, k.v]), [[0.88, -1], [1.12, 0], [1.46, 1]], "nothing lit before the first word, then word by word");
+  assert.deepEqual(off.keys.map((k) => [k.t, k.v]), [[0.96, -1], [1.12, 0], [1.46, 1]], "nothing lit before the first word, then word by word");
   assert.ok(off.keys.every((k) => k.inI === M.KIT.HOLD && k.outI === M.KIT.HOLD));
   assert.ok(ae.comp.layers.indexOf(first) < ae.comp.layers.indexOf(audio), "above the audio layer");
   // generate again for the same selection, with Replace on: the old captions go, the own title stays
@@ -243,7 +244,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   assert.equal(ae.call("captionsCount", { key: src.key }).data.count, 1);
   assert.equal(ae.call("captionsCount", { key: "C7:Lother" }).data.count, 0);
   const pop = ae.comp.layers.find((l) => l.comment === "dp-caption:" + src.key);
-  assert.deepEqual(pop.transform.scale.keys.map((k) => k.t), [2.88, 3, 3.1]);
+  assert.deepEqual(pop.transform.scale.keys.map((k) => +k.t.toFixed(4)), [2.96, 3.08, 3.18]);
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions", "DPtoolkit: Add captions"], "each add is one undo step");
   // Apple: words come in one after another as they are spoken
   r = ae.call("captionsAdd", { key: "apple", style: Object.assign({}, style, { look: "apple", strokeWidth: 0 }), captions: [caps[0]] });
@@ -254,7 +255,7 @@ test("Word Highlight: hold keys jump to each word at its real time; Replace only
   const vals = start.keys.map((k) => k.v);
   assert.equal(vals[0], 0); assert.equal(vals[vals.length - 1], 100);
   assert.ok(vals.every((v, i) => !i || v >= vals[i - 1]), "words only ever come in");
-  assert.ok(Math.abs(start.keys[0].t - Math.max(ap.inPoint, caps[0].words[0].start - 0.12)) < 1e-9, "the first word has arrived when it is heard");
+  assert.ok(Math.abs(start.keys[0].t - Math.max(ap.inPoint, caps[0].words[0].start - 0.05)) < 1e-9, "the first word starts arriving just before it is heard");
 });
 
 test("Clean adds a soft shadow; captions snap to frames and never start past the comp end", () => {
@@ -265,7 +266,7 @@ test("Clean adds a soft shadow; captions snap to frames and never start past the
   assert.equal(r.ok, true, r.error);
   assert.equal(r.data.added, 1);
   const l = ae.comp.layers.find((x) => x.comment === "dp-caption:k");
-  const fd = ae.comp.frameDuration, want = Math.round((1.013 - 0.12) / fd) * fd;
+  const fd = ae.comp.frameDuration, want = Math.round((1.013 - 0.05) / fd) * fd;
   assert.ok(Math.abs(l.inPoint - want) < 1e-9 && Math.abs(l.outPoint - 2.0) < 1e-9, "snapped to frames, a little before the voice");
   assert.equal(l.property("ADBE Effect Parade").property(1).matchName, "ADBE Drop Shadow");
 });
@@ -276,8 +277,9 @@ test("the real whisper-cli runs with DPtoolkit's options and its JSON is read", 
   ae.clip(ae.comp, "Talk", { startTime: 3, inPoint: 5, outPoint: 11, file: process.env.WHISPER_TEST_AUDIO || SRC });
   const L = panel(ae);
   L.store.set("tools.whisper", REAL);
-  L.store.set("captions.model", "base");
-  fs.copyFileSync(REAL_MODEL, L.captions.modelPath("base"));
+  const id = process.env.WHISPER_TEST_MODEL_ID || "base"; // which model the file is (its DTW preset must match)
+  L.store.set("captions.model", id);
+  fs.copyFileSync(REAL_MODEL, L.captions.modelPath(id));
   const fl = await L.captions.flags(REAL);
   assert.deepEqual([fl.ojf, fl.pp, fl.dtw, fl.nfa], [true, true, true, true]);
   const r = await L.captions.transcribe({ language: "auto" }).promise;
@@ -316,7 +318,7 @@ test("Text template: every caption is a copy of your animated text layer; intro 
   const fd = 1 / 25, snap = (t) => Math.round(t / fd) * fd, near = (a, b) => Math.abs(a - b) < 1e-6;
   const made = ae.comp.layers.filter((l) => l.comment === "dp-caption:k");
   const a = made.find((l) => l.name.startsWith("Caption 1")), b = made.find((l) => l.name.startsWith("Caption 2"));
-  const a0 = snap(5 - 0.12), a1 = 9, b0 = snap(10 - 0.12), b1 = 11;
+  const a0 = snap(5 - 0.05), a1 = 9, b0 = snap(10 - 0.05), b1 = 11;
   assert.ok(near(a.inPoint, a0) && near(a.outPoint, a1));
   assert.deepEqual(a.transform.opacity.keys.map((k) => +k.t.toFixed(4)), [a0, a0 + 0.3, a1 - 0.3, a1].map((t) => +t.toFixed(4)), "longer caption: intro at the start, outro at the end");
   assert.ok(near(a.property("ADBE Marker").keys[0].t, a0 + 1), "marker moves along");
@@ -328,4 +330,34 @@ test("Text template: every caption is a copy of your animated text layer; intro 
   assert.deepEqual(ae.undo.groups, ["DPtoolkit: Add captions"]);
   const missing = ae.call("captionsAdd", { key: "k", style: { template: { comp: "Nope", layer: "Fancy" } }, captions: [{ start: 1, end: 2, text: "x", words: [] }] });
   assert.equal(missing.ok, false); assert.match(missing.error, /isn.t in this project/);
+});
+
+test("Text template with a clip selected (as in the report): After Effects puts each copy above the selected clip, not on top; the copy is still the one that gets the text", () => {
+  const ae = aeSetup();
+  const TextLayer = textSupport(ae);
+  let nextId = 100;
+  const bg = ae.comp.addLayer("Background", { inPoint: 0, outPoint: 40 }); bg.id = nextId++; // top layer, not text
+  ae.comp.layers.splice(ae.comp.layers.indexOf(bg), 1); ae.comp.layers.unshift(bg);
+  const voice = ae.clip(ae.comp, "Voice", { inPoint: 0, outPoint: 30 });               // the selected footage
+  const tcomp = new CompItem({ name: "i've been here all this time. Comp 1", fps: 60, duration: 10 });
+  const tpl = ae.comp.layers.addText("Sample");
+  ae.comp.layers.splice(ae.comp.layers.indexOf(tpl), 1); tcomp.layers.push(tpl); tpl.containingComp = tcomp;
+  tpl.name = ""; tpl.inPoint = 0; tpl.outPoint = 2; tpl.startTime = 0; tpl.id = nextId++;      // a text layer without a name, as in the report
+  ae.ctx.app.project.numItems = 2; ae.ctx.app.project.item = (i) => [ae.comp, tcomp][i - 1];
+  TextLayer.prototype.copyToComp = function (c) {
+    const d = this.duplicate(); this.containingComp.layers.splice(this.containingComp.layers.indexOf(d), 1);
+    d.containingComp = c; d.name = this.name; d.id = nextId++;
+    const sel = c.layers.find((l) => l.selected);
+    c.layers.splice(sel ? c.layers.indexOf(sel) : 0, 0, d); // real After Effects: above the selected layer
+  };
+  assert.equal(voice.selected, true);
+  const r = ae.call("captionsAdd", { key: "k", style: { look: "clean", size: 50, template: { comp: tcomp.name, layer: "" } },
+    captions: [{ start: 1, end: 2, text: "first", words: [] }, { start: 3, end: 4, text: "second", words: [] }] });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.data.added, 2);
+  const made = ae.comp.layers.filter((l) => l.comment === "dp-caption:k");
+  assert.deepEqual(made.map((l) => l.property("ADBE Text Properties").property("ADBE Text Document").value.text).sort(), ["first", "second"]);
+  assert.equal(bg.property("ADBE Text Properties"), null, "the top layer was left alone");
+  assert.deepEqual([bg.inPoint, bg.outPoint], [0, 40]);
+  assert.ok(made.every((l) => ae.comp.layers.indexOf(l) < ae.comp.layers.indexOf(voice)), "captions sit above the clip");
 });

@@ -232,7 +232,8 @@
         if (r.code !== 0) throw new Error("whisper.cpp stopped: " + (r.err.trim().split("\n").filter((l) => !/^whisper_|^ggml_|^main:|progress/.test(l)).pop() || "error " + r.code));
         const json = JSON.parse(fs.readFileSync(outBase + ".json", "utf8"));
         if (!language && json.result && json.result.language) language = json.result.language;
-        for (const w of C.parseWhisper(json, t0)) if (w.start < t1 + 0.5) words.push(w);
+        // word times from the DTW alignment, then put exactly on the voice in this part's own audio
+        for (const w of C.refineWords(C.parseWhisper(json, t0), audio, t0)) if (w.start < t1 + 0.5) words.push(w);
         done += len;
       }
       step(1, "Done");

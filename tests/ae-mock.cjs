@@ -118,6 +118,8 @@ class PropertyGroup {
     return this.props.find((p) => p.name === x || p.matchName === x) || null;
   }
   add(p) { p.parentProperty = this; this.props.push(p); return p; }
+  /** Effects: only the ones the mock knows count as installed. */
+  canAddProperty(matchName) { return this.matchName === "ADBE Effect Parade" ? !!EFFECT_FACTORY[matchName] : true; }
   addProperty(matchName) {
     const g = EFFECT_FACTORY[matchName] ? EFFECT_FACTORY[matchName]() : new PropertyGroup(matchName, matchName);
     g.remove = () => { const i = this.props.indexOf(g); if (i >= 0) this.props.splice(i, 1); };

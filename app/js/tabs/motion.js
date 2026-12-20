@@ -376,7 +376,9 @@
       const r = await call("keysPaste", { data, mode: K("mode") || "fit" }, "Pasting keyframes");
       const stretched = r.mode === "fit" && r.scale && Math.abs(r.scale - 1) > 0.01;
       const bits = [];
-      if (r.missing) bits.push(`${r.missing} propert${r.missing === 1 ? "y was" : "ies were"} skipped (not on this clip).`);
+      if (r.added && r.added.length) bits.push(`Added ${r.added.join(", ")}.`);
+      if (r.remap) bits.push("Turned on Time Remapping.");
+      if (r.missing) bits.push(`${r.missing} propert${r.missing === 1 ? "y was" : "ies were"} skipped (not on this clip${r.missed && r.missed.length ? ": " + r.missed.slice(0, 3).join(", ") : ""}).`);
       if (stretched) bits.push(`Stretched ${r.scale}× to fit the clip.`);
       toast(`Pasted onto “${r.layer}”.`, { type: "success", duration: 2200, detail: bits.join(" ") || undefined });
     } });
